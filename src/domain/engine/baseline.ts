@@ -3,7 +3,7 @@ import { baselineWorkloadSchema, type BaselineWorkload } from "../workload/basel
 
 const TOKENS_PER_PRICE_UNIT = 1_000_000;
 // Two safe-integer quantities, a 24-digit rate and a sum fit within 60 digits.
-const CostDecimal = Decimal.clone({ precision: 60 });
+export const CostDecimal = Decimal.clone({ precision: 60 });
 
 export function monthlyBaselineCost(workload: BaselineWorkload): Decimal {
   const input = baselineWorkloadSchema.parse(workload);
