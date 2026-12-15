@@ -29,3 +29,14 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Observed hits for unknown model-specific thresholds | The published Mistral and Together cache rates are useful when the current endpoint demonstrably hits. The engine does not transfer that observation to a different model. |
 | CSS charts with matching values | Grouped spend bars and remaining-cost steps can render the same ledger with small client code. Exact values and marginal savings also appear as text and in the table. |
 | Versioned local draft and tab-local report | Preserve unfinished form input without an account. Validate both at read time and keep confirmed analysis out of the public URL. |
+
+## M2 implementation
+
+| Decision | Rationale |
+|---|---|
+| Freeze accepted billing before scenario evaluation | Proposed cache, routing, batch, token volume and quality changes run against the same current expenditure. Explicit builder edits can establish a new baseline. |
+| Independent pricing modes per placement | A routed model and the retained model can have different cache economics. Comparing four local billing combinations per placement avoids both shared-mode bias and a combinatorial search. |
+| Budget for the full model token ceilings | A short user description and a requested response cap do not establish worst-case reasoning cost by themselves. Reserve the audited 483,533 microUSD ceiling transactionally before contacting Gemini. |
+| Keep unknown extraction fields and require review | A schema-conformant response can still be wrong. Missing required values remain blank, inferred values retain their provenance, and the existing draft changes only after an explicit add or replace action. |
+| Local browser fixtures and production defaults | Browser success coverage injects a controlled network response. No fixture route or mock success is present in the deployed endpoint. |
+| Typed visual projections and qualitative playbook | Charts and playbook share the selected segments and signed outcomes. Risk and effort are reasoned qualitative judgments and are not duration estimates. |

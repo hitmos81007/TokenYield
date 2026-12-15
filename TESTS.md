@@ -59,3 +59,26 @@ Use `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run 
 | `tests/browser/optimizer.mjs` | Chrome at 360, 390, 768 and 1440px. Landing CTA, keyboard focus and correction, add/duplicate/remove, example portfolio current cost $9,448.50, reload, eligible top three, frontier protection, chart labels, Meterline disclosure, real provider price cache sensitivity ($28 to $24.20), already-efficient workload ($5.20 and zero savings), and corrupt-storage recovery. Also checks no horizontal overflow and no console errors. |
 
 M1 reported 52 passing Vitest cases across four unit files, with zero failures. The final production build passed the Chrome workflow at all four widths with zero page or console errors. Final evidence includes desktop and mobile builder and report captures. Owner manual verification, live provider calls, public deployment and deployed Lighthouse remain pending. To regenerate checked source documents after reviewing updated data, run `npm run test -- -u tests/catalog/catalog.test.ts` and review the resulting Markdown diff.
+
+## M2 verification · 2026-12-15
+
+| Command | Result |
+|---|---|
+| `npm ci` | Installed 223 packages from the lockfile. Registry audit reported zero known vulnerabilities. |
+| `npm run lint` and `npm run typecheck` | Both passed. |
+| `npm run test` | 99 passed across seven files, including the 52 earlier cases. |
+| `npm run build` | Passed, including `/api/intake` and both optimizer routes. |
+| `npm run start -- --hostname 127.0.0.1 --port 3000` and `npm run test:browser` | The production server started and both Chromium journeys passed at 360, 390, 768 and 1440 pixels. |
+
+| File | Additional coverage |
+|---|---|
+| `tests/engine/optimizer.test.ts` | Frozen accepted billing, deliberate rebasing, signed and mutually exclusive placement attribution, independently cheaper cache and batch modes across destinations, composition and waterfall reconciliation, presets, annual trajectory, Meterline separation and strict $50 and $1,000 thresholds. |
+| `tests/workload/draft.test.ts`, `tests/catalog/catalog.test.ts` | Earlier drafts, editable original billing, source snapshots, and evidence classification. |
+| `tests/intake/validation.test.ts` | Strict multi-workload schema, unknown and inferred values, ambiguous aliases, catalog checks, size and numeric bounds, untrusted input format, merge protection and prompt-document synchronization. |
+| `tests/intake/route.test.ts` | Disabled and missing configuration, invalid request, untrusted ingress, quota and budget denial, adapter and database errors, malformed output, reliable usage settlement and timeout retention. The adapter and repository use test doubles. |
+| `tests/intake/budget.test.ts` | Actual migrations applied in local PGlite. Exercises reservation accounting, limited concurrent submissions, idempotent settlement, UTC rollover, hourly quotas, service-role RPC permissions and retained holds. |
+| `tests/browser/m2.mjs` | Disabled real intake and manual continuation at each width. A controlled response at 390 and 1440px checks editable inferences, mandatory resolution, explicit append and raw-text exclusion from localStorage. All widths check financial displays, proposed controls, fixed baseline, reset, Meterline and playbook. Desktop also checks deliberate rebasing and 20 workloads. |
+
+The same migrations were applied to a disposable PostgreSQL 17.12 instance. Sixteen separate connections competed for a $1 cap at 483,533 microUSD per reservation. Two reserved and fourteen were denied. Eight concurrent duplicate settlements of 125 microUSD recorded one charge, leaving 483,533 outstanding, 125 settled and two accepted requests. The database was local and isolated. Hosted Supabase permissions and concurrency, Vercel ingress, real provider output and usage, and the deployed spend cap still require protected verification.
+
+The four-width run checked horizontal overflow, keyboard focus, form states and unexpected console/page errors. At 1440px, Chromium observed 212 KiB of encoded Next.js JavaScript responses across the sampled journey, including navigation and prefetch. Rendering and adjusting a 20-workload report took 883 ms in that run. These are local observations. Captures in the Codex visualizations folder include landing, intake, controlled review, builder, mobile and desktop results, scenario and playbook. Deployed Lighthouse remains pending.

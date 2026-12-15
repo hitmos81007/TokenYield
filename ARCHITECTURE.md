@@ -8,6 +8,12 @@ flowchart LR
     Browser --> Health["GET /api/health"]
     Browser --> Builder["GET /optimize • manual drafts"]
     Builder --> Draft["Validated browser localStorage"]
+    Builder --> Intake["POST /api/intake • validated request"]
+    Intake --> Gate["Trusted ingress + database reservation"]
+    Gate --> Gemini["One bounded Gemini request"]
+    Gemini --> Review["Validated fields + provenance • explicit review"]
+    Review --> Builder
+    Intake -->|Disabled or failed| Builder
     Builder --> Engine["Deterministic pricing engine"]
     Catalog["Static pricing and task evidence"] --> Engine
     Builder --> Confirmed["Confirmed draft in sessionStorage"]
@@ -21,12 +27,14 @@ flowchart LR
 - `src/app/` defines Next.js routes and renders the landing, the optimizer frame and the health endpoint. `src/components/optimizer/` holds the interactive form and private results.
 - `src/domain/workload/` owns bounds, draft serialization and validated input. The builder preserves input strings so a blank never silently becomes zero.
 - `src/domain/pricing/` validates and ships a pinned, typed rate snapshot. `src/domain/quality/` validates evidence references and enforces per-task tier and routine-scope rules.
-- `src/domain/engine/` enumerates placements and billing modes, then produces segments, totals, evidence and the savings ledger. The two charts read these results directly. See [the methodology](docs/METHODOLOGY.md).
+- `src/domain/engine/` enumerates placements and billing modes, then produces segments, totals, evidence and the savings ledger. A confirmed workload freezes current cost before scenario changes. Typed projections provide all five financial views and the playbook. See [the methodology](docs/METHODOLOGY.md).
+- `src/domain/intake/` validates shared workload fields, catalog identifiers and provenance. The client displays a separate review before copying any data into the draft.
+- `src/server/intake/` owns validated configuration, trusted IP handling, bounded Gemini transport, and the PostgreSQL RPC repository. The App Router's server-only intake handler returns a manual fallback until these gates are configured and verified.
 - `tests/` covers engine arithmetic with independent fixtures, source-file parity, draft boundaries and the automated browser workflow.
 
 Next.js lets one repository serve static public content and later implement server handlers. React components compose the layout, and strict TypeScript and Zod cover compile-time and runtime input checks respectively. Tailwind v4 provides the styling foundation alongside semantic CSS and shared tokens. decimal.js preserves exact supported rates and products before presentation rounds them.
 
-`GET /api/health` acknowledges the application process with `{"status":"ok"}` and `Cache-Control: no-store`. It does not inspect configuration or external services. No environment settings or secrets are read in M0. Feature-gated server validation and server-only adapters enter with the first real integration.
+`GET /api/health` acknowledges the application process with `{"status":"ok"}` and `Cache-Control: no-store`. Health excludes configuration and external service probes. Manual analysis requires no secrets. Live intake uses only server-side environment settings.
 
 ## Planned architecture
 
@@ -47,13 +55,15 @@ flowchart LR
     Share --> Lead["Optional private lead and email"]
 ```
 
-Future boundaries include `src/domain/intake/` for structured responses and `src/server/` for provider adapters, persistence, private configuration and abuse control.
+Future boundaries cover public report persistence, lead handling and delivery. This milestone created only the database tables and RPCs required for intake safety.
 
 The manual draft remains editable after a review or provider failure. Every bar, contribution in the waterfall, cost composition, model comparison, scenario preset and implementation priority derives from the same typed result. Server publication recalculates from validated inputs and stores only a sanitized, immutable snapshot. Lead data remains private. Read the [TRD](docs/specs/02_TRD.md) and [backend schema](docs/specs/05_Backend_Schema.md) for detailed contracts.
 
 ### Cost and latency bounds
 
-Planned intake limits include bounded bytes and output, a timeout, one structured call after an atomic per-IP and UTC-day reservation, conservative accounting for billed tokens and no unreserved retries. Fail closed if a reservation cannot be made or worst-case billing cannot be bounded. Retain exposure when a timeout leaves usage ambiguous. The public cap must be at most $5/day; an exclusive no-billing project is preferred when available. These controls require provider and concurrent integration tests.
+Intake allows at most 4,000 description characters, 24,576 body bytes, five extracted workloads and 2,048 requested output tokens. It makes a single provider request within a 12-second deadline. Before the call, the database locks a UTC-day budget row, checks the hourly IP and daily request quotas and reserves 483,533 microUSD. That amount values the model's full documented input limit, full model output ceiling for reasoning, and the requested visible-output budget at paid rates. Unknown usage retains the reservation. PostgreSQL validates the configured limit of at most $5/day.
+
+These controls passed local PostgreSQL concurrency tests and route tests. Hosted database, gateway and billing verification remain prerequisites to live use. The [operations notes](docs/INTAKE_OPERATIONS.md) describe the setup and limits.
 
 ### At 10,000 reports per day
 

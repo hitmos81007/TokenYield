@@ -14,7 +14,7 @@ Public documentation checked on 2026-12-15. No accounts, credentials, senders or
 
 The [M1 snapshot](../PRICING_SOURCES.md) activates six public inference providers and documents each enabled mode. The [task evidence inventory](../MODEL_TIERS.md) lists checked endpoint-task placements and unknowns. Public docs substantiate the rates. Account provisioning and live calls were outside M1.
 
-The price pages are a source inventory. No numeric rates, exact model IDs, availability or compatibility checks have entered a catalog. Subscription and inference usage are distinct.
+The price pages are official source references for the pinned catalog. Subscription and inference usage are distinct.
 
 | Group | Official starting points | Status and unresolved evidence |
 |---|---|---|
@@ -24,9 +24,13 @@ The price pages are a source inventory. No numeric rates, exact model IDs, avail
 | Mistral | [Prices](https://docs.mistral.ai/inference/pricing), [prompt caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching), [batch](https://docs.mistral.ai/inference/batch-processing) | `DOCUMENTATION_CHECKED`. Verify exact models, pricing exceptions and interactions. |
 | DeepSeek | [Models and pricing](https://api-docs.deepseek.com/quick_start/pricing/), [context caching](https://api-docs.deepseek.com/guides/kv_cache/) | `DOCUMENTATION_CHECKED`. Confirm first-party tiers. Batch terms and any third distinct active model require evidence. |
 | Together AI | [Hosted pricing](https://www.together.ai/pricing), [batch](https://docs.together.ai/docs/inference/batch/overview) | `DOCUMENTATION_CHECKED`. Confirm active hosted open-weight models and find official cache rules before enabling the lever. |
-| Public quality evidence | [Artificial Analysis methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking), [Arena leaderboards](https://arena.ai/leaderboard), [SWE-bench](https://www.swebench.com/) | `DOCUMENTATION_CHECKED`. No task-tier placements yet. Match exact versions and suitable tasks, and verify comparability before presenting any quantitative cross-model chart. |
+| Public quality evidence | [Artificial Analysis methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking), [Arena leaderboards](https://arena.ai/leaderboard), [SWE-bench](https://www.swebench.com/) | `DOCUMENTATION_CHECKED`. [Model tiers](../MODEL_TIERS.md) distinguish exact-model benchmark evidence from documented provider capabilities and suitability judgment. |
 
-DeepSeek has two documented first-party models in its current public price table. The separately hosted Together snapshot is not a third first-party model. The engine uses conservative DeepSeek peak rates, Mistral and Together cache rates only with observed current-endpoint hits, and explicit combined cache/batch rates for eligible Claude and Gemini endpoints. Recheck model availability and both source lists at submission.
+The M2 spot-check confirmed first-party `deepseek-flash` on DeepSeek-V4.1-Flash-1214 and `deepseek-v4-pro` on DeepSeek-V4-Pro-0813. Together's 1017 snapshot remains a separately hosted endpoint. The engine uses documented DeepSeek peak rates and requires observed current-endpoint hits because the current DeepSeek V4 guide leaves the cache floor unpublished. Mistral and Together use the same observed-hit guard. OpenAI Astra's whole-request 272,000-input threshold and the Claude 5-series cached prefix rules were spot-checked and remain represented. [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/), [DeepSeek cache rules](https://api-docs.deepseek.com/guides/kv_cache/), [OpenAI Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [Claude caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+
+### M2 intake status
+
+Gemini Flash-Lite 3.5 is documented as stable, free-tier eligible, and structured-output capable. The server adapter is implemented with a dedicated-key requirement and a measured-usage parser for paid-equivalent tokens. PostgreSQL 17.12 verified isolated concurrent reservations and repeated settlement. No live Gemini key, Supabase credentials or deployed ingress were configured. The owner must confirm the exclusive project, billing choice and hosting trust chain. See [the protected setup and verification gate](INTAKE_OPERATIONS.md).
 
 ## Parallel owner research
 

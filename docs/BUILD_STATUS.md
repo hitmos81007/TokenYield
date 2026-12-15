@@ -21,7 +21,7 @@ The local foundation commit `598cb0f` was pushed to the owner's confirmed public
 
 ## M1 · 2026-12-15
 
-M1 adds the manual optimizer, public pricing snapshot and private browser results. It awaits the supervisor's M1 review. Hosted checks for the final revision are tracked in [GitHub Actions](https://github.com/hitmos81007/TokenYield/actions).
+M1 added the manual optimizer, public pricing snapshot and private browser results. The owner confirmed technical approval of revision `fdde776`. [M1 hosted CI passed](https://github.com/hitmos81007/TokenYield/actions/runs/49565941705).
 
 | Task | Work and evidence |
 |---|---|
@@ -35,11 +35,24 @@ M1 adds the manual optimizer, public pricing snapshot and private browser result
 | T09–T10 · Tests and verification | [TESTS.md](../TESTS.md) records unit and browser scenarios, command sequence and the unverified external gates. |
 | T11 · Documentation | README, architecture, methodology, tests, both source files, decisions, provider and submission trackers. The owner has not supplied personal hours or reflections for the first daily entry. |
 
+## M2 · 2026-12-15
+
+M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted database, ingress and provider checks require approved credentials and protected testing. No lead storage, email or public reports shipped in this milestone.
+
+| Tasks | Result |
+|---|---|
+| T00 | Separate signed levers, accepted current baseline, independent placement modes, versioned DeepSeek cache correction, and clearer evidence categories. |
+| T01–T02 | Strict structured extraction contract, editable provenance, and synchronized [PROMPTS.md](../PROMPTS.md). Controlled fixtures cover invalid model references, ambiguous aliases and missing inputs. No live prompt iteration is claimed. |
+| T03–T05 | Gemini adapter, fail-closed intake, local SQL migrations and service-role-only RPCs. Details and deployment gates in [Intake operations](INTAKE_OPERATIONS.md). |
+| T06 | Description and manual modes, with review and explicit merge or replace. Raw description text stays in memory. |
+| T07–T10 | Executive report, signed waterfall, grouped spend, composition, annual trajectory, ranked model comparison, scenario presets and evidence-linked playbook. |
+| T11 | Strict public-rate savings bands. The report explains the fictional offer and unavailable lead/share actions without a submission or delivery claim. |
+| T12–T13 | Unit regressions, PGlite migrations, 16 concurrent connections on local PostgreSQL 17.12, and browser verification. See [TESTS.md](../TESTS.md) for commands and evidence. |
+
 ## Later gates
 
 | Milestone | State and evidence needed |
 |---|---|
-| M2 · Intake and visual analysis | Pending. Structured intake, typed review, manual fallback, bounded requests, deterministic visuals and scenario controls with accessible explanations. Live calls depend on credentials and spend protection. |
-| M3 · Storage, leads, sharing and deployment | Pending. Apply RLS migrations, verify rate limits/idempotency and spend cap, verify actual delivery and public redaction/social previews; deploy and smoke test. |
+| M3 · Storage, leads, sharing and deployment | Pending supervisor review. Apply hosted migrations, verify live intake controls, then implement and verify hosted storage, redaction, social previews, consent, idempotent lead capture and real delivery. |
 | M4 · Feedback and refinement | Pending. Three real paid-API user conversations and resulting changes, full failure paths and deployed mobile Lighthouse. |
 | M5 · Submission | Pending. Exact filenames and word counts, six authentic entries, five genuine distinct commit days, latest green CI, public URL and repo, final screenshots, demo, owner submits the form. |
