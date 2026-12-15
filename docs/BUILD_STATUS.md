@@ -61,7 +61,7 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 | T05–T06 · Follow-up and email | Strict savings-based intent, separate consent after publication, fixed email template, limited recipient and global sending, truthful provider states. Live inbox delivery is pending. |
 | T07 · AI safety | Rechecked 483,533 microUSD conservative reservation. Live Supabase, model, ingress and timeout evidence remains required to enable public AI. |
 | T08 · Hosting | The connected Vercel project deploys `main` to the public manual alias. The protected `codex/m3-verification` branch is deployed. Anonymous preview access returned a sign-in redirect; the preview origin, hash secret and caps are configured. See [deployment operations](DEPLOYMENT.md) for the remaining release gates. |
-| T09–T10 · Test and UI | End-to-end local test fixture, actual SQL, 129 automated tests, responsive public report and consent flow. See [TESTS](../TESTS.md) for evidence. |
+| T09–T10 · Test and UI | End-to-end local test fixture, actual SQL, 129 automated tests, responsive public report and consent flow. Production manual and fallback browser paths passed. Deployed mobile Lighthouse medians were 86/100/100 for the landing URL and 81/100/100 for the builder. See [TESTS](../TESTS.md) for all runs and open gates. |
 | T11 · Docs and Git | Updated deployment and operational instructions, architecture, decisions, tests, provider and submission tracking. Human hours, learning and customer conversations remain owner-confirmed work. |
 
 ## Later gates

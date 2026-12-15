@@ -6,6 +6,8 @@ The owner confirmed the plan permits the assignment demonstration. Vercel projec
 
 The protected test branch is `codex/m3-verification`. Its [stable preview alias](https://credex-git-codex-m3-verification-hitmos81007-7466s-projects.vercel.app) redirects unauthenticated traffic to Vercel sign-in. The branch has its own `APP_BASE_URL`, `IP_HASH_SECRET`, and the Gemini model and quota values from `.env.example`. Apply the migration sequence and add the owner-provided credentials to this Preview branch. Keep Production integration flags off while running the protected acceptance checks.
 
+Use the normal signed-in browser for protected verification. During M3, `vercel curl` created a project-wide automation bypass while attempting a protected probe. The generated secret was revoked and the project’s Vercel Authentication setting was verified afterward. [Vercel automation bypass behavior](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation).
+
 ## Bring up the protected environment
 
 1. Use an isolated Supabase project. Review and apply the four SQL files in `supabase/migrations/` in order. Check that both sets of RPCs exist, anonymous reads and writes fail, and the service role can only use the intended RPCs for these tables. Keep the database host and keys in server-only Vercel variables. The app currently expects the hosted project URL and a **legacy service-role JWT**. A publishable key or `sb_secret_*` needs a separately tested adapter change. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys).

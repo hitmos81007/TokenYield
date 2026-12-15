@@ -96,3 +96,16 @@ The four-width run checked horizontal overflow, keyboard focus, form states and 
 | Browser suite | M1/M2 and M3 Chromium journeys passed at 360, 390, 768 and 1440 pixels. M3 confirms explicit publication, generic labels, copy/share fallback, a fresh-browser report, noindex, matching metadata, dynamic PNG and a separate link for a changed scenario with the same baseline. It also checks high and low interest flows, simulated provider acceptance and immutable prior results. `tests/browser/m3.mjs` starts a production-build subprocess and uses the local Postgres fixture. Provider acceptance is simulated. |
 
 Run the browser suite with Chrome and a local production server on port 3000. The M3 browser harness starts its own isolated server on port 3173, overridable with `TOKENYIELD_M3_PORT`. Set `TOKENYIELD_SCREENSHOTS` to a writable artifact directory to enable captures. Tests do not enable provider flags on the ordinary local server.
+
+### Production verification
+
+The production Vercel alias served the M3 manual workflow at 390 and 1440 pixels in fresh Chromium contexts. Checks covered health, AI-disabled manual fallback, example workload calculation, immutable baseline under a scenario change, the gated sharing state, and the absent-report PNG response. There were no unexpected console or page errors. The separate verification branch redirects anonymous traffic to Vercel sign-in. Hosted Supabase, real report email and live Gemini use remain awaiting private configuration and protected tests.
+
+Lighthouse 13.8.0 ran with its mobile defaults against the public alias on code revision `df8ec6a`, three times per route. All JSON and HTML reports were captured in the Codex visualization folder.
+
+| Route | Performance runs | Median performance | Accessibility | Best Practices |
+|---|---|---|---|---|
+| `/` | 83, 86, 89 | 86 | 100 on all runs | 100 on all runs |
+| `/optimize` | 82, 81, 81 | 81 | 100 on all runs | 100 on all runs |
+
+The submission landing URL met the 85 performance target in two of three runs. The builder remained below 85. Deferring intake and offline results, cross-route prefetch, and redundant browser catalog validation reduced initial script work. Builder total blocking time was 1,108 ms on the first deployed M3 sample and 708–827 ms across the final samples. A hosted report audit requires a real published link after the storage gate.
