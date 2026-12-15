@@ -1,4 +1,4 @@
-import { catalogSchema, type Band, type Model } from "./schema";
+import { catalogSchema, type Band, type Catalog, type Model } from "./schema";
 
 export const CATALOG_DATE = "2026-12-15";
 const openai = "https://developers.openai.com/api/docs";
@@ -104,7 +104,7 @@ function hostedModel(id: string, apiId: string, name: string, developer: string,
   });
 }
 
-export const catalog = catalogSchema.parse({
+const snapshot: Catalog = {
   version: `usd-${CATALOG_DATE}.2`, checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
   models: [
     openModel("openai-astra", "gpt-6.3-astra", "GPT-6.3 Astra", "flagship", {
@@ -164,4 +164,7 @@ export const catalog = catalogSchema.parse({
     hostedModel("together-deepseek", "deepseek-ai/DeepSeek-V4.1-Flash-1017", "DeepSeek V4.1 Flash 1017", "DeepSeek", "mid", 1_000_000, "0.30", "1.20", "0.006"),
     hostedModel("together-minimax", "MiniMaxAI/MiniMax-M3.1-Flash", "MiniMax M3.1 Flash", "MiniMax", "small", 1_048_576, "0.15", "0.60", "0.015"),
   ],
-});
+};
+
+// The pinned source is validated during server rendering and catalog tests. Drafts still validate in the browser.
+export const catalog = typeof window === "undefined" ? catalogSchema.parse(snapshot) : snapshot;

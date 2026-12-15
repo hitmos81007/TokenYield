@@ -60,7 +60,7 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 | T02–T04 · Public report | Explicit publication preview, server recomputation, generic names, 144-bit slugs, immutable read and revocation, noindex, dynamic 1200×630 PNG, X metadata and share controls. |
 | T05–T06 · Follow-up and email | Strict savings-based intent, separate consent after publication, fixed email template, limited recipient and global sending, truthful provider states. Live inbox delivery is pending. |
 | T07 · AI safety | Rechecked 483,533 microUSD conservative reservation. Live Supabase, model, ingress and timeout evidence remains required to enable public AI. |
-| T08 · Hosting | Connected the existing Vercel project and verified the reachable manual production alias. See [deployment operations](DEPLOYMENT.md) for protected staging and release flags. |
+| T08 · Hosting | The connected Vercel project deploys `main` to the public manual alias. The protected `codex/m3-verification` branch is deployed. Anonymous preview access returned a sign-in redirect; the preview origin, hash secret and caps are configured. See [deployment operations](DEPLOYMENT.md) for the remaining release gates. |
 | T09–T10 · Test and UI | End-to-end local test fixture, actual SQL, 129 automated tests, responsive public report and consent flow. See [TESTS](../TESTS.md) for evidence. |
 | T11 · Docs and Git | Updated deployment and operational instructions, architecture, decisions, tests, provider and submission tracking. Human hours, learning and customer conversations remain owner-confirmed work. |
 

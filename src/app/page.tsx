@@ -29,7 +29,7 @@ const questions = [
   },
   {
     question: "Is my data stored?",
-    answer: "Your draft stays in this browser. The private preview is calculated locally, with no account or contact information.",
+    answer: "Your draft stays in this browser. If you choose to publish a report, its models, volumes and savings become visible to anyone with the link. Optional contact details stay private.",
   },
   {
     question: "How accurate is this?",
@@ -59,7 +59,7 @@ export default function LandingPage() {
                 <h1 id="hero-heading">Cut your LLM bill without blindly <span>cutting quality.</span></h1>
                 <p className="hero-description">Explore transparent, evidence-backed savings across your AI workloads, with practical model recommendations and a clear optimization plan.</p>
                 <div className="hero-actions">
-                  <Link href="/optimize" className="action action--primary">Analyze my workloads <ArrowRight size={18} aria-hidden="true" /></Link>
+                  <Link href="/optimize" prefetch={false} className="action action--primary">Analyze my workloads <ArrowRight size={18} aria-hidden="true" /></Link>
                   <ActionLink href="#methodology" variant="secondary">How it works <ArrowDown size={17} aria-hidden="true" /></ActionLink>
                 </div>
                 <p className="hero-status">Six providers · Public list prices · Private report preview</p>

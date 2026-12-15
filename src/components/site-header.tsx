@@ -4,7 +4,7 @@ import { Container } from "./ui";
 
 export function Brand() {
   return (
-    <Link href="/" className="wordmark">
+    <Link href="/" prefetch={false} className="wordmark">
       <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
       TokenYield
     </Link>
@@ -18,10 +18,10 @@ export function SiteHeader() {
         <div className="header-layout">
           <Brand />
           <nav className="site-nav" aria-label="Main navigation">
-            <Link href="/#methodology">Methodology</Link>
-            <Link href="/#faq">FAQ</Link>
+            <Link href="/#methodology" prefetch={false}>Methodology</Link>
+            <Link href="/#faq" prefetch={false}>FAQ</Link>
           </nav>
-          <Link href="/optimize" className="action action--secondary header-action">
+          <Link href="/optimize" prefetch={false} className="action action--secondary header-action">
             Workload builder <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
