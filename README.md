@@ -15,7 +15,7 @@ Open [the landing page](http://localhost:3000) or [the workload builder](http://
 
 Manual analysis and the scenario lab need no account, API credentials, or environment file. Drafts stay in browser storage and confirmed reports are private to the tab that calculates them. The description assistant supports editable extraction review, with live Gemini access disabled until provider, ingress, and budget checks pass. Read [the intake configuration](docs/INTAKE_OPERATIONS.md) before changing its deployment flags.
 
-For deployment, import the confirmed repository into an eligible Next.js host, use Node 24 and the committed npm lockfile, and run `npm run build`. Verify the landing and health route on the public HTTPS URL. Hosting feasibility and account checks are tracked in the [provider matrix](docs/PROVIDER_MATRIX.md). The live URL, final screenshots and demo video are pending.
+The [manual deployment](https://credex-swart.vercel.app) is hosted on Vercel. M3 adds an explicit share preview, immutable report links, dynamic social cards, optional interest capture, and a gated Resend adapter. Configure storage, ingress, provider and sender flags privately with [the deployment runbook](docs/DEPLOYMENT.md). Each live integration has a separate acceptance check. Final submission screenshots and the demo video remain open.
 
 ## Decisions
 

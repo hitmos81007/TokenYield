@@ -49,10 +49,24 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 | T11 | Strict public-rate savings bands. The report explains the fictional offer and unavailable lead/share actions without a submission or delivery claim. |
 | T12–T13 | Unit regressions, PGlite migrations, 16 concurrent connections on local PostgreSQL 17.12, and browser verification. See [TESTS.md](../TESTS.md) for commands and evidence. |
 
+## M3 · 2026-12-15
+
+**PARTIAL.** The manual deployment is reachable at [credex-swart.vercel.app](https://credex-swart.vercel.app). The owner confirmed Vercel plan eligibility for the assignment. The existing project is linked to `hitmos81007/TokenYield`. Live report, email and AI gates require a protected environment with the isolated database and authorized provider settings. [Deployment and rollback](DEPLOYMENT.md).
+
+| Tasks | Result and evidence |
+|---|---|
+| T00 · Providers | Verified Vercel project, Git connection and manual health route. Checked current Supabase key format, Vercel trusted headers, Resend sending terms and Gemini model rates. The owner will configure provider settings privately. |
+| T01 · Persistence | Local migrations add immutable report snapshots, private leads and delivery state, service-role RPCs, permissions and atomic quota counters. PostgreSQL 17.12 admitted 20 of 28 concurrent publication calls from one subject and 25 of 30 email claims. |
+| T02–T04 · Public report | Explicit publication preview, server recomputation, generic names, 144-bit slugs, immutable read and revocation, noindex, dynamic 1200×630 PNG, X metadata and share controls. |
+| T05–T06 · Follow-up and email | Strict savings-based intent, separate consent after publication, fixed email template, limited recipient and global sending, truthful provider states. Live inbox delivery is pending. |
+| T07 · AI safety | Rechecked 483,533 microUSD conservative reservation. Live Supabase, model, ingress and timeout evidence remains required to enable public AI. |
+| T08 · Hosting | Connected the existing Vercel project and verified the reachable manual production alias. See [deployment operations](DEPLOYMENT.md) for protected staging and release flags. |
+| T09–T10 · Test and UI | End-to-end local test fixture, actual SQL, 129 automated tests, responsive public report and consent flow. See [TESTS](../TESTS.md) for evidence. |
+| T11 · Docs and Git | Updated deployment and operational instructions, architecture, decisions, tests, provider and submission tracking. Human hours, learning and customer conversations remain owner-confirmed work. |
+
 ## Later gates
 
 | Milestone | State and evidence needed |
 |---|---|
-| M3 · Storage, leads, sharing and deployment | Pending supervisor review. Apply hosted migrations, verify live intake controls, then implement and verify hosted storage, redaction, social previews, consent, idempotent lead capture and real delivery. |
 | M4 · Feedback and refinement | Pending. Three real paid-API user conversations and resulting changes, full failure paths and deployed mobile Lighthouse. |
 | M5 · Submission | Pending. Exact filenames and word counts, six authentic entries, five genuine distinct commit days, latest green CI, public URL and repo, final screenshots, demo, owner submits the form. |

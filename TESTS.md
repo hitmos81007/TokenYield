@@ -82,3 +82,17 @@ M1 reported 52 passing Vitest cases across four unit files, with zero failures. 
 The same migrations were applied to a disposable PostgreSQL 17.12 instance. Sixteen separate connections competed for a $1 cap at 483,533 microUSD per reservation. Two reserved and fourteen were denied. Eight concurrent duplicate settlements of 125 microUSD recorded one charge, leaving 483,533 outstanding, 125 settled and two accepted requests. The database was local and isolated. Hosted Supabase permissions and concurrency, Vercel ingress, real provider output and usage, and the deployed spend cap still require protected verification.
 
 The four-width run checked horizontal overflow, keyboard focus, form states and unexpected console/page errors. At 1440px, Chromium observed 212 KiB of encoded Next.js JavaScript responses across the sampled journey, including navigation and prefetch. Rendering and adjusting a 20-workload report took 883 ms in that run. These are local observations. Captures in the Codex visualizations folder include landing, intake, controlled review, builder, mobile and desktop results, scenario and playbook. Deployed Lighthouse remains pending.
+
+## M3 verification · 2026-12-15
+
+`npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` passed on Windows. Vitest passed **129 tests across 9 files**, including the 99 earlier cases. The lockfile is unchanged. Registry audit reported zero known vulnerabilities.
+
+| Check | Coverage |
+|---|---|
+| `npm run test -- tests/reports/service.test.tsx` | Consented input, derived finance, sanitized fields, frozen baseline, unguessable slugs, stale revisions, size and origin guards, four strict conversion boundaries, lead consent, no relay fields, missing reports, truthful email states, retry suppression, metadata and two distinct 1200×630 PNGs. |
+| `npm run test -- tests/reports/database.test.ts` | Real SQL in PGlite. Immutable and revoked snapshots, retry conflicts, quota limits, private/public separation, idempotent email settlement, lead deduplication, anonymous and authenticated denial, and service-role execution without direct table access. |
+| `pwsh -File tests/reports/postgres-concurrency.ps1` | All four actual migrations applied to a disposable, network-isolated PostgreSQL 17.12 container. Separate connections admitted 20 of 28 publication attempts sharing an IP bucket and 25 of 30 email claims competing across different IPs and recipients. The remaining attempts were denied. |
+| Production smoke | `/` and `/api/health` returned HTTP 200. Default `POST /api/reports` returned 503. An invalid report slug returned HTTP 404, including the PNG response. |
+| Browser suite | M1/M2 and M3 Chromium journeys passed at 360, 390, 768 and 1440 pixels. M3 confirms explicit publication, generic labels, copy/share fallback, a fresh-browser report, noindex, matching metadata, dynamic PNG and a separate link for a changed scenario with the same baseline. It also checks high and low interest flows, simulated provider acceptance and immutable prior results. `tests/browser/m3.mjs` starts a production-build subprocess and uses the local Postgres fixture. Provider acceptance is simulated. |
+
+Run the browser suite with Chrome and a local production server on port 3000. The M3 browser harness starts its own isolated server on port 3173, overridable with `TOKENYIELD_M3_PORT`. Set `TOKENYIELD_SCREENSHOTS` to a writable artifact directory to enable captures. Tests do not enable provider flags on the ordinary local server.

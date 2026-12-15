@@ -32,11 +32,11 @@ flowchart LR
 - `src/server/intake/` owns validated configuration, trusted IP handling, bounded Gemini transport, and the PostgreSQL RPC repository. The App Router's server-only intake handler returns a manual fallback until these gates are configured and verified.
 - `tests/` covers engine arithmetic with independent fixtures, source-file parity, draft boundaries and the automated browser workflow.
 
-Next.js lets one repository serve static public content and later implement server handlers. React components compose the layout, and strict TypeScript and Zod cover compile-time and runtime input checks respectively. Tailwind v4 provides the styling foundation alongside semantic CSS and shared tokens. decimal.js preserves exact supported rates and products before presentation rounds them.
+Next.js serves static public content and server handlers from one repository. React components compose the layout, and strict TypeScript and Zod cover compile-time and runtime input checks respectively. Tailwind v4 provides the styling foundation alongside semantic CSS and shared tokens. decimal.js preserves exact supported rates and products before presentation rounds them.
 
 `GET /api/health` acknowledges the application process with `{"status":"ok"}` and `Cache-Control: no-store`. Health excludes configuration and external service probes. Manual analysis requires no secrets. Live intake uses only server-side environment settings.
 
-## Planned architecture
+## Report publication and lead capture
 
 ```mermaid
 flowchart LR
@@ -51,11 +51,14 @@ flowchart LR
     Engine --> Preview["Results and scenarios"]
     Preview --> Publish["Consent, server recompute, sanitize"]
     Publish --> Store["Immutable public snapshot"]
-    Store --> Share["Public report and social preview"]
-    Share --> Lead["Optional private lead and email"]
+    Store --> Share["GET /r/:slug + dynamic social image"]
+    Preview --> Lead["POST /api/leads • consent after publication"]
+    Lead --> Claim["Atomic private lead and delivery claim"]
+    Claim --> Email["One bounded Resend request"]
+    Email --> State["Accepted, failed or unknown"]
 ```
 
-Future boundaries cover public report persistence, lead handling and delivery. This milestone created only the database tables and RPCs required for intake safety.
+`src/domain/reports/` defines the strict publish/lead inputs and allowlisted snapshot contract. `src/server/reports/` owns persistence, origin checks, hashed quota subjects, and the transactional email adapter. The public route and PNG read the same saved values by slug. They do not re-run analysis against current rates. PostgreSQL separates report, contact and delivery tables, and only service-role RPCs can access the records. The manual experience works when database writes, AI or email are unavailable. See [the deployment and retention policy](docs/DEPLOYMENT.md).
 
 The manual draft remains editable after a review or provider failure. Every bar, contribution in the waterfall, cost composition, model comparison, scenario preset and implementation priority derives from the same typed result. Server publication recalculates from validated inputs and stores only a sanitized, immutable snapshot. Lead data remains private. Read the [TRD](docs/specs/02_TRD.md) and [backend schema](docs/specs/05_Backend_Schema.md) for detailed contracts.
 

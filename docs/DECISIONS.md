@@ -40,3 +40,13 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Keep unknown extraction fields and require review | A schema-conformant response can still be wrong. Missing required values remain blank, inferred values retain their provenance, and the existing draft changes only after an explicit add or replace action. |
 | Local browser fixtures and production defaults | Browser success coverage injects a controlled network response. No fixture route or mock success is present in the deployed endpoint. |
 | Typed visual projections and qualitative playbook | Charts and playbook share the selected segments and signed outcomes. Risk and effort are reasoned qualitative judgments and are not duration estimates. |
+
+## M3 implementation
+
+| Decision | Rationale |
+|---|---|
+| Save a versioned, immutable public projection | Server recomputation rejects client totals. Preserve accepted billing, selected assumptions, signed outcomes and evidence. Generic labels remove a common source of inadvertent disclosure and make historical results independent of new catalog releases. |
+| Separate consent, publication and contact | The preview explains the scope before publishing. Sharing requires no email. Lead requests store their own explicit purpose and consent after the link exists. |
+| Reserve one email attempt in PostgreSQL | A durable claim, per-recipient and global quotas, and a provider idempotency key reduce duplicate delivery. An ambiguous outcome keeps its claim for operator review. |
+| Keep on-demand public route and image uncached | Revoked snapshots stop resolving on the app immediately. Third-party copies and preview caches can persist; the share consent explains possession of the link grants access. |
+| Verify using actual SQL behind an isolated browser fixture | The local bridge exercises compiled Next.js routes with the real migrations and substitutes the external gateway and sender only in the test process. Hosted acceptance still requires the actual service connections. |
