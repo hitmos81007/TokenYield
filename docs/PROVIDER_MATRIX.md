@@ -12,6 +12,8 @@ Public documentation checked on 2026-12-15. No accounts, credentials, senders or
 
 ## Official pricing and mode sources for M1
 
+The [M1 snapshot](../PRICING_SOURCES.md) activates six public inference providers and documents each enabled mode. The [task evidence inventory](../MODEL_TIERS.md) lists checked endpoint-task placements and unknowns. Public docs substantiate the rates. Account provisioning and live calls were outside M1.
+
 The price pages are a source inventory. No numeric rates, exact model IDs, availability or compatibility checks have entered a catalog. Subscription and inference usage are distinct.
 
 | Group | Official starting points | Status and unresolved evidence |
@@ -24,7 +26,7 @@ The price pages are a source inventory. No numeric rates, exact model IDs, avail
 | Together AI | [Hosted pricing](https://www.together.ai/pricing), [batch](https://docs.together.ai/docs/inference/batch/overview) | `DOCUMENTATION_CHECKED`. Confirm active hosted open-weight models and find official cache rules before enabling the lever. |
 | Public quality evidence | [Artificial Analysis methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking), [Arena leaderboards](https://arena.ai/leaderboard), [SWE-bench](https://www.swebench.com/) | `DOCUMENTATION_CHECKED`. No task-tier placements yet. Match exact versions and suitable tasks, and verify comparability before presenting any quantitative cross-model chart. |
 
-The pricing and quality inventories require no owner credentials. M1 acceptance is a dated source-backed catalog with exact API IDs, rate units, applicable modes, eligibility and independent math checks. Cross-check every model and price against the official publisher. Record unsupported or unverified rate modes explicitly. Each quality tier needs an exact model, task, source, date, interpretation and confidence. If a provider has fewer than three verified active tiers, document the gap and distinguish any hosted alternative.
+DeepSeek has two documented first-party models in its current public price table. The separately hosted Together snapshot is not a third first-party model. The engine uses conservative DeepSeek peak rates, Mistral and Together cache rates only with observed current-endpoint hits, and explicit combined cache/batch rates for eligible Claude and Gemini endpoints. Recheck model availability and both source lists at submission.
 
 ## Parallel owner research
 

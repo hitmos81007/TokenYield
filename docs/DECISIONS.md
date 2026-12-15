@@ -18,3 +18,14 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Compatible TypeScript release | TypeScript ESLint declares TypeScript below 6.1. Pin stable 6.0.3 within that range even though the registry offers a newer major. |
 | Supported ESLint stack | Use ESLint 10 with the official Next core web vitals rules, React Hooks rules and TypeScript ESLint directly. The full Next preset pulls plugins whose peer ranges stop at the retired ESLint 9. |
 | Maintain one project instruction file | Disable Next.js agent-rule and upgrade-message generation so development startup cannot rewrite the owner-reviewed AGENTS.md. |
+
+## M1 implementation
+
+| Decision | Rationale |
+|---|---|
+| Pinned USD text tariffs and exact host IDs | Reproducible estimates with explicit context cliffs, known modes and unresolved coverage. Documented rates and model-task judgments are checked against the two submission Markdown files in tests. |
+| Declared current modes, separate traffic segments | Existing discounts belong in the baseline. Replacement and routing compete. Batch and cache can share requests only with a documented combined tariff. |
+| Routine scope in evidence | Evidence for a narrow task supports routing the confirmed easy share. Full replacement requires suitable evidence for the whole workload. |
+| Observed hits for unknown model-specific thresholds | The published Mistral and Together cache rates are useful when the current endpoint demonstrably hits. The engine does not transfer that observation to a different model. |
+| CSS charts with matching values | Grouped spend bars and remaining-cost steps can render the same ledger with small client code. Exact values and marginal savings also appear as text and in the table. |
+| Versioned local draft and tab-local report | Preserve unfinished form input without an account. Validate both at read time and keep confirmed analysis out of the public URL. |

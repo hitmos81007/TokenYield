@@ -1,20 +1,28 @@
 # TokenYield architecture
 
-## Implemented in M0
+## Implemented foundation
 
 ```mermaid
 flowchart LR
     Browser --> Landing["GET / • server-rendered landing"]
     Browser --> Health["GET /api/health"]
-    Tests["Vitest"] --> Baseline["Pure monthly baseline"]
-    Baseline --> Schema["Zod workload and rate validation"]
-    Baseline --> Decimal["decimal.js arithmetic"]
+    Browser --> Builder["GET /optimize • manual drafts"]
+    Builder --> Draft["Validated browser localStorage"]
+    Builder --> Engine["Deterministic pricing engine"]
+    Catalog["Static pricing and task evidence"] --> Engine
+    Builder --> Confirmed["Confirmed draft in sessionStorage"]
+    Confirmed --> Results["GET /optimize/results • private report"]
+    Engine --> Results
+    Tests["Vitest"] --> Engine
+    Engine --> Schema["Zod workload and rate validation"]
+    Engine --> Decimal["decimal.js arithmetic"]
 ```
 
-- `src/app/` defines Next.js App Router pages, root layout, global styles and the health route. The landing displays a report blueprint without calculating or displaying a bill.
-- `src/components/` contains original reusable presentation components. FAQ uses native disclosure.
-- `src/domain/workload/` validates the unoptimized baseline input. `src/domain/engine/` computes the monthly total deterministically.
-- `tests/` exercises that contract with synthetic prices. Docs and the GitHub workflow live outside application code.
+- `src/app/` defines Next.js routes and renders the landing, the optimizer frame and the health endpoint. `src/components/optimizer/` holds the interactive form and private results.
+- `src/domain/workload/` owns bounds, draft serialization and validated input. The builder preserves input strings so a blank never silently becomes zero.
+- `src/domain/pricing/` validates and ships a pinned, typed rate snapshot. `src/domain/quality/` validates evidence references and enforces per-task tier and routine-scope rules.
+- `src/domain/engine/` enumerates placements and billing modes, then produces segments, totals, evidence and the savings ledger. The two charts read these results directly. See [the methodology](docs/METHODOLOGY.md).
+- `tests/` covers engine arithmetic with independent fixtures, source-file parity, draft boundaries and the automated browser workflow.
 
 Next.js lets one repository serve static public content and later implement server handlers. React components compose the layout, and strict TypeScript and Zod cover compile-time and runtime input checks respectively. Tailwind v4 provides the styling foundation alongside semantic CSS and shared tokens. decimal.js preserves exact supported rates and products before presentation rounds them.
 
@@ -39,7 +47,7 @@ flowchart LR
     Share --> Lead["Optional private lead and email"]
 ```
 
-Create dedicated directories when their modules ship. `src/domain/pricing/` will hold versioned rates, `src/domain/quality/` evidence and eligibility, `src/domain/intake/` the structured response schema, and `src/server/` provider adapters, persistence, private configuration and abuse control. Keep those boundaries free of empty scaffold files until they have behavior.
+Future boundaries include `src/domain/intake/` for structured responses and `src/server/` for provider adapters, persistence, private configuration and abuse control.
 
 The manual draft remains editable after a review or provider failure. Every bar, contribution in the waterfall, cost composition, model comparison, scenario preset and implementation priority derives from the same typed result. Server publication recalculates from validated inputs and stores only a sanitized, immutable snapshot. Lead data remains private. Read the [TRD](docs/specs/02_TRD.md) and [backend schema](docs/specs/05_Backend_Schema.md) for detailed contracts.
 

@@ -44,4 +44,18 @@ Contrast ratios use the computed WCAG relative luminance of the specified sRGB c
 
 Warning and error colours are reserved. They yield 6.76:1 and 6.17:1 respectively on the secondary surface. Thin neutral borders are decorative. Control labels and visible focus carry their meaning. These comparisons cover the measured pairs. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-Remote GitHub Actions, external provider checks and deployed Lighthouse results are pending. The local workflow sequence is defined in [CI](.github/workflows/ci.yml).
+M0 hosted checks passed on commit `598cb0f`. [Hosted CI](https://github.com/hitmos81007/TokenYield/actions/runs/49559012698).
+
+## M1 verification
+
+Use `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. To exercise the verified production build, run `npm run start -- --hostname 127.0.0.1 --port 3000`, then `npm run test:browser` in another shell with Chrome installed. Set `TOKENYIELD_URL` for a different base URL. Set `TOKENYIELD_SCREENSHOTS` to an existing writable artifact location to capture the builder and private report at 390px and 1440px.
+
+| File | Coverage |
+|---|---|
+| `tests/engine/baseline.test.ts` | All 11 M0 baseline tests preserved. |
+| `tests/engine/optimizer.test.ts` | Hand-calculated $16 baseline, $13.55 cache, $10.775 disjoint batch/cache and $10.1625 combined tariff. Zero usage, cache minimum and retention, no-benefit or unsupported modes, current batch and cache state, documented combined billing, cache hit confirmation, monotonic high volume. Routing 0/35/100%, mutually exclusive replacement, frontier/proxy and context/capability filters, tied alternatives, replacement cache rates, invalid inputs, request conservation, monthly ledger, annual savings and one Meterline discount. |
+| `tests/catalog/catalog.test.ts` | Provider coverage and model identity, duplicate prevention, invalid monetary or context terms, missing evidence, exact pricing cliffs, and snapshot comparison of both evidence files to their production data. |
+| `tests/workload/draft.test.ts` | Restoring valid drafts, corrupt and oversized drafts, stale model IDs, duplicate keys and extra fields, inaccessible storage, blank vs zero, bounds and invalid context. |
+| `tests/browser/optimizer.mjs` | Chrome at 360, 390, 768 and 1440px. Landing CTA, keyboard focus and correction, add/duplicate/remove, example portfolio current cost $9,448.50, reload, eligible top three, frontier protection, chart labels, Meterline disclosure, real provider price cache sensitivity ($28 to $24.20), already-efficient workload ($5.20 and zero savings), and corrupt-storage recovery. Also checks no horizontal overflow and no console errors. |
+
+M1 reported 52 passing Vitest cases across four unit files, with zero failures. The final production build passed the Chrome workflow at all four widths with zero page or console errors. Final evidence includes desktop and mobile builder and report captures. Owner manual verification, live provider calls, public deployment and deployed Lighthouse remain pending. To regenerate checked source documents after reviewing updated data, run `npm run test -- -u tests/catalog/catalog.test.ts` and review the resulting Markdown diff.

@@ -4,26 +4,41 @@
 
 This is the agent implementation record. Human hours and learning belong in the six confirmed daily entries in [BUILD_LOG.md](../BUILD_LOG.md).
 
-**M0 review status: PARTIAL.** The local foundation passed. Remote CI, verified provider/sender feasibility and the confirmed first daily entry are pending.
+**M0 foundation approved and published.** The owner authorized the local commit and push. Provider accounts, a verified sender and the first confirmed daily entry are still open.
 
-The proposed local commit is `chore: initialize TokenYield application and engineering foundation`. The foundation is staged for Mohit's review. The original PDF remains ignored.
+The local foundation commit `598cb0f` was pushed to the owner's confirmed public repository. [M0 hosted CI passed](https://github.com/hitmos81007/TokenYield/actions/runs/49559012698). The original PDF remains ignored.
 
 | Task | Status | Work and evidence | Remaining gate |
 |---|---|---|---|
-| M0-T01 · Workspace | PARTIAL | Reviewed the original eight-page Credex PDF and six specs. The source directory was already `docs/specs`. Windows PowerShell 7.7, Node 24.19.0, npm 11.17.0 and Git 2.55.0.windows.5. No initial dependencies, Git history or configured remote. Initialized local `main`. | Owner to provide the existing remote URL and authorize publication when ready. |
+| M0-T01 · Workspace | PASS | Reviewed the original eight-page Credex PDF and six specs. Windows PowerShell 7.7, Node 24.19.0, npm 11.17.0 and Git 2.55.0.windows.5. Initialized local `main` and connected the owner-confirmed repository when approved. | None for the workspace gate. |
 | M0-T02 · Instructions | PASS | [AGENTS.md](../AGENTS.md) codifies source precedence, milestone limits, design, technical rules, evidence and review. | Owner walkthrough. |
 | M0-T03 · App | PASS | App Router, React, strict TS, Tailwind, npm lockfile and modular route, UI, workload schema and engine paths. Pricing, intake and server provider paths are reserved in [ARCHITECTURE.md](../ARCHITECTURE.md). Clean install and production build passed. | Later domain modules enter with their milestones. |
 | M0-T04 · Design | PASS | [Design brief](specs/04_UI_UX_Design_Brief.md) and [decision record](DECISIONS.md) include the owner override. Implemented responsive landing, brand, links, report blueprint and accessible primitives. Four widths and contrast pairs checked in [TESTS.md](../TESTS.md). | Workload form, charts and interactive data belong to later milestones. |
-| M0-T05 · Engineering | PASS locally | Exact decimal baseline, 11 passing unit tests, green local lint/types/build and [CI workflow](../.github/workflows/ci.yml). | Latest hosted CI run requires a confirmed repository and owner-authorized push. |
+| M0-T05 · Engineering | PASS | Exact decimal baseline, 11 passing unit tests, green local lint/types/build and green hosted CI. | Recheck the latest commit at submission. |
 | M0-T06 · Environment | PASS | [.env.example](../.env.example), private-file exclusions and HTTP 200 health endpoint with a fixed response. Verified ignore behavior and credential-free startup. | Validate environment per enabled server capability when adapters are added. |
 | M0-T07 · Feasibility | PARTIAL | [Provider matrix](PROVIDER_MATRIX.md) tracks checked documentation, candidate terms, status and real acceptance tests. | Owner accounts, eligible hosting, authorized sender and interview scheduling. |
 | M0-T08 · Docs | PARTIAL | Initial README, BUILD_LOG, ARCHITECTURE, TESTS, DECISIONS, BUILD_STATUS, PROVIDER_MATRIX and [submission checklist](SUBMISSION_CHECKLIST.md). | Day 1 needs Mohit's real hours, learning, blocker and next action. Release deliverables remain open. |
+
+## M1 · 2026-12-15
+
+M1 adds the manual optimizer, public pricing snapshot and private browser results. It awaits the supervisor's M1 review. Hosted checks for the final revision are tracked in [GitHub Actions](https://github.com/hitmos81007/TokenYield/actions).
+
+| Task | Work and evidence |
+|---|---|
+| T00 · M0 Git | Confirmed the owner repository was empty, checked private-file exclusions, preserved and pushed the distinct approved M0 commit, then checked hosted CI. |
+| T01–T02 · Pricing | Six inference providers and 19 active documented endpoints. [Pricing sources](../PRICING_SOURCES.md) follow the employer format and are snapshot-checked. DeepSeek has two distinct first-party identities and a separately documented Together endpoint. |
+| T03 · Quality | [Model tiers](../MODEL_TIERS.md) trace exact-model or capability evidence across six tasks. Unknown pairs are excluded. Three distinct quality floors and routine scope affect eligibility. |
+| T04 · Domain | Bounded, versioned workload inputs, advanced assumptions, capability and context checks, restored drafts and recovery. |
+| T05–T06 · Engine | Decimal.js baseline, model changes, caching, batching, routing and one separate 20% scenario. Ledger, traffic segmentation, evidence, estimated monthly and annual spend and structured limits. [Methodology](METHODOLOGY.md). |
+| T07 · Builder | Manual entry at `/optimize`. Search, add, duplicate, delete, reset, live prices and three synthetic examples using the actual catalog. |
+| T08 · Results | Browser-only `/optimize/results`, two charts, text and tables, source-backed alternatives, and separate Meterline scenario. |
+| T09–T10 · Tests and verification | [TESTS.md](../TESTS.md) records unit and browser scenarios, command sequence and the unverified external gates. |
+| T11 · Documentation | README, architecture, methodology, tests, both source files, decisions, provider and submission trackers. The owner has not supplied personal hours or reflections for the first daily entry. |
 
 ## Later gates
 
 | Milestone | State and evidence needed |
 |---|---|
-| M1 · Pricing intelligence, deterministic engine and manual input | Awaiting owner review. Verify six provider groups and quality tiers, implement eligibility and exact reconciliation, prove rule interactions and persistent validated manual entry. Public source research and local work can proceed after approval. |
 | M2 · Intake and visual analysis | Pending. Structured intake, typed review, manual fallback, bounded requests, deterministic visuals and scenario controls with accessible explanations. Live calls depend on credentials and spend protection. |
 | M3 · Storage, leads, sharing and deployment | Pending. Apply RLS migrations, verify rate limits/idempotency and spend cap, verify actual delivery and public redaction/social previews; deploy and smoke test. |
 | M4 · Feedback and refinement | Pending. Three real paid-API user conversations and resulting changes, full failure paths and deployed mobile Lighthouse. |
