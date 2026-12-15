@@ -1,0 +1,20 @@
+# TokenYield decisions
+
+## 2026-12-15 · Owner-approved visual direction
+
+TokenYield adopts the light-first white and emerald palette specified in [the design brief](specs/04_UI_UX_Design_Brief.md). LifeLink-AI is a reference for typography, generous spacing, clarity of hero hierarchy and card weight. We inspected the owner's [stylesheet](https://github.com/hitmos81007/LifeLink-AI/blob/main/src/index.css), [hero](https://github.com/hitmos81007/LifeLink-AI/blob/main/src/components/Hero.tsx) and [navigation](https://github.com/hitmos81007/LifeLink-AI/blob/main/src/components/Navbar.tsx). TokenYield has its own brand treatment, palette, layout, report blueprint, and text. Inter is locally served. Keep accessible focus, visible states, reduced motion and tabular financial numbers. Dark mode is out of the initial MVP.
+
+Use the owner's exact landing headline and subheadline. They meet the employer's 10-word and 25-word maxima. M0 links only to the available preview, methodology and FAQ. Later visualizations must consume the same deterministic engine output and expose assumptions, eligibility and accessible alternatives. The preview contains no financial figures.
+
+## 2026-12-15 · M0 implementation choices
+
+| Decision | Rationale |
+|---|---|
+| Single App Router app and pure domain code | One deployable unit while keeping the engine independent of React and server services. |
+| Isolated decimal.js precision and rate strings | Rates enter without binary conversion. The baseline supports nonnegative safe-integer quantities and ordinary decimal prices up to 12 digits on each side of the point. Sixty significant digits preserve the largest intermediate exactly. Expected fractional scenario quantities enter with scenario math. |
+| CSS primitives and native interactions | The M0 UI needs section links, cards and FAQ disclosure. Input controls will ship with workload entry, when labels, validation and supported values are known. |
+| Local variable font | The Inter dependency supplies font files with no fetch at build time or third-party request from the landing page. |
+| No app-level provider settings read in M0 | Keep future settings in the sample file. Add environment validation inside server-only adapters when those capabilities are implemented. Health currently checks the route only. |
+| Compatible TypeScript release | TypeScript ESLint declares TypeScript below 6.1. Pin stable 6.0.3 within that range even though the registry offers a newer major. |
+| Supported ESLint stack | Use ESLint 10 with the official Next core web vitals rules, React Hooks rules and TypeScript ESLint directly. The full Next preset pulls plugins whose peer ranges stop at the retired ESLint 9. |
+| Maintain one project instruction file | Disable Next.js agent-rule and upgrade-message generation so development startup cannot rewrite the owner-reviewed AGENTS.md. |

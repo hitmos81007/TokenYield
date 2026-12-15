@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+playwright/.cache/
+.vercel/
+*.log
+
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.pfx
+credentials*.json
+provider-exports/
+*.secrets.json
+
+Web Dev Assignment 2026 Credex.pdf
+private/
+interview-recordings/
+.m0-*/
