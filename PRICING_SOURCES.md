@@ -1,9 +1,9 @@
 # Pricing sources
 
-Snapshot `usd-2026-12-15.1` · Public USD text rates · 19 active documented endpoints, six inference providers
+Snapshot `usd-2026-12-15.2` · Public USD text rates · 19 active documented endpoints, six inference providers
 
 Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.
-Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. Mistral and Together require observed hits if the cache prefix floor is unpublished.
+Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.
 
 ## OpenAI
 
@@ -137,18 +137,18 @@ Cache and batch rates describe modeled modes only. An absent mode does not imply
 ## DeepSeek
 
 - DeepSeek V4 Pro (deepseek-v4-pro): input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-15
-- Prompt caching: read $0.044, cache miss billed as ordinary input per 1M tokens (minimum cacheable prefix 64 tokens) — https://api-docs.deepseek.com/news/news0802/ — checked 2026-12-15
+- Prompt caching: read $0.044, cache miss billed as ordinary input per 1M tokens (prefix floor unpublished, observed hits required for this model) — https://api-docs.deepseek.com/guides/kv_cache/ — checked 2026-12-15
 - Batch: no applicable verified discount modeled.
 - No separate long-context rate is modeled for this endpoint.
 - Availability and context: active; 1000000 combined tokens; input limit combined window, output limit 384000 — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-15
-- Conditions: Best-effort implicit disk cache. A 64-token minimum follows the published storage unit. No verified batch rate. Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.
+- Conditions: Best-effort implicit disk cache. The V4 guide does not publish a stable prefix floor. Current endpoint cache savings require observed hits. No verified batch rate. First-party snapshot DeepSeek-V4-Pro-0813. Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.
 
 - DeepSeek V4.1 Flash (deepseek-flash): input $0.30 / output $1.20 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-15
-- Prompt caching: read $0.006, cache miss billed as ordinary input per 1M tokens (minimum cacheable prefix 64 tokens) — https://api-docs.deepseek.com/news/news0802/ — checked 2026-12-15
+- Prompt caching: read $0.006, cache miss billed as ordinary input per 1M tokens (prefix floor unpublished, observed hits required for this model) — https://api-docs.deepseek.com/guides/kv_cache/ — checked 2026-12-15
 - Batch: no applicable verified discount modeled.
 - No separate long-context rate is modeled for this endpoint.
 - Availability and context: active; 1000000 combined tokens; input limit combined window, output limit 384000 — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-15
-- Conditions: Best-effort implicit disk cache. A 64-token minimum follows the published storage unit. No verified batch rate. Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.
+- Conditions: Best-effort implicit disk cache. The V4 guide does not publish a stable prefix floor. Current endpoint cache savings require observed hits. No verified batch rate. First-party snapshot DeepSeek-V4.1-Flash-1214. Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.
 
 ## Together AI
 

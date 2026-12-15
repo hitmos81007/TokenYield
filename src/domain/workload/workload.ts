@@ -13,6 +13,10 @@ export const qualityLabels = {
 
 export const MAX_WORKLOADS = 20;
 const percent = z.int().min(0).max(100);
+export const currentBillingSchema = z.strictObject({
+  prefix: percent, batch: percent, hit: percent,
+  observedHit: z.boolean(), retention: z.enum(["short", "long"]),
+});
 
 export const workloadSchema = z.strictObject({
   id: z.string().min(1).max(80),
@@ -34,6 +38,7 @@ export const workloadSchema = z.strictObject({
   tokenVolume: z.int().min(50).max(300),
   retention: z.enum(["short", "long"]),
   existing: z.enum(["list", "cache", "batch", "cache-batch"]),
+  currentBilling: currentBillingSchema.optional(),
   required: z.array(z.enum(capabilities)).max(3),
 });
 

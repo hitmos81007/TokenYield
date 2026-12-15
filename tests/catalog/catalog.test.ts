@@ -48,7 +48,7 @@ function pricingDocument() {
     "# Pricing sources", "",
     `Snapshot \`${catalog.version}\` · Public USD text rates · ${catalog.models.length} active documented endpoints, six inference providers`, "",
     "Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.",
-    "Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. Mistral and Together require observed hits if the cache prefix floor is unpublished.", "",
+    "Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.", "",
     ...sections.map(section => section + "\n"),
     "## Documented coverage exceptions", "",
     "DeepSeek’s first-party pricing lists two current API identities, Flash and V4 Pro. Older chat/reasoner aliases do not supply a third distinct model. Together hosts an eligible DeepSeek V4.1 Flash 1017 snapshot under a different API ID, with a distinct version and host. This is not counted as a third first-party model.",
@@ -73,7 +73,7 @@ function qualityDocument() {
         const entry = evidenceFor(qualityEvidence, model, task);
         const title = `${model.name} / ${providerNames[model.provider]}`;
         return entry
-          ? `| ${title} | ${entry.tier}${entry.routineOnly ? " (routine)" : ""} | ${entry.observation} [Source](${entry.source}), checked ${entry.checked} | ${entry.confidence}. ${entry.limitation} |`
+          ? `| ${title} | ${entry.tier}${entry.routineOnly ? " (routine)" : ""} | ${entry.observation} [Source](${entry.source}), checked ${entry.checked} | ${new URL(entry.source).hostname === "artificialanalysis.ai" ? "Benchmark" : "Provider documentation"}, ${entry.confidence}. ${entry.limitation} |`
           : `| ${title} | Unknown | No task placement | Excluded from recommendations for this task. |`;
       }), "",
     ]),

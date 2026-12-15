@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CostDecimal } from "../../src/domain/engine/baseline";
-import { currentEstimate, optimizeLine, optimizeWorkloads } from "../../src/domain/engine/optimize";
+import { acceptWorkloads, currentEstimate, optimizeLine, optimizeWorkloads } from "../../src/domain/engine/optimize";
+import { financialView, playbookFor, savingsBand } from "../../src/domain/engine/report-view";
+import { presetProposals, qualityChanged } from "../../src/domain/engine/scenarios";
 import { catalog } from "../../src/domain/pricing/catalog";
 import type { Catalog, Model } from "../../src/domain/pricing/schema";
 import { indexEvidence, type Evidence } from "../../src/domain/quality/evidence";
@@ -10,6 +12,77 @@ const source = "https://example.org/synthetic-fixture";
 const writeCache = (read: string, short: string, long: string) => ({
   type: "explicit" as const, minimumPrefix: 500, read, source,
   write: { short, long }, retention: { short: "5 minutes", long: "1 hour" },
+});
+
+describe("M2 scenario baselines and financial projections", () => {
+  it("holds accepted paid-cache cost fixed through changed hit, batch, routing and quality assumptions", () => {
+    const fixture = makeCatalog(current, smaller);
+    const index = indexEvidence(fixture, [assess(current), assess(smaller)]);
+    const original = { ...base, existing: "cache" as const, prefix: 100, hit: 100 };
+    const acceptance = acceptWorkloads([original], fixture, index);
+    const initial = acceptance.evaluate();
+    original.hit = 25;
+    const proposed = { ...acceptance.original[0], hit: 20, prefix: 25, batch: 100, routed: 50, quality: "frontier" as const };
+    const outcome = acceptance.evaluate([proposed]);
+    expect(initial.current.toFixed()).toBe("8.8");
+    expect(outcome.current.toFixed()).toBe("8.8");
+    expect(outcome.lines[0].line.hit).toBe(20);
+    expect(acceptWorkloads([original], fixture, index).evaluate().current.toFixed()).toBe("15.7");
+    expect(qualityChanged(acceptance.original[0], proposed)).toBe(1);
+  });
+
+  it("supports independent current billing and proposed cache assumptions in one accepted draft", () => {
+    const fixture = makeCatalog(current);
+    const original = { ...base, existing: "cache" as const, prefix: 50, hit: 0,
+      currentBilling: { prefix: 50, hit: 75, batch: 0, observedHit: false, retention: "short" as const } };
+    const report = optimizeWorkloads([original], fixture, indexEvidence(fixture, []));
+    expect(report.current.toFixed()).toBe("13.55");
+    expect(report.optimized.toFixed()).toBe("13.55");
+  });
+
+  it("chooses cache independently for the original placement and batch for the routed model", () => {
+    const implicit = { ...current, batch: null, cache: { type: "implicit" as const, minimumPrefix: 500, read: "0", source } };
+    const target = { ...smaller, cache: writeCache("0", "3", "4"), batch: { input: "0.50", output: "1", source, cache: null } };
+    const result = run({ routed: 50, hit: 20, batch: 50 }, [implicit, target], [assess(current), assess(smaller, { routineOnly: true })]);
+    expect(result.selected.strategy).toBe("route");
+    expect(result.optimized.toFixed()).toBe("9.1"); // $7.60 cached original traffic + $1.50 routed sync/batch traffic.
+    expect(result.selected.segments.filter(segment => segment.model.id === target.id).every(segment => !segment.cacheSource)).toBe(true);
+    expect(result.steps.map(step => step.savings.toFixed())).toEqual(["0", "6", "0.4", "0.5"]);
+    expectConservation(result);
+  });
+
+  it("keeps negative substitution attribution and standalone hypothetical commitment", () => {
+    const target = { ...smaller, standard: { input: "5", output: "4" }, cache: { type: "implicit" as const, minimumPrefix: 500, read: "0.05", source } };
+    const fixture = makeCatalog(current, target);
+    const report = optimizeWorkloads([{ ...base, existing: "cache", prefix: 100, hit: 100 }], fixture, indexEvidence(fixture, [assess(current), assess(smaller)]));
+    expect(report.optimized.toFixed()).toBe("4.1");
+    expect(report.steps.map(step => [step.key, step.savings.toFixed()]))
+      .toEqual([["substitution", "-5.2"], ["routing", "0"], ["cache", "9.9"], ["batch", "0"]]);
+    const view = financialView(report, true);
+    expect(view.waterfall.at(-1)?.cost.toFixed()).toBe("3.28");
+    expect(view.waterfall.find(row => row.key === "commitment")?.savings.toFixed()).toBe("0.82");
+    expect(financialView(report, false).waterfall.some(row => row.key === "commitment")).toBe(false);
+    expect(view.currentComposition.map(part => part.cost.toFixed())).toEqual(["0", "8", "0.8", "0"]);
+    expect(view.optimizedComposition.map(part => part.cost.toFixed())).toEqual(["0", "4", "0.1", "0"]);
+    expect(view.trajectory[12].current.toFixed()).toBe("105.6");
+    expect(view.trajectory[12].optimized.toFixed()).toBe("49.2");
+    expect(playbookFor(report).map(action => action.key)).toEqual(["substitution", "cache"]);
+  });
+
+  it("transforms reviewed shares deterministically without changing quality or activating a zero", () => {
+    const fixture = makeCatalog(current);
+    const acceptance = acceptWorkloads([{ ...base, hit: 75, routed: 0, batch: 50 }], fixture, indexEvidence(fixture, []));
+    expect(presetProposals(acceptance.original, "conservative")[0]).toMatchObject({ hit: 56, routed: 0, batch: 37, quality: "capable" });
+    const optimistic = presetProposals(acceptance.original, "optimistic");
+    expect(optimistic[0]).toMatchObject({ hit: 94, routed: 0, batch: 63, quality: "capable" });
+    expect(acceptance.evaluate(optimistic).current.toFixed()).toBe(acceptance.evaluate().current.toFixed());
+  });
+
+  it.each([["0", "efficient"], ["49.999", "efficient"], ["50", "standard"], ["1000", "standard"], ["1000.001", "meterline"]] as const)(
+    "uses a strict threshold for public-rate savings %s", (savings, category) => {
+      expect(savingsBand(new CostDecimal(savings))).toBe(category);
+    },
+  );
 });
 const current: Model = {
   ...catalog.models[0], id: "current", apiId: "synthetic-current", context: 20_000,

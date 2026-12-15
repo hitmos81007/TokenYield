@@ -87,9 +87,9 @@ function deepseekModel(id: string, apiId: string, name: string, position: Model[
   return model({
     id, apiId, name, position, developer: "DeepSeek", provider: "deepseek", context: 1_000_000, maxOutput: 384_000,
     capabilities: modelCapabilities, pricingSource: deepseekPricing, availabilitySource: deepseekPricing,
-    standard: standard(input, output), cache: implicit(read, 64, `${deepseek}/news/news0802/`),
-    modeNotes: "Best-effort implicit disk cache. A 64-token minimum follows the published storage unit. No verified batch rate.",
-    terms: "Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.",
+    standard: standard(input, output), cache: implicit(read, null, `${deepseek}/guides/kv_cache/`),
+    modeNotes: "Best-effort implicit disk cache. The V4 guide does not publish a stable prefix floor. Current endpoint cache savings require observed hits. No verified batch rate.",
+    terms: `First-party snapshot ${position === "flagship" ? "DeepSeek-V4-Pro-0813" : "DeepSeek-V4.1-Flash-1214"}. Conservative peak-only rates. Off-peak needs traffic timing and the provider holiday calendar. Include billed reasoning in output.`,
   });
 }
 
@@ -105,7 +105,7 @@ function hostedModel(id: string, apiId: string, name: string, developer: string,
 }
 
 export const catalog = catalogSchema.parse({
-  version: `usd-${CATALOG_DATE}.1`, checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
+  version: `usd-${CATALOG_DATE}.2`, checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
   models: [
     openModel("openai-astra", "gpt-6.3-astra", "GPT-6.3 Astra", "flagship", {
       standard: standard("8", "40"), cache: openCache("0.40", "10", "20"), batch: batch("4", "20", `${openai}/models/gpt-6.3-astra`),
