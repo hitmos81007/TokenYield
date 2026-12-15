@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { ActionLink, Container } from "./ui";
+import { Container } from "./ui";
 
 export function Brand() {
   return (
@@ -18,12 +18,12 @@ export function SiteHeader() {
         <div className="header-layout">
           <Brand />
           <nav className="site-nav" aria-label="Main navigation">
-            <a href="#methodology">Methodology</a>
-            <a href="#faq">FAQ</a>
+            <Link href="/#methodology">Methodology</Link>
+            <Link href="/#faq">FAQ</Link>
           </nav>
-          <ActionLink href="#blueprint" variant="secondary" className="header-action">
-            Report preview <ArrowUpRight size={16} aria-hidden="true" />
-          </ActionLink>
+          <Link href="/optimize" className="action action--secondary header-action">
+            Workload builder <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </Container>
     </header>
