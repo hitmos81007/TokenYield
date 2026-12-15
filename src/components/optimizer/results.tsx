@@ -2,31 +2,39 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { catalog } from "@/domain/pricing/catalog";
 import { providerNames } from "@/domain/pricing/schema";
 import { qualityEvidence } from "@/domain/quality/placements";
-import { METERLINE_PERCENT, optimizeWorkloads, type OptimizationReport } from "@/domain/engine/optimize";
-import { CostDecimal } from "@/domain/engine/baseline";
-import { readDraft, REPORT_KEY, validateDraft } from "@/domain/workload/draft";
+import { acceptWorkloads, type OptimizationReport } from "@/domain/engine/optimize";
+import { evidenceType } from "@/domain/engine/report-view";
+import { presetProposals, type Preset } from "@/domain/engine/scenarios";
+import { priceBandFor } from "@/domain/pricing/schema";
+import { readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft } from "@/domain/workload/draft";
 import { routingReason, taskLabels } from "@/domain/workload/workload";
 import { usd, volume } from "./format";
+import { FinancialCharts } from "./financial-charts";
+import { ScenarioLab } from "./scenario-lab";
+import { ConversionPanel, Playbook } from "./report-actions";
 
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
 
 function SavedResults() {
-  const [report] = useState(() => {
+  const [saved] = useState(() => {
     try {
       const draft = readDraft(() => window.sessionStorage, REPORT_KEY);
       const lines = draft.lines.flatMap(line => validateDraft(line).workload ?? []);
-      return lines.length === draft.lines.length ? optimizeWorkloads(lines, catalog, qualityEvidence) : null;
+      return lines.length === draft.lines.length ? {
+        analysis: acceptWorkloads(lines, catalog, qualityEvidence),
+        rebuilt: window.sessionStorage.getItem(REPORT_BASELINE_NOTE) === "updated",
+      } : null;
     } catch {
       return null;
     }
   });
-  return report ? <OptimizationResults report={report} /> : <section className="opt-card opt-placeholder">
+  return saved ? <OptimizationResults analysis={saved.analysis} rebuilt={saved.rebuilt} /> : <section className="opt-card opt-placeholder">
     <h2>No report in this tab yet</h2><p>Configure your workloads and calculate an optimization estimate.</p>
     <Link className="action action--primary" href="/optimize">Open workload builder</Link>
   </section>;
@@ -36,46 +44,7 @@ export function ResultsLoader() {
   return useSyncExternalStore(subscribe, client, server) ? <SavedResults /> : <p className="opt-card opt-placeholder">Loading your analysis…</p>;
 }
 
-type Cost = InstanceType<typeof CostDecimal>;
 type Line = OptimizationReport["lines"][number];
-
-function Bar({ amount, max, optimized = false }: { amount: Cost; max: Cost; optimized?: boolean }) {
-  const width = max.isZero() ? 0 : amount.div(max).mul(100).toNumber();
-  return <span aria-hidden="true" className={`report-track${optimized ? " improved" : ""}`}><i style={{ width: `${width}%` }} /></span>;
-}
-
-function SpendChart({ report }: { report: OptimizationReport }) {
-  const maximum = CostDecimal.max(...report.lines.map(line => line.current));
-  return (
-    <figure className="opt-card report-chart">
-      <figcaption><h2>Current vs. optimized</h2><p>Monthly expenditure by workload · USD</p></figcaption>
-      <ul className="grouped-bars">
-        {report.lines.map(line => <li key={line.line.id}>
-          <h3>{line.line.name}</h3>
-          <div className="bar-row"><span>Current</span><Bar amount={line.current} max={maximum} /><strong>{usd(line.current)}</strong></div>
-          <div className="bar-row"><span>Optimized</span><Bar amount={line.optimized} max={maximum} optimized /><strong>{usd(line.optimized)}</strong></div>
-        </li>)}
-      </ul>
-    </figure>
-  );
-}
-
-function SavingsChart({ report }: { report: OptimizationReport }) {
-  const items = [{ label: "Current", cost: report.current, savings: null }, ...report.steps];
-  const maximum = CostDecimal.max(...items.map(item => item.cost));
-  return (
-    <figure className="opt-card report-chart">
-      <figcaption><h2>Savings waterfall</h2><p>Spend remaining after each step · USD/month</p></figcaption>
-      <ol className="waterfall">
-        {items.map((step, index) => <li key={step.label}>
-          <div><h3>{step.label}</h3><strong>{usd(step.cost)}</strong></div>
-          <Bar amount={step.cost} max={maximum} optimized={index > 0} />
-          {step.savings && <small>{step.savings.lt(0) ? `Added ${usd(step.savings.abs())}` : `Saved ${usd(step.savings)}`}</small>}
-        </li>)}
-      </ol>
-    </figure>
-  );
-}
 
 function LineDetails({ line }: { line: Line }) {
   const selected = line.selected;
@@ -97,24 +66,27 @@ function LineDetails({ line }: { line: Line }) {
         <p className="result-reason">{reason}</p>
         <p><a className="source-link" href={line.model.pricingSource}>{line.model.name} current pricing <ArrowUpRight size={14} /></a></p>
         {selected.strategy === "route" && <p className="opt-muted">{routingReason(line.line.task)} Batch eligibility is independent of routing in this estimate.</p>}
-        {line.selectedEvidence && <p className="opt-muted">{line.selectedEvidence.observation} {line.selectedEvidence.limitation} <a className="source-link" href={line.selectedEvidence.source}>Quality source</a></p>}
+        {line.selectedEvidence && <p className="opt-muted"><strong>{evidenceType(line.selectedEvidence)}.</strong> {line.selectedEvidence.observation} {line.selectedEvidence.limitation} <a className="source-link" href={line.selectedEvidence.source}>Quality source</a></p>}
         <div className="report-table-wrapper">
           <table className="report-table">
             <caption>Monthly savings ledger</caption>
             <thead><tr><th scope="col">Step</th><th scope="col">Spend</th><th scope="col">Marginal savings</th></tr></thead>
             <tbody>
               <tr><th scope="row">Current</th><td>{usd(line.current)}</td><td>—</td></tr>
-              {line.steps.map((step, index) => <tr key={step.label}><th scope="row">{index === 0 ? line.label : step.label}</th><td>{usd(step.cost)}</td><td>{usd(step.savings)}</td></tr>)}
+              {line.steps.map(step => <tr key={step.key}><th scope="row">{step.label}</th><td>{usd(step.cost)}</td><td>{usd(step.savings)}</td></tr>)}
             </tbody>
           </table>
         </div>
         <h4>Ranked full-model alternatives</h4>
         {line.alternatives.length > 0 && <ul className="alternate-models">
-          {line.alternatives.map(candidate => <li key={candidate.model.id}>
+          {line.alternatives.map(candidate => {
+            const rate = priceBandFor(candidate.model, candidate.placement.input).standard;
+            return <li key={candidate.model.id}>
             <div><strong>{candidate.model.name}</strong><span>{providerNames[candidate.model.provider]} · {candidate.evidence.tier}</span></div>
             <strong>{usd(candidate.cost)}/mo</strong>
-            <p>{candidate.evidence.observation} {candidate.evidence.limitation} <a className="source-link" href={candidate.evidence.source}>Evidence</a> · <a className="source-link" href={candidate.model.pricingSource}>Rates</a></p>
-          </li>)}
+            <p>Standard per million: input {"$"}{rate.input}, output {"$"}{rate.output} · {candidate.model.context.toLocaleString("en-US")} context tokens.</p>
+            <p><strong>{evidenceType(candidate.evidence)}.</strong> {candidate.evidence.observation} {candidate.evidence.limitation} <a className="source-link" href={candidate.evidence.source}>Evidence</a> · <a className="source-link" href={candidate.model.pricingSource}>Rates</a></p>
+          </li>;})}
         </ul>}
         {line.warnings.length > 0 && <ul className="result-warnings">{line.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
         <details className="opt-advanced">
@@ -139,8 +111,18 @@ function LineDetails({ line }: { line: Line }) {
   );
 }
 
-export function OptimizationResults({ report, onBack }: { report: OptimizationReport; onBack?: () => void }) {
+export function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnType<typeof acceptWorkloads>; rebuilt?: boolean; onBack?: () => void }) {
   const [meterline, setMeterline] = useState(false);
+  const [preset, setPreset] = useState<Preset>("expected");
+  const [proposals, setProposals] = useState(analysis.original);
+  const expected = useMemo(() => analysis.evaluate(), [analysis]);
+  const report = useMemo(() => preset === "expected" ? expected : analysis.evaluate(proposals), [analysis, expected, preset, proposals]);
+  const changedQuality = proposals.filter((proposal, index) => proposal.quality !== analysis.original[index].quality).length;
+  function choosePreset(value: Preset) {
+    setPreset(value);
+    if (value !== "custom") setProposals(presetProposals(analysis.original, value));
+    if (value === "expected") setMeterline(false);
+  }
   const figures = [
     { label: "Current monthly", value: usd(report.current) },
     { label: "Optimized monthly", value: usd(report.optimized) },
@@ -152,7 +134,7 @@ export function OptimizationResults({ report, onBack }: { report: OptimizationRe
       <div className="report-meta">
         {onBack ? <button className="action action--secondary" onClick={onBack}><ArrowLeft size={16} /> Edit workloads</button>
           : <Link href="/optimize" className="action action--secondary"><ArrowLeft size={16} /> Edit workloads</Link>}
-        <p>Private preview · Pricing checked {catalog.checked} · {report.pricingVersion}</p>
+        <p>Private preview · {report.lines.length} {report.lines.length === 1 ? "workload" : "workloads"} · Pricing checked {catalog.checked} · {report.pricingVersion}</p>
       </div>
       <section aria-label="Estimated expenditure" className="report-metrics">
         {figures.map(figure => <div className={`opt-card metric${figure.positive ? " metric-positive" : ""}`} key={figure.label}>
@@ -160,23 +142,36 @@ export function OptimizationResults({ report, onBack }: { report: OptimizationRe
         </div>)}
       </section>
       <p role="status" className="opt-notice">
+        {rebuilt && "New baseline calculated from the edited workload or current billing setup. "}
         {report.reduction === null ? "Reduction is undefined at zero current spend." : `${report.reduction.toFixed(1)}% estimated monthly reduction.`}
         {report.savings.isZero() ? " No evaluated plan improves your baseline." : report.savings.lt(50) ? " Public-rate savings are under $50/month." : ""}
         {" "}Validate the candidates on your production workload before switching.
+        {changedQuality > 0 && ` Proposed quality changed for ${changedQuality} ${changedQuality === 1 ? "workload" : "workloads"}.`}
       </p>
-      <div className="report-charts"><SpendChart report={report} /><SavingsChart report={report} /></div>
-      <p className="opt-muted">Annualized spend is {usd(report.annualCurrent)} current and {usd(report.annualOptimized)} optimized. Annual and ledger totals use unrounded estimates.</p>
-      <section className={`opt-card meterline-card${report.savings.gt(1000) ? " meterline-highlight" : ""}`} aria-labelledby="meterline-heading">
-        <div><p className="small-label">Illustrative committed capacity</p><h2 id="meterline-heading">Meterline scenario</h2>
-          <p>{METERLINE_PERCENT}% applied once to optimized public-rate spend. Assignment assumption only.</p></div>
-        <label><input type="checkbox" checked={meterline} onChange={event => setMeterline(event.target.checked)} /> Show hypothetical discount</label>
-        {meterline && <dl><div><dt>Optimized before discount</dt><dd>{usd(report.optimized)}</dd></div>
-          <div><dt>Additional savings / month</dt><dd>{usd(report.meterline)}</dd></div>
-          <div><dt>Illustrative spend / month</dt><dd>{usd(report.withMeterline)}</dd></div></dl>}
-      </section>
+      <nav className="report-jumps" aria-label="Report sections">
+        <a href="#financial-diagnosis">Financial diagnosis</a><a href="#scenario">Scenario lab</a>
+        <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a>
+      </nav>
+      <ConversionPanel report={report} meterline={meterline} />
+      <FinancialCharts report={report} meterline={meterline} />
+      <ScenarioLab report={report} expected={expected} proposals={proposals} original={analysis.original} preset={preset}
+        meterline={meterline} setMeterline={setMeterline} selectPreset={choosePreset}
+        change={(index, proposal) => {
+          setPreset("custom");
+          setProposals(values => values.map((value, position) => position === index ? proposal : value));
+        }} />
       <section className="report-stack" aria-labelledby="detail-heading">
         <div className="report-section-heading"><h2 id="detail-heading">Workload breakdown</h2><p>Per-line strategy, assumptions and provider sources.</p></div>
         {report.lines.map(line => <LineDetails key={line.line.id} line={line} />)}
+      </section>
+      <Playbook report={report} />
+      <section className="opt-card report-chart" aria-labelledby="report-methodology"><h2 id="report-methodology">Evidence and methodology</h2>
+        <p>The accepted baseline preserves your current billing assumptions. Edit the builder and calculate again to establish a new baseline. Prices and usage are held constant in annual projections. Calculations exclude negotiated pricing and unsupported modes.</p>
+        <p>Ledger and annual figures use unrounded estimates. Model evidence guides validation and does not establish production equivalence.</p>
+        <details className="opt-advanced"><summary>Calculation rules <ChevronDown size={18} aria-hidden="true" /></summary>
+          <p>For each traffic segment, multiply monthly requests by per-request billable tokens and the applicable provider rates. Cache reads, writes and ordinary input are separate token classes. Only eligible traffic is priced at batch rates. The selected model and routing mix determine which provider rules apply.</p>
+        </details>
+        <p><Link className="source-link" href="/#methodology">How TokenYield evaluates changes</Link></p>
       </section>
     </div>
   );

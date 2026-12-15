@@ -6,9 +6,17 @@ import { defaultRouting, findCurrentModel, MAX_WORKLOADS, workloadSchema, type T
 const numericKeys = ["requests", "input", "output", "prefix", "batch", "hit", "routed", "tokenVolume"] as const;
 export type NumericKey = (typeof numericKeys)[number];
 const numberText = z.string().max(18);
+const billingDraft = z.strictObject({
+  prefix: numberText, batch: numberText, hit: numberText,
+  observedHit: z.boolean(), retention: z.enum(["short", "long"]),
+});
 const draftLine = workloadSchema.extend({
   name: z.string().max(64),
   modelId: z.string().max(80),
+  provider: workloadSchema.shape.provider.or(z.literal("")),
+  task: workloadSchema.shape.task.or(z.literal("")),
+  quality: workloadSchema.shape.quality.or(z.literal("")),
+  currentBilling: billingDraft.optional(),
   requests: numberText, input: numberText, output: numberText, prefix: numberText,
   batch: numberText, hit: numberText, routed: numberText, tokenVolume: numberText,
 });
@@ -21,6 +29,7 @@ const draftSchema = z.strictObject({
 export type Draft = z.infer<typeof draftLine>;
 export const DRAFT_KEY = "tokenyield.workloads";
 export const REPORT_KEY = "tokenyield.local-report";
+export const REPORT_BASELINE_NOTE = "tokenyield.local-report.baseline-updated";
 
 export function blankLine(id: string, name: string): Draft {
   return {
@@ -55,7 +64,7 @@ export function decodeDraft(raw: string | null): { lines: Draft[]; warning?: str
     const { lines } = draftSchema.parse(JSON.parse(raw));
     let removed = false;
     const sanitized = lines.map(line => {
-      if (!line.modelId || findCurrentModel(catalog, { modelId: line.modelId, provider: line.provider })) return line;
+      if (!line.modelId || (line.provider && findCurrentModel(catalog, { modelId: line.modelId, provider: line.provider }))) return line;
       removed = true;
       return { ...line, modelId: "" };
     });
@@ -74,14 +83,19 @@ export function readDraft(storage: () => Storage, key: string) {
 }
 
 export function validateDraft(line: Draft): { workload?: Workload; errors: Record<string, string> } {
-  const numbers = Object.fromEntries(numericKeys.map(key => [key, /^\d+$/.test(line[key]) ? Number(line[key]) : undefined]));
-  const result = workloadSchema.safeParse({ ...line, ...numbers });
+  const numberFrom = (value: string) => /^\d+$/.test(value) ? Number(value) : undefined;
+  const numbers = Object.fromEntries(numericKeys.map(key => [key, numberFrom(line[key])]));
+  const fixed = line.currentBilling;
+  const result = workloadSchema.safeParse({ ...line, ...numbers, currentBilling: fixed && {
+    ...fixed, prefix: numberFrom(fixed.prefix), batch: numberFrom(fixed.batch), hit: numberFrom(fixed.hit),
+  } });
   const errors: Record<string, string> = {};
   if (!result.success) {
     for (const issue of result.error.issues) {
-      const key = String(issue.path[0]);
+      const key = issue.path.join(".");
       errors[key] = numericKeys.includes(key as NumericKey) && numbers[key] === undefined
-        ? "Enter a whole number." : issue.message;
+        ? "Enter a whole number."
+        : key === "provider" || key === "task" || key === "quality" ? "Choose a value." : issue.message;
     }
     return { errors };
   }
@@ -92,6 +106,24 @@ export function validateDraft(line: Draft): { workload?: Workload; errors: Recor
     errors[line.existing === "list" ? "modelId" : "existing"] = (error as Error).message;
     return { errors };
   }
+}
+
+export function billingFromDraft(line: Draft): z.infer<typeof billingDraft> {
+  return line.currentBilling ?? {
+    prefix: line.prefix, batch: line.batch, hit: line.hit, retention: line.retention, observedHit: line.observedHit,
+  };
+}
+
+export function billingFingerprint(lines: Workload[]) {
+  return JSON.stringify(lines.map(line => {
+    const { id, provider, modelId, requests, input, output, existing } = line;
+    const today = line.currentBilling ?? line;
+    const cache = existing === "cache" || existing === "cache-batch";
+    const batch = existing === "batch" || existing === "cache-batch";
+    return [id, provider, modelId, requests, input, output, existing,
+      cache ? [today.prefix, today.hit, today.retention, today.observedHit] : null,
+      batch ? today.batch : null];
+  }));
 }
 
 export function changeTask(line: Draft, task: Task): Draft {

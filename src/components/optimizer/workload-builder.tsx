@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { catalog } from "@/domain/pricing/catalog";
 import { qualityEvidence } from "@/domain/quality/placements";
-import { currentEstimate, optimizeWorkloads, type OptimizationReport } from "@/domain/engine/optimize";
+import { acceptWorkloads, currentEstimate } from "@/domain/engine/optimize";
 import { CostDecimal } from "@/domain/engine/baseline";
-import { blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
+import { billingFingerprint, blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
 import { OptimizationResults } from "./results";
+import { IntakePanel } from "./intake-panel";
 import { usd } from "./format";
 
 const subscribe = () => () => {};
@@ -28,7 +29,9 @@ function Builder() {
   const [notice, setNotice] = useState(initial.warning);
   const [validate, setValidate] = useState(false);
   const [confirm, setConfirm] = useState<"reset" | "example" | null>(null);
-  const [offlineReport, setOfflineReport] = useState<OptimizationReport | null>(null);
+  const [offlineReport, setOfflineReport] = useState<ReturnType<typeof acceptWorkloads> | null>(null);
+  const [mode, setMode] = useState<"manual" | "describe">("manual");
+  const hasDraft = lines.length > 1 || encodeDraft(lines) !== encodeDraft([blankLine(lines[0].id, "Workload 1")]);
   const checked = lines.map(validateDraft);
   const valid = checked.flatMap(({ workload }) => workload ? [workload] : []);
   const estimates = new Map(valid.map(line => [line.id, currentEstimate(line, catalog).cost]));
@@ -58,17 +61,31 @@ function Builder() {
       return;
     }
     try {
-      window.sessionStorage.setItem(REPORT_KEY, encodeDraft(lines));
+      const storage = window.sessionStorage;
+      const prior = readDraft(() => storage, REPORT_KEY).lines.flatMap(line => validateDraft(line).workload ?? []);
+      const rebuilt = prior.length > 0 && billingFingerprint(prior) !== billingFingerprint(valid);
+      storage.setItem(REPORT_KEY, encodeDraft(lines));
+      storage.setItem(REPORT_BASELINE_NOTE, rebuilt ? "updated" : "original");
       router.push("/optimize/results");
     } catch {
-      setOfflineReport(optimizeWorkloads(valid, catalog, qualityEvidence));
+      setOfflineReport(acceptWorkloads(valid, catalog, qualityEvidence));
     }
   }
 
-  if (offlineReport) return <OptimizationResults report={offlineReport} onBack={() => setOfflineReport(null)} />;
+  if (offlineReport) return <OptimizationResults analysis={offlineReport} onBack={() => setOfflineReport(null)} />;
 
   return (
-    <form className="opt-layout" onSubmit={submit} noValidate>
+    <>
+    <div className="entry-modes" role="group" aria-label="Workload entry mode">
+      <button type="button" aria-pressed={mode === "manual"} onClick={() => setMode("manual")}>Configure manually</button>
+      <button type="button" aria-pressed={mode === "describe"} onClick={() => setMode("describe")}>Describe your workload</button>
+    </div>
+    {mode === "describe" ? <IntakePanel existingCount={hasDraft ? lines.length : 0} manual={() => setMode("manual")}
+      confirm={(reviewed, replace) => {
+        update(replace ? reviewed : [...lines, ...reviewed]);
+        setValidate(false);
+        setMode("manual");
+      }} /> : <form className="opt-layout" onSubmit={submit} noValidate>
       <div className="workload-list">
         <div className="workspace-tools">
           <div><h2>Your workloads</h2><p>{lines.length} of {MAX_WORKLOADS} workloads</p></div>
@@ -115,6 +132,7 @@ function Builder() {
         <button className="action action--primary optimize-button" type="submit">Calculate optimization <ArrowRight size={18} /></button>
         <p className="storage-note">Drafts stay in this browser. Use generic workload names.</p>
       </aside>
-    </form>
+    </form>}
+    </>
   );
 }

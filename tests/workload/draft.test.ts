@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { blankLine, decodeDraft, encodeDraft, exampleLines, readDraft, validateDraft } from "../../src/domain/workload/draft";
+import { billingFingerprint, blankLine, decodeDraft, encodeDraft, exampleLines, readDraft, validateDraft } from "../../src/domain/workload/draft";
 
 describe("versioned local workload drafts", () => {
+  it("flags a new current baseline only when accepted billing inputs change", () => {
+    const drafted = validateDraft(exampleLines()[0]).workload!;
+    expect(billingFingerprint([drafted])).toBe(billingFingerprint([{ ...drafted, hit: 30, prefix: 10, quality: "frontier" }]));
+    expect(billingFingerprint([drafted])).not.toBe(billingFingerprint([{ ...drafted, requests: drafted.requests + 100 }]));
+  });
   it("restores all inputs and all three synthetic example lines after a browser reload", () => {
     const lines = exampleLines();
     expect(decodeDraft(encodeDraft(lines)).lines).toEqual(lines);

@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "name": { "value": "Support assistant", "status": "provided", "basis": null },
+    "provider": { "value": "openai", "status": "inferred", "basis": "model-alias" },
+    "modelId": { "value": "openai-sol", "status": "inferred", "basis": "model-alias" },
+    "requests": { "value": 30000, "status": "inferred", "basis": "daily-30" },
+    "input": { "value": null, "status": "unknown", "basis": "range" },
+    "output": { "value": 400, "status": "provided", "basis": null },
+    "task": { "value": "chat", "status": "inferred", "basis": "task-wording" },
+    "quality": { "value": "capable", "status": "provided", "basis": null },
+    "prefix": { "value": null, "status": "unknown", "basis": null },
+    "batch": { "value": 0, "status": "provided", "basis": null }
+  },
+  "advanced": {
+    "hit": { "value": null, "status": "unknown", "basis": null },
+    "routed": { "value": null, "status": "unknown", "basis": null },
+    "tokenVolume": { "value": null, "status": "unknown", "basis": null },
+    "retention": { "value": null, "status": "unknown", "basis": null },
+    "existing": { "value": null, "status": "unknown", "basis": null },
+    "required": { "value": null, "status": "unknown", "basis": null },
+    "observedHit": { "value": null, "status": "unknown", "basis": null },
+    "allRoutine": { "value": null, "status": "unknown", "basis": null }
+  },
+  "candidates": []
+}
