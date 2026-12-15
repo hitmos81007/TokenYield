@@ -11,7 +11,7 @@ import { evidenceType } from "@/domain/engine/report-view";
 import { presetProposals, type Preset } from "@/domain/engine/scenarios";
 import { priceBandFor } from "@/domain/pricing/schema";
 import { readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft } from "@/domain/workload/draft";
-import { routingReason, taskLabels } from "@/domain/workload/workload";
+import { routingReason, taskLabels, type Workload } from "@/domain/workload/workload";
 import { usd, volume } from "./format";
 import { FinancialCharts } from "./financial-charts";
 import { ScenarioLab } from "./scenario-lab";
@@ -43,6 +43,11 @@ function SavedResults() {
 
 export function ResultsLoader() {
   return useSyncExternalStore(subscribe, client, server) ? <SavedResults /> : <p className="opt-card opt-placeholder">Loading your analysis…</p>;
+}
+
+export function OfflineResults({ lines, onBack }: { lines: Workload[]; onBack: () => void }) {
+  const analysis = useMemo(() => acceptWorkloads(lines, catalog, qualityEvidence), [lines]);
+  return <OptimizationResults analysis={analysis} onBack={onBack} />;
 }
 
 type Line = OptimizationReport["lines"][number];
@@ -112,7 +117,7 @@ function LineDetails({ line }: { line: Line }) {
   );
 }
 
-export function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnType<typeof acceptWorkloads>; rebuilt?: boolean; onBack?: () => void }) {
+function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnType<typeof acceptWorkloads>; rebuilt?: boolean; onBack?: () => void }) {
   const [meterline, setMeterline] = useState(false);
   const [preset, setPreset] = useState<Preset>("expected");
   const [proposals, setProposals] = useState(analysis.original);

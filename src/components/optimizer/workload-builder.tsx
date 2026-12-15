@@ -1,18 +1,23 @@
 "use client";
 
 import { ArrowRight, FlaskConical, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { catalog } from "@/domain/pricing/catalog";
-import { qualityEvidence } from "@/domain/quality/placements";
-import { acceptWorkloads, currentEstimate } from "@/domain/engine/optimize";
+import { currentEstimate } from "@/domain/engine/optimize";
 import { CostDecimal } from "@/domain/engine/baseline";
 import { billingFingerprint, blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
-import { MAX_WORKLOADS } from "@/domain/workload/workload";
+import { MAX_WORKLOADS, type Workload } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
-import { OptimizationResults } from "./results";
-import { IntakePanel } from "./intake-panel";
 import { usd } from "./format";
+
+const IntakePanel = dynamic(() => import("./intake-panel").then(module => module.IntakePanel), {
+  loading: () => <p className="opt-card opt-placeholder" role="status">Loading description intake…</p>,
+});
+const OfflineResults = dynamic(() => import("./results").then(module => module.OfflineResults), {
+  loading: () => <p className="opt-card opt-placeholder" role="status">Loading your analysis…</p>,
+});
 
 const subscribe = () => () => {};
 const client = () => true;
@@ -29,7 +34,7 @@ function Builder() {
   const [notice, setNotice] = useState(initial.warning);
   const [validate, setValidate] = useState(false);
   const [confirm, setConfirm] = useState<"reset" | "example" | null>(null);
-  const [offlineReport, setOfflineReport] = useState<ReturnType<typeof acceptWorkloads> | null>(null);
+  const [offlineLines, setOfflineLines] = useState<Workload[] | null>(null);
   const [mode, setMode] = useState<"manual" | "describe">("manual");
   const hasDraft = lines.length > 1 || encodeDraft(lines) !== encodeDraft([blankLine(lines[0].id, "Workload 1")]);
   const checked = lines.map(validateDraft);
@@ -68,11 +73,11 @@ function Builder() {
       storage.setItem(REPORT_BASELINE_NOTE, rebuilt ? "updated" : "original");
       router.push("/optimize/results");
     } catch {
-      setOfflineReport(acceptWorkloads(valid, catalog, qualityEvidence));
+      setOfflineLines(valid);
     }
   }
 
-  if (offlineReport) return <OptimizationResults analysis={offlineReport} onBack={() => setOfflineReport(null)} />;
+  if (offlineLines) return <OfflineResults lines={offlineLines} onBack={() => setOfflineLines(null)} />;
 
   return (
     <>

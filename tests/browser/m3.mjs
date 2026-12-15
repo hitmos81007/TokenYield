@@ -161,6 +161,16 @@ try {
   const missing = await browser.newPage();
   assert.equal((await missing.goto(`${local}/r/invalid`)).status(), 404);
   assert.equal((await missing.request.get(`${local}/r/invalid/opengraph-image`)).status(), 404);
+  const denied = await browser.newContext();
+  await denied.addInitScript(() => {
+    Object.defineProperty(globalThis, "sessionStorage", { get() { throw new Error("Session storage denied by test"); } });
+  });
+  const offline = await denied.newPage();
+  await draft(offline, false);
+  assert.equal(new URL(offline.url()).pathname, "/optimize");
+  await offline.getByRole("button", { name: "Edit workloads" }).click();
+  await offline.getByRole("heading", { name: "Your workloads", exact: true }).waitFor();
+  await denied.close();
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
