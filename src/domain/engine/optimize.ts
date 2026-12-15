@@ -185,6 +185,7 @@ export function acceptWorkloads(input: Workload[], catalog: Catalog, evidence: E
   const accepted = workloadListSchema.parse(input).map(line => currentEstimate(line, catalog));
   const original = accepted.map(({ line }) => proposalOf(line));
   return {
+    workloads: accepted.map(({ line }) => line),
     original: original.map(proposal => ({ ...proposal })),
     evaluate(proposed: Proposal[] = original) {
       if (proposed.length !== accepted.length) throw new Error("Each accepted workload needs one scenario.");

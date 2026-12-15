@@ -16,6 +16,7 @@ import { usd, volume } from "./format";
 import { FinancialCharts } from "./financial-charts";
 import { ScenarioLab } from "./scenario-lab";
 import { ConversionPanel, Playbook } from "./report-actions";
+import { PublishReport } from "./publish-report";
 
 const subscribe = () => () => {};
 const client = () => true;
@@ -153,6 +154,7 @@ export function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: R
         <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a>
       </nav>
       <ConversionPanel report={report} meterline={meterline} />
+      <PublishReport key={JSON.stringify([proposals, meterline])} lines={analysis.workloads} proposals={proposals} meterline={meterline} report={report} />
       <FinancialCharts report={report} meterline={meterline} />
       <ScenarioLab report={report} expected={expected} proposals={proposals} original={analysis.original} preset={preset}
         meterline={meterline} setMeterline={setMeterline} selectPreset={choosePreset}

@@ -8,12 +8,12 @@ export function ConversionPanel({ report, meterline }: { report: OptimizationRep
   return <section className={`opt-card meterline-card${band === "meterline" ? " meterline-highlight" : ""}`} aria-labelledby="meterline-heading">
     {band === "meterline" ? <div><p className="small-label">Committed capacity · assignment scenario</p><h2 id="meterline-heading">Explore Meterline’s fictional capacity offer</h2>
       <p>The assumed {METERLINE_PERCENT}% reduction adds <strong>{usd(report.meterline)}/month</strong> on top of public-rate savings. This is an illustrative offer.</p>
-      <details className="opt-advanced"><summary>Meterline call-interest details</summary><p>Call-interest submission is unavailable in this preview. In the live workflow this option will let you request a conversation about committed API capacity.</p></details>
+      <p><a className="source-link" href="#report-sharing">Explore call interest</a> for the fictional assignment demonstration.</p>
     </div> : band === "efficient" ? <div><p className="small-label">Savings assessment</p><h2 id="meterline-heading">Price-drop interest</h2>
       <p>The modeled opportunity is below $50/month. Your current setup is relatively efficient under these assumptions.</p>
-      <details className="opt-advanced"><summary>Price-drop alert details</summary><p>Price-drop signup is unavailable in this preview. You can revisit your estimate when the public pricing catalog changes.</p></details>
+      <p><a className="source-link" href="#report-sharing">Explore price-drop interest</a>. This demonstration does not monitor prices or send alerts.</p>
     </div> : <div><p className="small-label">Private report</p><h2 id="meterline-heading">Save and share this analysis</h2>
-      <p>This report is available in the current browser tab. Public sharing and email delivery are unavailable in this preview.</p></div>}
+      <p>This report is private in your current tab. Preview exactly what a shared link would publish below.</p></div>}
     {meterline && <dl><div><dt>Optimized before discount</dt><dd>{usd(report.optimized)}</dd></div>
       <div><dt>Additional savings / month</dt><dd>{usd(report.meterline)}</dd></div>
       <div><dt>Illustrative spend / month</dt><dd>{usd(report.withMeterline)}</dd></div></dl>}
