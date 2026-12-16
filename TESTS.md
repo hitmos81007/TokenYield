@@ -212,3 +212,16 @@ The local production build, lint, strict type checking and Vitest passed. All 15
 | `tests/browser/m4c.mjs` | On a second origin, script-loaded iframe matches the $40 manual estimate. Chrome checks app frame denial, iframe isolation, focus, embed documentation, opt-out UX, visible repricing ranges and unsupported model comparisons at 360, 390, 768 and 1440 pixels. |
 
 The local prior browser suites also passed all four widths. Hosted Supabase applied migration `202612160001`. The service role can execute intended RPCs, with direct subscription reads denied. Anonymous comparison and authenticated-user aggregate access were denied. Protected Preview remained anonymous HTTP 302. Scoped requests verified consent, duplicate confirmation suppression, signed confirmation, unsubscribe, empty-worker handling, and a synthetic analytics event visible only to an authorized operator. The authorized Gmail already had two shared email claims for the UTC day. The test sent no email to that inbox and did not alter its quota.
+
+A separate hosted transaction verified the new report link, original snapshot equality, one notification claim per subscription/version, and the pre-dispatch unsubscribe gate. It also confirmed that the 841,933-microUSD comparison reservation was rejected by the shared ledger. The transaction rolled back. Neither the existing hold nor email allowances were reset. Production health, operator-only metrics and the original report’s 1200×630 social image passed read-only checks.
+
+The first independent M4C Lighthouse 13.8.0 mobile run measured revision `6bd8b9a` from GitHub’s hosted Ubuntu runner. All Accessibility and Best Practices samples scored 100. The first landing measurement scored 84 Performance alongside the highest observed total blocking time in that set, 480 ms. The subsequent landing samples scored 96. [Raw scores](https://github.com/hitmos81007/TokenYield/actions/runs/49708990070/job/153124561161)
+
+| Route | Performance samples | Median |
+|---|---|---:|
+| Landing | 84, 96, 96 | 96 |
+| Builder | 95, 94, 95 | 95 |
+| Model explorer | 100, 100, 100 | 100 |
+| Shared report | 100, 100, 97 | 100 |
+| Widget | 94, 94, 94 | 94 |
+| Embed documentation | 98, 99, 98 | 98 |

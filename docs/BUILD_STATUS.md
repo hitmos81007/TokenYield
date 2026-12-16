@@ -93,10 +93,10 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 |---|---|
 | T01 · Pricing uncertainty | Catalog `usd-2026-12-16.2` represents both official Astra and Sol long-context rates. Higher-price headlines and range-sensitive savings use the same engine. The previous published snapshot is immutable. |
 | T02 · Model validation | Explicit consent and unsupported-pair UI, a tested adapter and a shared atomic budget. Hydrogen plus 3.5 Flash-Lite needs 2,550,477 microUSD at documented maxima, above the $1 cap. The separate 3.5/3.1 pair needs 841,933 microUSD. The hosted ledger had 512,341 available. Live comparison stays disabled. |
-| T03 · Price-change alerts | Report-linked enrollment, signed confirmation and unsubscribe, bounded approved-version worker, shared email quotas and immutable updated reports. [Operations and release gates](BONUS_OPERATIONS.md) |
+| T03 · Price-change alerts | Protected opt-in and unsubscribe passed. Hosted rollback verification passed new links, immutability, duplicate prevention and cancellation before dispatch. The authorized recipient had exhausted the 2-per-UTC-day limit. Live alert delivery and Production enrollment remain disabled. [Operations and release gates](BONUS_OPERATIONS.md) |
 | T04 · Widget | Script loader, isolated client calculator, copyable instructions and independent host browser fixture. |
 | T05 · CSV | Normalized detection recognizes the documented OpenAI activity fields. Manual mapping and generic CSV remain available. Authenticated console formats remain unverified. |
-| T06 · Aggregate analytics | Optional UTC funnel totals, restricted operator route and separate sample/unclassified cohorts. |
+| T06 · Aggregate analytics | UTC funnel totals enabled in Production after protected verification. Operator authorization was required and the protected sample event was kept in the sample cohort. |
 | T07–T09 · UI, security and verification | 168 unit tests across 18 files. Hosted migration and scoped grants confirmed. [Test evidence](../TESTS.md) |
 | T10 · Documentation | Architecture, pricing, prompt, deployment, metrics and unpublished launch copy updated. |
 
