@@ -20,7 +20,7 @@ M4 implements usage CSV import from text activity columns documented by OpenAI a
 
 M4C implements the embeddable calculator, optional pricing-alert processing, and protected aggregate metrics. Live model comparison remains gated when its endpoints cannot fit under the shared cap. [Bonus operations](BONUS_OPERATIONS.md) · [Launch post draft](../LAUNCH_POST.md)
 
-The M4D comparison preflight confirmed both Flash-Lite model identifiers. The shared budget could fund neither an atomic pair reservation nor a protected pair test within the same UTC day. Live verification remains open. Price-alert delivery requires one authorized recipient with remaining quota and delivery evidence before Production enrollment. [M4D checks](../TESTS.md)
+The M4D comparison preflight confirmed both Flash-Lite model identifiers. The remaining shared budget could not fund the atomic pair reservation. Live comparison verification remains open. Protected price-alert verification passed with one Brevo-confirmed delivery, an updated report link, no duplicate send and a working signed unsubscribe. Production enrollment is enabled. Scheduled catalog processing requires an explicitly approved deployed version. [M4D checks](../TESTS.md)
 
 ## Required repository files
 
