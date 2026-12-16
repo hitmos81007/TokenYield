@@ -140,7 +140,7 @@ The final repeat used the fully enabled Production deployment of the same applic
 
 ## M4 verification · 2026-12-16
 
-The final application build passed lint, strict type checking, Vitest, Next.js production build and `git diff --check`. The 142 existing tests passed alongside 11 M4 cases, for 153 cases in 14 Vitest files. Hosted CI passed for application release `2b23266`.
+The application passed `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:browser` and `git diff --check`. The 142 existing tests passed alongside 11 M4 cases, for 153 cases in 14 Vitest files. Hosted CI passed for [application revision `10d7a4d`](https://github.com/hitmos81007/TokenYield/actions/runs/49698679601).
 
 | File | Coverage added |
 |---|---|
@@ -175,3 +175,25 @@ The first optimization, deployed as `d3a8b7a`, kept Accessibility and Best Pract
 | Shared report | 88, 79, 89 | 88 |
 
 The second optimization supplies the validated catalog from the server and keeps endpoint metadata, filters and labels independent of the calculation and schema-validation bundle. Model selection and draft transfer still use the same engine.
+
+Deployed mobile Lighthouse 13.8.0 then measured `10d7a4d` from the Windows workstation. Every sample scored 100 for Accessibility and Best Practices. The builder had one sample. The other rows report the median of all three runs.
+
+| Route | Windows Performance runs | Reported score |
+|---|---|---:|
+| Landing | 83, 95, 82 | 83 |
+| Builder | 85 | 85 |
+| Model explorer | 88, 87, 80 | 87 |
+| Shared report | 79, 89, 76 | 79 |
+
+The landing and shared-report medians fell below 85 in the final Windows run. Measured report transfer was nearly constant, while total blocking time varied from 408 to 1,064 ms. The Chrome browser workflow passed against the public routes at all four widths on this release.
+
+An independent GitHub-hosted Ubuntu 24.04 runner then audited the same public deployment with Lighthouse 13.8.0 default mobile emulation and Chrome 158. All 12 samples met the minimums of 85 Performance, 90 Accessibility and 90 Best Practices. Accessibility and Best Practices each scored 100 in every sample. [Independent run and raw score logs](https://github.com/hitmos81007/TokenYield/actions/runs/49699698415/job/153093720592)
+
+| Route | Independent Performance runs | Median |
+|---|---|---:|
+| Landing | 90, 96, 96 | 96 |
+| Builder | 94, 94, 94 | 94 |
+| Model explorer | 95, 100, 99 | 99 |
+| Shared report | 99, 99, 99 | 99 |
+
+These are synthetic mobile lab measurements against Production. The runs from both hosts are recorded to show the measurement variability. The audit workflow lives on `codex/m4-mobile-audit`.

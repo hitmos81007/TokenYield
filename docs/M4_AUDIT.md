@@ -10,7 +10,7 @@ The baseline audit ran fresh Chromium contexts at 360, 390, 768 and 1440 pixels 
 | Finding a price required opening the builder, choosing a provider, and selecting a model. | Add **Model pricing** to the main navigation and keep it visible at mobile widths. Discovery is separate from the user's private draft. |
 | Sharing started at about 1,158 px down the 390 px results screen. Keeping a copy of the selected scenario required publishing, copying individual values or using an unformatted print. | Place the private print action by **Edit workloads** and link **Share and email** from the report navigation. Continue to ask for explicit publication and contact consent. |
 | The publish button looked available before the consent checkbox was selected. | Disable it until consent is checked. The server still enforces consent independently. |
-| The first deployed audit found significant main-thread work before the user interacted with a workload or model card. | Defer builder advanced fields until first use, render six explorer cards initially and load the explorer's task evidence and simulator on demand. Search still covers all endpoints. |
+| The first deployed audit found significant main-thread work before the user interacted with a workload or model card. | Defer builder advanced fields until first use, render six explorer cards initially, supply server-validated catalog data, and load task evidence and the simulator on demand. Search still covers all endpoints. Initial explorer JavaScript transfer fell from 216,109 to 151,489 bytes in the corresponding deployed Lighthouse samples. |
 
 These observations are from product review. All three customer interviews are pending owner input.
 
