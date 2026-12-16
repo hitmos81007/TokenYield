@@ -108,6 +108,12 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 
 **Price-alert delivery passed.** One protected notification was delivered to the separately authorized alternative inbox. The verified updated report reflects a $5.00 increase in estimated monthly savings. A repeat worker cycle sent zero duplicates and signed unsubscribe passed. Production enrollment is enabled. Scheduled catalog processing remains inactive pending version approval. [M4D checks](../TESTS.md)
 
+## Technical scope freeze · 2026-12-16
+
+Application scope and pricing code are frozen. All 168 tests passed alongside lint, type checking and production build. Live comparison remains gated. The repeat check was before the UTC-day rollover and the shared ledger could not fund the paired reservation. Earliest eligible recheck is 2026-12-17 at 00:00 UTC (05:30 IST), subject to current billing status, fresh ledger capacity and the ordinary quotas.
+
+Price-alert scheduling is configured for owner-approved catalog `usd-2026-12-16.2`. The hosted workflow passed a manual dispatch to the authenticated Production worker against an empty batch. The scheduled trigger has yet to fire since activation. [Hosted checks](../TESTS.md)
+
 ## Later gates
 
 | Milestone | State and evidence needed |
