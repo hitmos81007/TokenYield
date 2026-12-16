@@ -238,3 +238,9 @@ The final application revision `ed27fde` passed all 18 independent mobile Lighth
 | Shared report | 100, 100, 100 | 100 | 87 |
 | Widget | 94, 94, 94 | 94 | 86 |
 | Embed documentation | 98, 98, 98 | 98 | 91 |
+
+## M4D verification · 2026-12-16
+
+Local lint, type checking, all 168 Vitest cases across 18 files, and the Next.js production build passed with the M4C application code. Protected Preview returned anonymous HTTP 302. Authenticated access showed alert enrollment available for verification, the comparison disabled and unauthenticated operator metrics denied.
+
+Both authorized Gemini model metadata requests returned HTTP 200 and advertised `generateContent`. Hosted Supabase reported a 1,000,000-microUSD cap with 483,533 reserved, 4,126 settled and one ambiguous hold. The 512,341 available was below the 841,933 paired reservation. No inference call was made. The authorized inbox had two recipient claims out of two and three global claims out of 25 at the preflight. No quota reset or manual release was performed.

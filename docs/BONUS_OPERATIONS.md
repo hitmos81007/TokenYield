@@ -31,3 +31,9 @@ At the full input and output limits, Hydrogen alone exceeds the operational cap.
 ## Metrics and retention
 
 `GET /api/operator/metrics` requires the operator bearer and returns up to 30 UTC days of event, cohort and totals. The analytics table contains no per-person identity. Keep short-lived quota windows separate and periodically purge expired windows as part of administrative retention. Keep subscription contacts private, revoke expired or unwanted enrollment as appropriate, and coordinate token secret rotation with unsubscribe-link validity.
+
+## M4D protected verification window
+
+On 2026-12-16 at 03:46 UTC the shared ledger had 512,341 microUSD available. The approved Flash-Lite pair needs 841,933. Recheck at or after 2026-12-17 00:00 UTC (05:30 IST), before either inference. Reconfirm the dedicated project's billing status privately. Successful model metadata reads establish API visibility. They do not establish billing status or answer delivery.
+
+Verify the remaining recipient and global quota immediately before a protected alert test. Use a synthetic subscription and send only the separately authorized notification. Check the updated link, the Brevo delivery event and signed unsubscribe. Production enrollment and scheduling are independent gates. Scheduling also requires explicit approval of the exact deployed catalog version.

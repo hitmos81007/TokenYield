@@ -102,6 +102,10 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 
 **PARTIAL.** The verified core and feasible bonuses are deployed. A live model answer pair and an actual price-alert delivery remain gated. The three genuine conversations and customer-driven changes remain separate owner work.
 
+## M4D · 2026-12-16
+
+**Live Gemini comparison blocked by shared capacity.** Read-only metadata succeeded for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. The hosted ledger showed 512,341 microUSD available of the required 841,933. No inference or reservation was attempted. Earliest possible recheck is 2026-12-17 00:00 UTC (05:30 IST).
+
 ## Later gates
 
 | Milestone | State and evidence needed |
