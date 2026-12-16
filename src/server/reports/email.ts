@@ -35,6 +35,9 @@ export function brevoAdapter(config: { key: string; from: string }, transport = 
           headers: { idempotencyKey: delivery },
         }),
       });
+      if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "codex/m3-verification") {
+        console.info("M3B Brevo transactional response", response.status);
+      }
       if (!response.ok) {
         if (response.status === 400) {
           const body = providerError.safeParse(await readBoundedJson(response.body, 4096));
