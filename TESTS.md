@@ -137,3 +137,30 @@ The final repeat used the fully enabled Production deployment of the same applic
 | Landing | 94 / 100 / 100 | 89 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 |
 | Workload builder | 92 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 |
 | Synthetic shared report | 89 / 100 / 100 | 95 / 100 / 100 | 86 / 100 / 100 | 89 / 100 / 100 |
+
+## M4 verification · 2026-12-16
+
+The final application build passed lint, strict type checking, Vitest, Next.js production build and `git diff --check`. The 142 existing tests passed alongside 11 M4 cases, for 153 cases in 14 Vitest files. Hosted CI passed for application release `2b23266`.
+
+| File | Coverage added |
+|---|---|
+| `tests/workload/usage-csv.test.ts` | Flattened OpenAI completion columns, UTF-8 BOM, quoted fields, exact duplicate handling, unmapped models, incompatible modalities, limits and parity with manual entry. |
+| `tests/catalog/explorer.test.ts` | Provider and task filters, distinct DeepSeek first-party coverage, both sides of the Astra input threshold, documented Luna long-context rates, context rejection and draft transfer. |
+| `tests/reports/print-view.test.ts` | Selected scenario totals, exact Decimal attribution, hypothetical Meterline figures, generic names and roadmap. |
+| `tests/analytics.test.ts` | Rejects unrecognized events and cohorts, discards unknown private fields and bounds aggregate counts. |
+| `tests/browser/m4.mjs` | Four responsive widths, file import, no AI request during import, private export parity, model comparison and draft handoff. Chromium produces one- and three-workload PDF verification files when screenshots are enabled. |
+
+`npm run test:browser` ran all four browser suites at 360, 390, 768 and 1440 pixels against the production build. The M4 suite also passed at all four widths on Production. The protected explorer showed **$54,401.20** for the synthetic Luna long-context test and continued to redirect anonymous traffic to Vercel Authentication. Chromium produced an A4 one-page report for one workload and a two-page report for three workloads. Both included the comparison, attribution, evidence and implementation roadmap. The pages were rendered and visually reviewed.
+
+A supplemental Production browser check downloaded the template, excluded a duplicate, resolved an unknown endpoint, appended a workload and then replaced the draft. It verified controlled intake failure, private draft preservation, the disabled publication button before consent and device-local counts. Production returned HTTP 200 for health, the original public report and its 1200×630 PNG. The historical report retained catalog `usd-2026-12-15.2` and $36.85 in monthly public-rate savings. M4 made no real Gemini or Brevo calls.
+
+The initial three deployed Lighthouse runs on `2b23266` produced the Performance scores below. Every run scored 100 for Accessibility and Best Practices. Long main-thread tasks accounted for most of the builder and explorer regression. In the first run, total blocking time was 911 ms on the builder and 1,308 ms on the explorer. The explorer initially rendered all 19 endpoint cards.
+
+| Route | Initial M4 Performance runs | Median |
+|---|---|---:|
+| Landing | 90, 82, 90 | 90 |
+| Builder | 79, 81, 80 | 80 |
+| Model explorer | 75, 75, 84 | 75 |
+| Shared report | 80, 94, 88 | 88 |
+
+The follow-up renders six endpoint cards initially, searches the complete catalog, and loads the task evidence and simulator modules when requested. The builder avoids validating an untouched blank form and mounts its advanced fields on demand, including when an advanced validation error needs to be displayed.
