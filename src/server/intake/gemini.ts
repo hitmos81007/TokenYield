@@ -41,9 +41,6 @@ export function geminiProvider(key: string, transport = fetch): IntakeProvider {
   return {
     maximumMicroUsd: MAXIMUM_RESERVATION_MICROUSD,
     async extract(description, signal) {
-      const { $schema: schemaVersion, ...schema } = providerResponseJsonSchema;
-      // JSON Schema dialect metadata is for tooling, not part of the response shape.
-      void schemaVersion;
       const response = await transport(`https://generativelanguage.googleapis.com/v1beta/models/${INTAKE_MODEL}:generateContent`, {
         method: "POST", redirect: "error", cache: "no-store", signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -52,7 +49,7 @@ export function geminiProvider(key: string, transport = fetch): IntakeProvider {
           contents: [{ role: "user", parts: [{ text: intakeUserPrompt(description) }] }],
           generationConfig: {
             candidateCount: 1, maxOutputTokens: MAX_OUTPUT_TOKENS,
-            responseMimeType: "application/json", responseJsonSchema: schema,
+            responseMimeType: "application/json", responseJsonSchema: providerResponseJsonSchema,
             thinkingConfig: { thinkingLevel: "MINIMAL", includeThoughts: false },
           },
         }),

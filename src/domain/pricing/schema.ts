@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export const providerIds = ["openai", "anthropic", "google", "mistral", "deepseek", "together"] as const;
 export const providerNames: Record<(typeof providerIds)[number], string> = {
@@ -13,61 +13,61 @@ export const providerNames: Record<(typeof providerIds)[number], string> = {
 export const capabilities = ["structured", "tools", "vision"] as const;
 const date = z.iso.date();
 const url = z.url({ protocol: /^https$/ });
-const money = z.string().regex(/^\d{1,6}(?:\.\d{1,9})?$/);
+const money = z.string().check(z.regex(/^\d{1,6}(?:\.\d{1,9})?$/));
 const rates = z.strictObject({ input: money, output: money });
 const ttl = z.enum(["short", "long"]);
-const cache = z.strictObject({
+const cache = z.union([z.strictObject({
   type: z.literal("implicit"),
   read: money,
-  minimumPrefix: z.int().positive().nullable(),
-  trailingStandard: z.int().nonnegative().optional(),
+  minimumPrefix: z.nullable(z.int().check(z.positive())),
+  trailingStandard: z.optional(z.int().check(z.nonnegative())),
   source: url,
-}).or(z.strictObject({
+}), z.strictObject({
   type: z.literal("explicit"),
   read: money,
   write: z.record(ttl, money),
-  retention: z.record(ttl, z.string().min(1)),
-  minimumPrefix: z.int().positive(),
+  retention: z.record(ttl, z.string().check(z.minLength(1))),
+  minimumPrefix: z.int().check(z.positive()),
   source: url,
-}));
-const batch = rates.extend({ source: url, cache: cache.nullable() });
+})]);
+const batch = z.extend(rates, { source: url, cache: z.nullable(cache) });
 
 const priceBand = z.strictObject({
   standard: rates,
-  cache: cache.nullable(),
-  batch: batch.nullable(),
+  cache: z.nullable(cache),
+  batch: z.nullable(batch),
 });
 
 const modelSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  apiId: z.string().min(1),
-  name: z.string().min(1),
-  developer: z.string().min(1),
+  id: z.string().check(z.regex(/^[a-z0-9-]+$/)),
+  apiId: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1)),
+  developer: z.string().check(z.minLength(1)),
   provider: z.enum(providerIds),
   status: z.enum(["active", "deprecated"]),
   position: z.enum(["flagship", "mid", "small"]),
-  context: z.int().positive(),
-  maxInput: z.int().positive().nullable(),
+  context: z.int().check(z.positive()),
+  maxInput: z.nullable(z.int().check(z.positive())),
   // null when the host only publishes a combined context limit.
-  maxOutput: z.int().positive().nullable(),
+  maxOutput: z.nullable(z.int().check(z.positive())),
   capabilities: z.array(z.enum(capabilities)),
   standard: rates,
-  cache: cache.nullable(),
-  batch: batch.nullable(),
-  longInput: priceBand.extend({ above: z.int().positive() }).nullable(),
-  modeNotes: z.string().min(1),
-  terms: z.string().min(1),
+  cache: z.nullable(cache),
+  batch: z.nullable(batch),
+  longInput: z.nullable(z.extend(priceBand, { above: z.int().check(z.positive()) })),
+  modeNotes: z.string().check(z.minLength(1)),
+  terms: z.string().check(z.minLength(1)),
   pricingSource: url,
   availabilitySource: url,
 });
 
 export const catalogSchema = z.strictObject({
-  version: z.string().min(1),
+  version: z.string().check(z.minLength(1)),
   checked: date,
   currency: z.literal("USD"),
   unit: z.literal("per-million-tokens"),
-  models: z.array(modelSchema).min(1),
-}).superRefine(({ models }, context) => {
+  models: z.array(modelSchema).check(z.minLength(1)),
+}).check(z.superRefine(({ models }, context) => {
   const ids = new Set<string>();
   const endpoints = new Set<string>();
   for (const [index, model] of models.entries()) {
@@ -88,7 +88,7 @@ export const catalogSchema = z.strictObject({
     ids.add(model.id);
     endpoints.add(endpoint);
   }
-});
+}));
 
 export type Catalog = z.infer<typeof catalogSchema>;
 export type Model = z.infer<typeof modelSchema>;

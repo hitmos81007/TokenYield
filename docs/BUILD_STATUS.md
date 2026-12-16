@@ -64,6 +64,12 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 | T09–T10 · Test and UI | End-to-end local test fixture, actual SQL, 129 automated tests, responsive public report and consent flow. Production manual and fallback browser paths passed. Deployed mobile Lighthouse medians were 86/100/100 for the landing URL and 81/100/100 for the builder. See [TESTS](../TESTS.md) for all runs and open gates. |
 | T11 · Docs and Git | Updated deployment and operational instructions, architecture, decisions, tests, provider and submission tracking. Human hours, learning and customer conversations remain owner-confirmed work. |
 
+## M3B · 2026-12-16
+
+**PARTIAL.** Mohit configured credentials privately and confirmed the dedicated Gemini project is billing-disabled and the Brevo sender is verified. The application now uses the scoped Brevo transactional REST key and the existing durable send claim. The dedicated Supabase project has all four reviewed migrations. Hosted permissions, concurrent reservations, idempotent settlement, report accounting and lead quotas passed. The Preview remains protected by Vercel Authentication. See [TESTS.md](../TESTS.md) for local, SQL and provider evidence.
+
+The hosted acceptance gates are tracked separately for report sharing, live AI, end-to-end transactional delivery and the deployed mobile performance target. Production activation requires each capability's own protected acceptance check.
+
 ## Later gates
 
 | Milestone | State and evidence needed |

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { omit } from "zod/mini";
 import { proposalSchema } from "../engine/optimize";
 import { MAX_WORKLOADS, workloadListSchema, workloadSchema } from "../workload/workload";
 
@@ -34,7 +35,7 @@ export const leadSchema = z.strictObject({
 const model = z.strictObject({ id: z.string().max(100), name: z.string().max(100), source });
 const waterfallRow = z.strictObject({ key: z.enum(["current", "substitution", "routing", "cache", "batch", "optimized", "commitment", "withMeterline"]),
   label: z.string().max(80), cost: money, before: money, savings: money, total: z.boolean() });
-const storedWorkload = workloadSchema.omit({ id: true, name: true });
+const storedWorkload = omit(workloadSchema, { id: true, name: true });
 
 export const publicSnapshotSchema = z.strictObject({
   schemaVersion: z.literal(1), catalogVersion: version, qualityVersion: version, pricingChecked: z.iso.date(),

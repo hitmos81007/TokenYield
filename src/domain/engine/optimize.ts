@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { CostDecimal as D } from "./baseline";
+import * as z from "zod/mini";
+import { CostDecimal as D } from "./decimal";
 import { meetsCacheMinimum, pricePlacement, type Placement, type Segment } from "./segments";
 import { priceBandFor, type Catalog, type Model } from "../pricing/schema";
 import { evidenceFor, qualifies, type EvidenceIndex } from "../quality/evidence";
@@ -19,7 +19,7 @@ function priced(placements: Placement[], line: Workload, cache: boolean, batch: 
 }
 
 export function currentEstimate(lineInput: Workload, catalog: Catalog) {
-  const line = workloadSchema.parse(lineInput);
+  const line = workloadSchema.parse(lineInput, { jitless: true });
   const billing = { ...line, ...line.currentBilling };
   const model = findCurrentModel(catalog, line);
   if (!model) throw new Error("Select an active model for the chosen provider.");
@@ -89,7 +89,7 @@ export function optimizeLine(line: Workload, catalog: Catalog, evidence: Evidenc
   return evaluateLine(currentEstimate(line, catalog), proposalOf(line), catalog, evidence);
 }
 
-export const proposalSchema = workloadSchema.pick({
+export const proposalSchema = z.pick(workloadSchema, {
   prefix: true, batch: true, hit: true, routed: true, quality: true, tokenVolume: true,
 });
 export type Proposal = z.infer<typeof proposalSchema>;

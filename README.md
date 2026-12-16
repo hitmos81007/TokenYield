@@ -15,7 +15,7 @@ Open [the landing page](http://localhost:3000) or [the workload builder](http://
 
 Manual analysis and the scenario lab need no account, API credentials, or environment file. Drafts stay in browser storage and confirmed reports are private to the tab that calculates them. The description assistant supports editable extraction review, with live Gemini access disabled until provider, ingress, and budget checks pass. Read [the intake configuration](docs/INTAKE_OPERATIONS.md) before changing its deployment flags.
 
-The [manual deployment](https://credex-swart.vercel.app) is hosted on Vercel. M3 adds an explicit share preview, immutable report links, dynamic social cards, optional interest capture, and a gated Resend adapter. Configure storage, ingress, provider and sender flags privately with [the deployment runbook](docs/DEPLOYMENT.md). Each live integration has a separate acceptance check. Final submission screenshots and the demo video remain open.
+The [manual deployment](https://credex-swart.vercel.app) is hosted on Vercel. TokenYield includes an explicit share preview, immutable report links, dynamic social cards, optional interest capture, and a gated Brevo transactional email adapter. The deployment runbook covers storage, ingress, provider configuration, and the live acceptance checks. Final submission screenshots and the demo video remain open. [Deployment runbook](docs/DEPLOYMENT.md)
 
 ## Decisions
 

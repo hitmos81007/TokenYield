@@ -3,10 +3,8 @@
 import { ArrowRight, FlaskConical, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { catalog } from "@/domain/pricing/catalog";
-import { currentEstimate } from "@/domain/engine/optimize";
-import { CostDecimal } from "@/domain/engine/baseline";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { CostDecimal } from "@/domain/engine/decimal";
 import { billingFingerprint, blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS, type Workload } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
@@ -36,11 +34,14 @@ function Builder() {
   const [confirm, setConfirm] = useState<"reset" | "example" | null>(null);
   const [offlineLines, setOfflineLines] = useState<Workload[] | null>(null);
   const [mode, setMode] = useState<"manual" | "describe">("manual");
-  const hasDraft = lines.length > 1 || encodeDraft(lines) !== encodeDraft([blankLine(lines[0].id, "Workload 1")]);
-  const checked = lines.map(validateDraft);
-  const valid = checked.flatMap(({ workload }) => workload ? [workload] : []);
-  const estimates = new Map(valid.map(line => [line.id, currentEstimate(line, catalog).cost]));
-  const total = [...estimates.values()].reduce((sum, amount) => sum.plus(amount), new CostDecimal(0));
+  const { checked, valid, estimates, total, hasDraft } = useMemo(() => {
+    const checked = lines.map(validateDraft);
+    const valid = checked.flatMap(({ workload }) => workload ? [workload] : []);
+    const estimates = new Map(checked.flatMap(({ workload, cost }) => workload && cost ? [[workload.id, cost] as const] : []));
+    const total = [...estimates.values()].reduce((sum, amount) => sum.plus(amount), new CostDecimal(0));
+    const hasDraft = lines.length > 1 || encodeDraft(lines) !== encodeDraft([blankLine(lines[0].id, "Workload 1")]);
+    return { checked, valid, estimates, total, hasDraft };
+  }, [lines]);
 
   function update(next: Draft[]) {
     setLines(next);

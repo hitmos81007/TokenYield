@@ -8,6 +8,7 @@ test-results/
 playwright-report/
 playwright/.cache/
 .vercel/
+supabase/.temp/
 *.log
 
 .env

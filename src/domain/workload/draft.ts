@@ -1,29 +1,30 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { catalog } from "../pricing/catalog";
 import { currentEstimate } from "../engine/optimize";
 import { defaultRouting, findCurrentModel, MAX_WORKLOADS, workloadSchema, type Task, type Workload } from "./workload";
 
 const numericKeys = ["requests", "input", "output", "prefix", "batch", "hit", "routed", "tokenVolume"] as const;
 export type NumericKey = (typeof numericKeys)[number];
-const numberText = z.string().max(18);
+const numberText = z.string().check(z.maxLength(18));
 const billingDraft = z.strictObject({
   prefix: numberText, batch: numberText, hit: numberText,
   observedHit: z.boolean(), retention: z.enum(["short", "long"]),
 });
-const draftLine = workloadSchema.extend({
-  name: z.string().max(64),
-  modelId: z.string().max(80),
-  provider: workloadSchema.shape.provider.or(z.literal("")),
-  task: workloadSchema.shape.task.or(z.literal("")),
-  quality: workloadSchema.shape.quality.or(z.literal("")),
-  currentBilling: billingDraft.optional(),
+const draftLine = z.extend(workloadSchema, {
+  name: z.string().check(z.maxLength(64)),
+  modelId: z.string().check(z.maxLength(80)),
+  provider: z.union([workloadSchema.shape.provider, z.literal("")]),
+  task: z.union([workloadSchema.shape.task, z.literal("")]),
+  quality: z.union([workloadSchema.shape.quality, z.literal("")]),
+  currentBilling: z.optional(billingDraft),
   requests: numberText, input: numberText, output: numberText, prefix: numberText,
   batch: numberText, hit: numberText, routed: numberText, tokenVolume: numberText,
 });
 const draftSchema = z.strictObject({
   version: z.literal(1),
-  lines: z.array(draftLine).min(1).max(MAX_WORKLOADS)
-    .refine(lines => new Set(lines.map(line => line.id)).size === lines.length),
+  lines: z.array(draftLine).check(
+    z.minLength(1), z.maxLength(MAX_WORKLOADS), z.refine(lines => new Set(lines.map(line => line.id)).size === lines.length),
+  ),
 });
 
 export type Draft = z.infer<typeof draftLine>;
@@ -53,7 +54,7 @@ export function exampleLines(): Draft[] {
 }
 
 export function encodeDraft(lines: Draft[]): string {
-  return JSON.stringify(draftSchema.parse({ version: 1, lines }));
+  return JSON.stringify(draftSchema.parse({ version: 1, lines }, { jitless: true }));
 }
 
 export function decodeDraft(raw: string | null): { lines: Draft[]; warning?: string } {
@@ -61,7 +62,7 @@ export function decodeDraft(raw: string | null): { lines: Draft[]; warning?: str
   if (!raw) return { lines: initial };
   try {
     if (raw.length > 60_000) throw new Error("Draft exceeds storage bound.");
-    const { lines } = draftSchema.parse(JSON.parse(raw));
+    const { lines } = draftSchema.parse(JSON.parse(raw), { jitless: true });
     let removed = false;
     const sanitized = lines.map(line => {
       if (!line.modelId || (line.provider && findCurrentModel(catalog, { modelId: line.modelId, provider: line.provider }))) return line;
@@ -82,13 +83,13 @@ export function readDraft(storage: () => Storage, key: string) {
   }
 }
 
-export function validateDraft(line: Draft): { workload?: Workload; errors: Record<string, string> } {
+export function validateDraft(line: Draft): { workload?: Workload; cost?: ReturnType<typeof currentEstimate>["cost"]; errors: Record<string, string> } {
   const numberFrom = (value: string) => /^\d+$/.test(value) ? Number(value) : undefined;
   const numbers = Object.fromEntries(numericKeys.map(key => [key, numberFrom(line[key])]));
   const fixed = line.currentBilling;
   const result = workloadSchema.safeParse({ ...line, ...numbers, currentBilling: fixed && {
     ...fixed, prefix: numberFrom(fixed.prefix), batch: numberFrom(fixed.batch), hit: numberFrom(fixed.hit),
-  } });
+  } }, { jitless: true });
   const errors: Record<string, string> = {};
   if (!result.success) {
     for (const issue of result.error.issues) {
@@ -100,8 +101,8 @@ export function validateDraft(line: Draft): { workload?: Workload; errors: Recor
     return { errors };
   }
   try {
-    currentEstimate(result.data, catalog);
-    return { workload: result.data, errors };
+    const { cost } = currentEstimate(result.data, catalog);
+    return { workload: result.data, cost, errors };
   } catch (error) {
     errors[line.existing === "list" ? "modelId" : "existing"] = (error as Error).message;
     return { errors };

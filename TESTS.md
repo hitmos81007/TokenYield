@@ -109,3 +109,13 @@ Lighthouse 13.8.0 ran with its mobile defaults against the public alias on code 
 | `/optimize` | 82, 81, 81 | 81 | 100 on all runs | 100 on all runs |
 
 The submission landing URL met the 85 performance target in two of three runs. The builder remained below 85. Deferring intake and offline results, cross-route prefetch, and redundant browser catalog validation reduced initial script work. Builder total blocking time was 1,108 ms on the first deployed M3 sample and 708–827 ms across the final samples. A hosted report audit requires a real published link after the storage gate.
+
+## M3B verification · 2026-12-16
+
+| Check | Observed result |
+|---|---|
+| Local lint, typecheck, Vitest and build | Passed. Vitest ran 142 cases across ten files, preserving the original 129. New coverage exercises Brevo authentication and message IDs, sender gates, ambiguous delivery, and Gemini request configuration. |
+| Local Chromium | Builder, scenario and report suites passed at 360, 390, 768 and 1440 pixels. The report suite uses real local SQL and a controlled email response. |
+| Local PostgreSQL | PostgreSQL 17 admitted 20 of 28 concurrent publications from one subject and 25 of 30 concurrent email claims. |
+| Hosted Supabase | The linked CLI dry run showed exactly migrations 202612150001–004, and the post-apply history shows all four. Seven tables had RLS enabled and no direct access for anon, authenticated or service role. The six application RPCs were executable only by the service role among those three roles. Eight concurrent reservations against the $1 cap admitted two; unresolved holds blocked another; both zero settlements were repeatable. A rolled-back hosted transaction tested immutable snapshots, replay, intent, per-IP quotas, the daily email claim quota and idempotent settlement. |
+| Provider probes | Gemini's original transport contract returned HTTP 400 and retained the reservation. Simpler contracts reached HTTP 200 and settled known usage, but the server rejected invalid outcome or provenance fields. The first request after tightening the prompt returned provider HTTP 503 and retained its reservation. |

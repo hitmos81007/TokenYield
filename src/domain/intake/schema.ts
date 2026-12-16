@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { JSONSchema } from "zod/v4/core";
 import { catalog } from "../pricing/catalog";
 import { blankLine, type Draft } from "../workload/draft";
 import { workloadSchema } from "../workload/workload";
@@ -15,8 +16,8 @@ export const intakeRequestSchema = z.strictObject({
 const provenance = z.enum(["provided", "inferred", "unknown"]);
 const basis = z.enum(["daily-30", "weekly-52-over-12", "task-wording", "model-alias", "range", "conflict", "ambiguous", "unsupported"]);
 
-function field<T extends z.ZodType>(value: T) {
-  return z.strictObject({ value: value.nullable(), status: provenance, basis: basis.nullable() });
+function field<T extends z.core.$ZodType>(value: T) {
+  return z.strictObject({ value: z.nullable(value), status: provenance, basis: basis.nullable() });
 }
 
 const w = workloadSchema.shape;
@@ -34,8 +35,9 @@ const advanced = z.strictObject({
 export const intakeLineSchema = z.strictObject({
   fields, advanced, candidates: z.array(z.string().min(1).max(80)).max(3),
 });
+const outcomes = ["workloads", "unrelated", "ambiguous"] as const;
 const providerSchema = z.strictObject({
-  outcome: z.enum(["workloads", "unrelated", "ambiguous"]),
+  outcome: z.enum(outcomes),
   lines: z.array(intakeLineSchema).max(MAX_INTAKE_LINES),
 });
 
@@ -74,7 +76,35 @@ export const intakeExtractionSchema = providerSchema.superRefine(({ outcome, lin
 
 export type Extraction = z.infer<typeof intakeExtractionSchema>;
 export type ExtractedLine = z.infer<typeof intakeLineSchema>;
-export const providerResponseJsonSchema = z.toJSONSchema(providerSchema, { target: "draft-7" });
+function decoderShape(schema: JSONSchema._JSONSchema): JSONSchema._JSONSchema {
+  if (typeof schema === "boolean") return schema;
+  if (schema.anyOf?.length === 2 && schema.anyOf.some(option => option.type === "null")) {
+    const value = schema.anyOf.find(option => option.type !== "null");
+    if (value && typeof value.type === "string") return { ...decoderShapeObject(value), type: [value.type, "null"] };
+  }
+  return decoderShapeObject(schema);
+}
+
+function decoderShapeObject(schema: JSONSchema.JSONSchema): JSONSchema.JSONSchema {
+  if (schema.type === "object" && schema.properties) {
+    return {
+      type: "object", properties: Object.fromEntries(Object.entries(schema.properties).map(([key, property]) => [key, decoderShape(property)])),
+      required: schema.required, additionalProperties: false,
+    };
+  }
+  if (schema.type === "array" && schema.items && !Array.isArray(schema.items)) {
+    return { type: "array", items: decoderShape(schema.items) };
+  }
+  return { type: schema.type };
+}
+
+// Constrain the grammar to the response shape and its outcome discriminator.
+// The full validator also enforces field enums, bounds and provenance.
+const geminiShape = decoderShapeObject(z.toJSONSchema(providerSchema, { target: "draft-7" }));
+export const providerResponseJsonSchema = {
+  ...geminiShape,
+  properties: { ...geminiShape.properties, outcome: { type: "string", enum: [...outcomes] } },
+};
 
 export const basisLabels: Record<z.infer<typeof basis>, string> = {
   "daily-30": "Daily volume × 30 days per month.",

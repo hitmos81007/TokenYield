@@ -1,4 +1,4 @@
-import { CostDecimal as D } from "./baseline";
+import { CostDecimal as D } from "./decimal";
 import { priceBandFor, type Model, type Rates } from "../pricing/schema";
 import type { Workload } from "../workload/workload";
 

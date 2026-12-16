@@ -32,11 +32,11 @@ globalThis.fetch = async (resource, options) => {
       fields.map(field => field === "p_snapshot" ? JSON.stringify(args[field]) : args[field]));
     return globalThis.Response.json(rows[0].response);
   }
-  if (address.hostname === "api.resend.com") {
+  if (address.href === "https://api.brevo.com/v3/smtp/email") {
     const input = JSON.parse(options.body);
-    const localRecipients = input.to.every(value => value.endsWith("@example.org"));
-    if (localRecipients && options.headers["Idempotency-Key"].startsWith("tokenyield/") && input.text.includes("https://tokenyield.example/r/")) {
-      return globalThis.Response.json({ id: "simulated-acceptance-for-browser" });
+    const localRecipients = input.to.every(({ email }) => email.endsWith("@example.org"));
+    if (localRecipients && input.headers.idempotencyKey.length === 36 && input.textContent.includes("https://tokenyield.example/r/")) {
+      return globalThis.Response.json({ messageId: "<simulated-acceptance-for-browser@relay.example.org>" }, { status: 201 });
     }
     return globalThis.Response.json({}, { status: 403 });
   }

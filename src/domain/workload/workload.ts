@@ -1,5 +1,8 @@
-import { z } from "zod";
+import * as z from "zod/mini";
+import en from "zod/v4/locales/en.js";
 import { capabilities, providerIds, type Catalog, type Model } from "../pricing/schema";
+
+z.config(en());
 
 export const tasks = ["chat", "classification", "summarisation", "code", "rag", "agentic"] as const;
 export const requirements = ["frontier", "capable", "economy"] as const;
@@ -12,20 +15,20 @@ export const qualityLabels = {
 } satisfies Record<(typeof requirements)[number], string>;
 
 export const MAX_WORKLOADS = 20;
-const percent = z.int().min(0).max(100);
+const percent = z.int().check(z.minimum(0), z.maximum(100));
 export const currentBillingSchema = z.strictObject({
   prefix: percent, batch: percent, hit: percent,
   observedHit: z.boolean(), retention: z.enum(["short", "long"]),
 });
 
 export const workloadSchema = z.strictObject({
-  id: z.string().min(1).max(80),
-  name: z.string().trim().min(1, "Enter a workload name").max(64),
+  id: z.string().check(z.minLength(1), z.maxLength(80)),
+  name: z.string().check(z.trim(), z.minLength(1, "Enter a workload name"), z.maxLength(64)),
   provider: z.enum(providerIds),
-  modelId: z.string().min(1, "Select a model"),
-  requests: z.int().min(0).max(1_000_000_000),
-  input: z.int().min(1).max(2_000_000),
-  output: z.int().min(0).max(2_000_000),
+  modelId: z.string().check(z.minLength(1, "Select a model")),
+  requests: z.int().check(z.minimum(0), z.maximum(1_000_000_000)),
+  input: z.int().check(z.minimum(1), z.maximum(2_000_000)),
+  output: z.int().check(z.minimum(0), z.maximum(2_000_000)),
   task: z.enum(tasks),
   quality: z.enum(requirements),
   prefix: percent,
@@ -35,17 +38,19 @@ export const workloadSchema = z.strictObject({
   routed: percent,
   allRoutine: z.boolean(),
   sample: z.boolean(),
-  tokenVolume: z.int().min(50).max(300),
+  tokenVolume: z.int().check(z.minimum(50), z.maximum(300)),
   retention: z.enum(["short", "long"]),
   existing: z.enum(["list", "cache", "batch", "cache-batch"]),
-  currentBilling: currentBillingSchema.optional(),
-  required: z.array(z.enum(capabilities)).max(3),
+  currentBilling: z.optional(currentBillingSchema),
+  required: z.array(z.enum(capabilities)).check(z.maxLength(3)),
 });
 
 export type Workload = z.infer<typeof workloadSchema>;
 export type Task = Workload["task"];
-export const workloadListSchema = z.array(workloadSchema).min(1).max(MAX_WORKLOADS)
-  .refine(lines => new Set(lines.map(line => line.id)).size === lines.length, "Workload IDs must be unique");
+export const workloadListSchema = z.array(workloadSchema).check(
+  z.minLength(1), z.maxLength(MAX_WORKLOADS),
+  z.refine(lines => new Set(lines.map(line => line.id)).size === lines.length, "Workload IDs must be unique"),
+);
 
 export function findCurrentModel(catalog: Catalog, line: Pick<Workload, "modelId" | "provider">): Model | undefined {
   return catalog.models.find(model => model.id === line.modelId && model.provider === line.provider && model.status === "active");

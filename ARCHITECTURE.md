@@ -54,7 +54,7 @@ flowchart LR
     Store --> Share["GET /r/:slug + dynamic social image"]
     Preview --> Lead["POST /api/leads • consent after publication"]
     Lead --> Claim["Atomic private lead and delivery claim"]
-    Claim --> Email["One bounded Resend request"]
+    Claim --> Email["One bounded Brevo request"]
     Email --> State["Accepted, failed or unknown"]
 ```
 

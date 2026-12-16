@@ -5,7 +5,8 @@ import { usd } from "../../components/optimizer/format";
 import { readBoundedJson } from "../intake/body";
 import type { ProviderResult } from "./repository";
 
-const providerReply = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/) });
+const providerReply = z.object({ messageId: z.string().max(100).regex(/^(?:<[\x21-\x3b\x3d\x3f\x41-\x7e]+@[A-Za-z0-9.-]+>|[\x21-\x3b\x3d\x3f\x41-\x7e]+@[A-Za-z0-9.-]+)$/) });
+const providerError = z.object({ code: z.string() });
 const money = (value: string) => usd(new CostDecimal(value));
 
 export function reportEmail(snapshot: PublicSnapshot, url: URL) {
@@ -21,21 +22,32 @@ export function reportEmail(snapshot: PublicSnapshot, url: URL) {
   return { subject: "Your TokenYield optimization report", text, html };
 }
 
-export function resendAdapter(config: { key: string; from: string }, transport = fetch) {
+export function brevoAdapter(config: { key: string; from: string }, transport = fetch) {
   return async (delivery: string, email: string, snapshot: PublicSnapshot, url: URL): Promise<ProviderResult> => {
     try {
-      const response = await transport("https://api.resend.com/emails", {
+      const { subject, html, text } = reportEmail(snapshot, url);
+      const response = await transport("https://api.brevo.com/v3/smtp/email", {
         method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(8000),
-        headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json", "Idempotency-Key": `tokenyield/${delivery}` },
-        body: JSON.stringify({ from: `TokenYield <${config.from}>`, to: [email], ...reportEmail(snapshot, url) }),
+        headers: { "api-key": config.key, Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: { email: config.from, name: "TokenYield" }, to: [{ email }], subject,
+          htmlContent: html, textContent: text,
+          headers: { idempotencyKey: delivery },
+        }),
       });
       if (!response.ok) {
-        void response.body?.cancel().catch(() => undefined);
+        if (response.status === 400) {
+          const body = providerError.safeParse(await readBoundedJson(response.body, 4096));
+          // A duplicate key can indicate that Brevo already accepted the first request.
+          if (body.success && body.data.code === "duplicate_parameter") return { state: "unknown", messageId: null };
+        } else {
+          void response.body?.cancel().catch(() => undefined);
+        }
         const rejected = [400, 401, 403, 404, 422, 429].includes(response.status);
         return { state: rejected ? "failed" : "unknown", messageId: null };
       }
       const accepted = providerReply.parse(await readBoundedJson(response.body, 4096));
-      return { state: "accepted", messageId: accepted.id };
+      return { state: "accepted", messageId: accepted.messageId };
     } catch {
       return { state: "unknown", messageId: null };
     }

@@ -4,7 +4,7 @@ import { savingsBand } from "../../src/domain/engine/report-view";
 import { publicSnapshotSchema, slugSchema } from "../../src/domain/reports/contracts";
 import { createSnapshot } from "../../src/domain/reports/snapshot";
 import { publicMetadata } from "../../src/domain/reports/social";
-import { reportEmail, resendAdapter } from "../../src/server/reports/email";
+import { brevoAdapter, reportEmail } from "../../src/server/reports/email";
 import { reportRepository } from "../../src/server/reports/repository";
 import { handleLead, handlePublish, reportSlug } from "../../src/server/reports/service";
 import { reportImage } from "../../src/components/optimizer/report-image";
@@ -127,17 +127,45 @@ describe("lead consent and transactional delivery", () => {
   });
 
   it("uses a fixed sender and template with one provider idempotency key and records rejection and uncertainty", async () => {
-    const transport = vi.fn().mockResolvedValueOnce(Response.json({ id: "id-test-123" }))
+    const delivery = "dab41208-a210-4c95-b780-8409fcbd92bc";
+    const messageId = "<201798300811.5787683@relay.domain.com>";
+    const transport = vi.fn().mockResolvedValueOnce(Response.json({ messageId }, { status: 201 }))
       .mockResolvedValueOnce(Response.json({}, { status: 403 })).mockResolvedValueOnce(Response.json({}, { status: 502 }))
       .mockResolvedValueOnce(Response.json({ unexpected: true }));
-    const send = resendAdapter({ key: "test-key", from: "reports@example.org" }, transport);
-    expect(await send("delivery-1", "one@example.org", snapshot, url)).toEqual({ state: "accepted", messageId: "id-test-123" });
+    const send = brevoAdapter({ key: "test-key", from: "reports@example.org" }, transport);
+    expect(await send(delivery, "one@example.org", snapshot, url)).toEqual({ state: "accepted", messageId });
     expect(await send("delivery-2", "one@example.org", snapshot, url)).toMatchObject({ state: "failed" });
     expect(await send("delivery-3", "one@example.org", snapshot, url)).toMatchObject({ state: "unknown" });
     expect(await send("delivery-4", "one@example.org", snapshot, url)).toMatchObject({ state: "unknown" });
-    expect(transport.mock.calls[0][1].headers["Idempotency-Key"]).toBe("tokenyield/delivery-1");
+    const [endpoint, options] = transport.mock.calls[0];
+    expect(endpoint).toBe("https://api.brevo.com/v3/smtp/email");
+    expect(options.headers).toMatchObject({ "api-key": "test-key" });
+    expect(options.headers).not.toHaveProperty("Authorization");
+    expect(options.signal).toBeInstanceOf(AbortSignal);
+    const template = reportEmail(snapshot, url);
+    expect(JSON.parse(options.body)).toEqual({ sender: { email: "reports@example.org", name: "TokenYield" }, to: [{ email: "one@example.org" }],
+      subject: template.subject, htmlContent: template.html, textContent: template.text, headers: { idempotencyKey: delivery } });
     expect(reportEmail(snapshot, url).text).toContain(url.href);
     expect(reportEmail(snapshot, url).html).not.toMatch(/Confidential|private-identifier|one@example/i);
+  });
+
+  it.each([
+    [Response.json({ code: "duplicate_parameter" }, { status: 400 }), "unknown"],
+    [Response.json({ code: "invalid_parameter" }, { status: 400 }), "failed"],
+    [Response.json({ messageId: "<invalid id@relay.example>" }, { status: 201 }), "unknown"],
+    [Response.json({ id: "legacy-provider-id" }, { status: 201 }), "unknown"],
+  ])("keeps a single Brevo attempt and reports %s as %s", async (response, state) => {
+    const transport = vi.fn().mockResolvedValue(response);
+    const send = brevoAdapter({ key: "test-key", from: "reports@example.org" }, transport);
+    expect(await send("dab41208-a210-4c95-b780-8409fcbd92bc", "one@example.org", snapshot, url)).toEqual({ state, messageId: null });
+    expect(transport).toHaveBeenCalledOnce();
+  });
+
+  it("retains an ambiguous timeout without retrying a send", async () => {
+    const transport = vi.fn().mockRejectedValue(new DOMException("Deadline elapsed", "TimeoutError"));
+    const send = brevoAdapter({ key: "test-key", from: "reports@example.org" }, transport);
+    expect(await send("dab41208-a210-4c95-b780-8409fcbd92bc", "one@example.org", snapshot, url)).toEqual({ state: "unknown", messageId: null });
+    expect(transport).toHaveBeenCalledOnce();
   });
 
   it.each([[49.99, "efficient"], [50, "standard"], [1000, "standard"], [1000.01, "meterline"]])("classifies $%s of public savings", (n, band) => {

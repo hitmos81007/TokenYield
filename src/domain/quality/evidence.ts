@@ -1,19 +1,19 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { tasks, type Task, type Workload } from "../workload/workload";
 import type { Catalog, Model } from "../pricing/schema";
 
 export const tiers = ["economy", "capable", "frontier"] as const;
 export type Tier = (typeof tiers)[number];
 const evidenceSchema = z.strictObject({
-  modelId: z.string().min(1),
+  modelId: z.string().check(z.minLength(1)),
   task: z.enum(tasks),
   tier: z.enum(tiers),
   source: z.url({ protocol: /^https$/ }),
   checked: z.iso.date(),
-  observation: z.string().min(1),
-  limitation: z.string().min(1),
+  observation: z.string().check(z.minLength(1)),
+  limitation: z.string().check(z.minLength(1)),
   confidence: z.enum(["direct", "judgment", "proxy"]),
-  routineOnly: z.boolean().optional(),
+  routineOnly: z.optional(z.boolean()),
 });
 
 export type Evidence = z.infer<typeof evidenceSchema>;

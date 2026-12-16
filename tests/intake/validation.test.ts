@@ -63,8 +63,7 @@ describe("structured intake validation", () => {
   });
 
   it("keeps the actual prompt and transport schema synchronized with PROMPTS.md", async () => {
-    const { $schema: schemaVersion, ...schema } = providerResponseJsonSchema;
-    void schemaVersion;
+    const schema = providerResponseJsonSchema;
     const document = [
       "# Structured intake prompts", "",
       "Gemini serves only as a text-to-fields interpreter. This file contains the production system message, including the catalog block, the user message format, and the complete JSON Schema passed to the provider. An additional Zod pass checks provenance, catalog references, matches between model and provider, and cross-field consistency before returning editable data.", "",
@@ -73,7 +72,7 @@ describe("structured intake validation", () => {
       "## Response JSON Schema", "", "```json", JSON.stringify(schema, null, 2), "```", "",
       "## Validation and verification", "",
       "Unknown fields carry null. Daily volume uses 30 days and weekly volume uses 52 ÷ 12. Conversions and inferred task labels appear in the review. Catalog choices are resolved server-side against active IDs. Ranges and conflicts remain editable blanks. The provider receives no tools, prices, historical reports or calculated savings. Preview data is obtained from controlled fixtures in the tests.", "",
-      "No live model iteration was run without verified credentials. Fixture rejections include hallucinated IDs, mismatched inference providers, fabricated precision on unknown values and injected extra output. These are validation results, not observed Gemini failures.", "",
+      "The constrained decoder receives required properties, primitive types, and the outcome enum. The server applies the full field enums, length limits, numeric bounds, list sizes, and provenance rules with Zod. The first guarded M3B request returned HTTP 400 with the original densely constrained transport schema. The application kept the reservation and returned its manual fallback. A subsequent, less constrained request returned a response with an invalid outcome. The decoder now constrains that discriminator explicitly.", "",
     ].join("\n");
     await expect(document).toMatchFileSnapshot("../../PROMPTS.md");
   });

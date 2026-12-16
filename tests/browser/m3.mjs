@@ -19,7 +19,7 @@ let log = "";
 const child = spawn(process.execPath, ["--import", fixturePath, nextPath, "start", "--hostname", "127.0.0.1", "--port", port], {
   env: { ...process.env, TOKENYIELD_M3_FIXTURE: "postgres", APP_BASE_URL: "https://tokenyield.example", VERCEL: "1",
     SUPABASE_URL: "https://tokenyieldfixture.supabase.co", SUPABASE_SERVICE_ROLE_KEY: testKey, IP_HASH_SECRET: "local fixture hash secret for unit use only",
-    REPORTS_ENABLED: "true", REPORTS_INGRESS_VERIFIED: "true", EMAIL_ENABLED: "true", EMAIL_SENDER_VERIFIED: "true",
+    REPORTS_ENABLED: "true", REPORTS_INGRESS_VERIFIED: "true", EMAIL_ENABLED: "true", EMAIL_SENDER_VERIFIED: "true", EMAIL_PROVIDER: "brevo",
     EMAIL_API_KEY: "fixture-api-key-unused-outside-test", EMAIL_FROM: "report@example.org", AI_INTAKE_ENABLED: "false" },
   stdio: ["ignore", "pipe", "pipe"],
 });

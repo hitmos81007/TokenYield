@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { platformIp } from "../intake/service";
 import { reportRepository } from "./repository";
-import { resendAdapter } from "./email";
+import { brevoAdapter } from "./email";
 
 const origin = z.url({ protocol: /^https$/ }).refine(value => new URL(value).origin === value);
 const storage = z.object({
@@ -11,8 +11,8 @@ const storage = z.object({
   APP_BASE_URL: origin,
 });
 const writer = z.object({ REPORTS_ENABLED: z.literal("true"), REPORTS_INGRESS_VERIFIED: z.literal("true"), VERCEL: z.literal("1"), IP_HASH_SECRET: z.string().min(32) });
-const sender = z.object({ EMAIL_ENABLED: z.literal("true"), EMAIL_SENDER_VERIFIED: z.literal("true"), EMAIL_API_KEY: z.string().min(20),
-  EMAIL_FROM: z.email().max(254).refine(value => !value.toLowerCase().endsWith("@resend.dev")) });
+const sender = z.object({ EMAIL_ENABLED: z.literal("true"), EMAIL_SENDER_VERIFIED: z.literal("true"), EMAIL_PROVIDER: z.literal("brevo"),
+  EMAIL_API_KEY: z.string().min(20), EMAIL_FROM: z.email().max(254) });
 
 export function reportStorage(env: NodeJS.ProcessEnv = process.env) {
   const config = storage.safeParse(env);
@@ -35,6 +35,6 @@ export function reportRuntime(env: NodeJS.ProcessEnv = process.env) {
   const mail = sender.safeParse(env);
   return {
     ...database, secret: config.data.IP_HASH_SECRET, clientIp: (request: Request) => platformIp(request, true),
-    mail: mail.success ? resendAdapter({ key: mail.data.EMAIL_API_KEY, from: mail.data.EMAIL_FROM }) : null,
+    mail: mail.success ? brevoAdapter({ key: mail.data.EMAIL_API_KEY, from: mail.data.EMAIL_FROM }) : null,
   };
 }
