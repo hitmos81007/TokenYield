@@ -3,8 +3,10 @@
 import { ArrowRight, FlaskConical, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { recordProductEvent, REPORT_EVENT_PENDING_KEY } from "@/domain/analytics";
 import { CostDecimal } from "@/domain/engine/decimal";
+import { EXPLORER_DRAFT_KEY, readExplorerWorkload } from "@/domain/pricing/explorer";
 import { billingFingerprint, blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS, type Workload } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
@@ -12,6 +14,9 @@ import { usd } from "./format";
 
 const IntakePanel = dynamic(() => import("./intake-panel").then(module => module.IntakePanel), {
   loading: () => <p className="opt-card opt-placeholder" role="status">Loading description intake…</p>,
+});
+const CsvImport = dynamic(() => import("./csv-import").then(module => module.CsvImport), {
+  loading: () => <p className="opt-card opt-placeholder" role="status">Loading CSV import…</p>,
 });
 const OfflineResults = dynamic(() => import("./results").then(module => module.OfflineResults), {
   loading: () => <p className="opt-card opt-placeholder" role="status">Loading your analysis…</p>,
@@ -28,12 +33,14 @@ export function WorkloadBuilder() {
 function Builder() {
   const router = useRouter();
   const [initial] = useState(() => readDraft(() => window.localStorage, DRAFT_KEY));
+  const [suggestion, setSuggestion] = useState(() => readExplorerWorkload(() => window.sessionStorage));
   const [lines, setLines] = useState(initial.lines);
   const [notice, setNotice] = useState(initial.warning);
   const [validate, setValidate] = useState(false);
   const [confirm, setConfirm] = useState<"reset" | "example" | null>(null);
   const [offlineLines, setOfflineLines] = useState<Workload[] | null>(null);
-  const [mode, setMode] = useState<"manual" | "describe">("manual");
+  const [mode, setMode] = useState<"manual" | "describe" | "csv">("manual");
+  const started = useRef(false);
   const { checked, valid, estimates, total, hasDraft } = useMemo(() => {
     const checked = lines.map(validateDraft);
     const valid = checked.flatMap(({ workload }) => workload ? [workload] : []);
@@ -53,8 +60,23 @@ function Builder() {
     }
   }
 
+  function dismissSuggestion() {
+    setSuggestion(null);
+    try { window.sessionStorage.removeItem(EXPLORER_DRAFT_KEY); } catch { /* No browser storage. */ }
+  }
+
+  function confirmDrafts(reviewed: Draft[], replace: boolean) {
+    update(replace ? reviewed : [...lines, ...reviewed]);
+    setValidate(false);
+    setMode("manual");
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!started.current) {
+      recordProductEvent("analysis_started", lines.some(line => line.sample));
+      started.current = true;
+    }
     setValidate(true);
     if (valid.length !== lines.length) {
       const form = event.currentTarget;
@@ -72,6 +94,7 @@ function Builder() {
       const rebuilt = prior.length > 0 && billingFingerprint(prior) !== billingFingerprint(valid);
       storage.setItem(REPORT_KEY, encodeDraft(lines));
       storage.setItem(REPORT_BASELINE_NOTE, rebuilt ? "updated" : "original");
+      storage.setItem(REPORT_EVENT_PENDING_KEY, "1");
       router.push("/optimize/results");
     } catch {
       setOfflineLines(valid);
@@ -82,15 +105,27 @@ function Builder() {
 
   return (
     <>
-    <div className="entry-modes" role="group" aria-label="Workload entry mode">
+    {suggestion && <aside className="opt-notice builder-transfer" aria-label="Model explorer selection">
+      <p><strong>{suggestion.name}</strong> is ready to add. The current draft stays available.</p>
+      <div className="toolbar">
+        <button type="button" className="action action--primary" disabled={hasDraft && lines.length === MAX_WORKLOADS} onClick={() => {
+          confirmDrafts([suggestion], !hasDraft);
+          dismissSuggestion();
+        }}>Add model to draft</button>
+        <button type="button" className="action action--secondary" onClick={dismissSuggestion}>Dismiss</button>
+      </div>
+      {hasDraft && lines.length === MAX_WORKLOADS && <p>Remove a workload to make room for this model.</p>}
+    </aside>}
+    <div className="entry-modes builder-entry-modes" role="group" aria-label="Workload entry mode">
       <button type="button" aria-pressed={mode === "manual"} onClick={() => setMode("manual")}>Configure manually</button>
       <button type="button" aria-pressed={mode === "describe"} onClick={() => setMode("describe")}>Describe your workload</button>
+      <button type="button" aria-pressed={mode === "csv"} onClick={() => setMode("csv")}>Import CSV</button>
     </div>
     {mode === "describe" ? <IntakePanel existingCount={hasDraft ? lines.length : 0} manual={() => setMode("manual")}
+      confirm={confirmDrafts} /> : mode === "csv" ? <CsvImport existingCount={hasDraft ? lines.length : 0}
       confirm={(reviewed, replace) => {
-        update(replace ? reviewed : [...lines, ...reviewed]);
-        setValidate(false);
-        setMode("manual");
+        confirmDrafts(reviewed, replace);
+        recordProductEvent("csv_imported", reviewed.some(line => line.sample));
       }} /> : <form className="opt-layout" onSubmit={submit} noValidate>
       <div className="workload-list">
         <div className="workspace-tools">

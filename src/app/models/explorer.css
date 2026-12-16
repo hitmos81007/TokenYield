@@ -1,0 +1,26 @@
+.explorer-stack { display: grid; gap: 1rem; }
+.explorer-panel { display: grid; align-content: start; gap: .75rem; min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); }
+.explorer-panel > .action { justify-self: start; }
+.explorer-stack > section > .report-section-heading { margin-bottom: .75rem; }
+.explorer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .85rem; }
+.explorer-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.explorer-filters label > span { display: flex; align-items: center; gap: .5rem; }
+.explorer-count { margin-block: .65rem; font-size: .86rem; }
+.explorer-comparison { display: grid; gap: .7rem; }
+.explorer-bar-label { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; }
+.explorer-bar-label span, .endpoint-rates dd { font-variant-numeric: tabular-nums; font-weight: 690; }
+.explorer-track { height: 10px; border-radius: 8px; overflow: hidden; background: var(--secondary); border: 1px solid var(--border); }
+.explorer-track div { height: 100%; background: var(--brand); }
+.endpoint-title { display: flex; gap: .6rem; justify-content: space-between; align-items: flex-start; }
+.endpoint-title h3 { font-weight: 730; font-size: 1.08rem; }
+.endpoint-id, .endpoint-title h3 { overflow-wrap: anywhere; }
+.endpoint-status { flex: none; padding: .12rem .38rem; border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); font-size: .75rem; }
+.endpoint-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; background: var(--secondary); border-radius: 8px; padding: .6rem; }
+.endpoint-rates dt { color: var(--ink-secondary); font-size: .76rem; }
+.endpoint-rates dd { overflow-wrap: anywhere; }
+.endpoint-evidence { border-left: 2px solid var(--brand); padding-left: .65rem; font-size: .85rem; }
+.endpoint-evidence p + p { margin-block: .3rem; }
+.endpoint-actions button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand-hover); }
+@media (min-width: 48rem) {
+  .explorer-simulation-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

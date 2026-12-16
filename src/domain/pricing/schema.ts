@@ -57,6 +57,7 @@ const modelSchema = z.strictObject({
   longInput: z.nullable(z.extend(priceBand, { above: z.int().check(z.positive()) })),
   modeNotes: z.string().check(z.minLength(1)),
   terms: z.string().check(z.minLength(1)),
+  checked: z.optional(date),
   pricingSource: url,
   availabilitySource: url,
 });

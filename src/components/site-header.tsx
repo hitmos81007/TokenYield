@@ -18,7 +18,8 @@ export function SiteHeader() {
         <div className="header-layout">
           <Brand />
           <nav className="site-nav" aria-label="Main navigation">
-            <Link href="/#methodology" prefetch={false}>Methodology</Link>
+            <Link href="/models" prefetch={false}>Model pricing</Link>
+            <Link href="/#methodology" prefetch={false} className="nav-methodology">Methodology</Link>
             <Link href="/#faq" prefetch={false}>FAQ</Link>
           </nav>
           <Link href="/optimize" prefetch={false} className="action action--secondary header-action">
