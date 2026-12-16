@@ -1,6 +1,8 @@
-import { evidenceFor, qualifies, type EvidenceIndex } from "../quality/evidence";
+import type { EvidenceIndex } from "../quality/evidence";
+import { evidenceFor, qualifies } from "../quality/eligibility";
 import type { Task, Workload } from "../workload/workload";
-import { providerNames, type Catalog, type Model } from "./schema";
+import { providerNames } from "./metadata";
+import type { Catalog, Model } from "./schema";
 
 type Quality = Workload["quality"];
 export type UsageAmounts = { requests: number; input: number; output: number };

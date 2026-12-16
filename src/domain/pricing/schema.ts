@@ -1,14 +1,7 @@
 import * as z from "zod/mini";
+import { providerIds } from "./metadata";
 
-export const providerIds = ["openai", "anthropic", "google", "mistral", "deepseek", "together"] as const;
-export const providerNames: Record<(typeof providerIds)[number], string> = {
-  openai: "OpenAI",
-  anthropic: "Anthropic",
-  google: "Google Gemini",
-  mistral: "Mistral AI",
-  deepseek: "DeepSeek",
-  together: "Together AI",
-};
+export { providerIds, providerNames, priceBandFor } from "./metadata";
 
 export const capabilities = ["structured", "tools", "vision"] as const;
 const date = z.iso.date();
@@ -96,7 +89,3 @@ export type Model = z.infer<typeof modelSchema>;
 export type Band = z.infer<typeof priceBand>;
 export type Rates = z.infer<typeof rates>;
 export type Retention = z.infer<typeof ttl>;
-
-export function priceBandFor(model: Model, inputTokens: number): Band {
-  return model.longInput && inputTokens > model.longInput.above ? model.longInput : model;
-}

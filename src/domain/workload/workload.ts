@@ -1,18 +1,11 @@
 import * as z from "zod/mini";
 import en from "zod/v4/locales/en.js";
 import { capabilities, providerIds, type Catalog, type Model } from "../pricing/schema";
+import { requirements, tasks } from "./rules";
 
 z.config(en());
 
-export const tasks = ["chat", "classification", "summarisation", "code", "rag", "agentic"] as const;
-export const requirements = ["frontier", "capable", "economy"] as const;
-export const taskLabels = {
-  chat: "Chat", classification: "Classification / extraction", summarisation: "Summarisation",
-  code: "Code generation", rag: "RAG / Q&A", agentic: "Agentic / multi-step",
-} satisfies Record<(typeof tasks)[number], string>;
-export const qualityLabels = {
-  frontier: "Must stay frontier", capable: "Good enough is fine", economy: "Cheapest that works",
-} satisfies Record<(typeof requirements)[number], string>;
+export { modelFits, qualityLabels, requirements, taskLabels, tasks } from "./rules";
 
 export const MAX_WORKLOADS = 20;
 const percent = z.int().check(z.minimum(0), z.maximum(100));
@@ -54,12 +47,6 @@ export const workloadListSchema = z.array(workloadSchema).check(
 
 export function findCurrentModel(catalog: Catalog, line: Pick<Workload, "modelId" | "provider">): Model | undefined {
   return catalog.models.find(model => model.id === line.modelId && model.provider === line.provider && model.status === "active");
-}
-
-export function modelFits(model: Model, input: number, output: number, required: Workload["required"]): boolean {
-  return input + output <= model.context && (model.maxInput === null || input <= model.maxInput) &&
-    (model.maxOutput === null || output <= model.maxOutput) &&
-    required.every(capability => model.capabilities.includes(capability));
 }
 
 export function defaultRouting(task: Task): number {
