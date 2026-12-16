@@ -66,9 +66,9 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 
 ## M3B · 2026-12-16
 
-**PARTIAL.** Mohit configured credentials privately and confirmed the dedicated Gemini project is billing-disabled and the Brevo sender is verified. The application now uses the scoped Brevo transactional REST key and the existing durable send claim. The dedicated Supabase project has all four reviewed migrations. Hosted permissions, concurrent reservations, idempotent settlement, report accounting and lead quotas passed. The Preview remains protected by Vercel Authentication. See [TESTS.md](../TESTS.md) for local, SQL and provider evidence.
+**PASS.** All six MVP paths were exercised on Production after staged protected verification. A fresh browser opened a no-login report, published a new snapshot, recorded consented interest, reviewed live Gemini fields and calculated a scenario. Brevo confirmed delivery for the separately approved Preview and Production emails. The daily LLM reservation limit is $1 and the dedicated project remains billing-disabled. The Preview remains protected by Vercel Authentication.
 
-The hosted acceptance gates are tracked separately for report sharing, live AI, end-to-end transactional delivery and the deployed mobile performance target. Production activation requires each capability's own protected acceptance check.
+Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent reservations, idempotent settlement, report accounting and lead quotas passed. Local verification passed 142 Vitest cases and the 360, 390, 768 and 1440 pixel Chromium runs. All nine final mobile Lighthouse samples met the assignment thresholds. Performance medians were 92 for the landing page, 92 for the builder and 89 for the shared report. See [TESTS.md](../TESTS.md), [the public example](https://credex-swart.vercel.app/r/p3gI4cVG1HX7On32e-8w7JT_) and [the application revision’s CI](https://github.com/hitmos81007/TokenYield/actions/runs/49685922727).
 
 ## Later gates
 

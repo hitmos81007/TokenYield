@@ -13,9 +13,9 @@ npm run dev
 
 Open [the landing page](http://localhost:3000) or [the workload builder](http://localhost:3000/optimize). Select **Load example** to start with three labelled synthetic workloads whose estimates use the same catalog as real drafts. In another terminal, run `npm run lint`, `npm run typecheck` and `npm run test`. Run `npm run build`, then `npm run start` to check the production build. With Chrome installed and the app running, run `npm run test:browser` to replay the verification workflow.
 
-Manual analysis and the scenario lab need no account, API credentials, or environment file. Drafts stay in browser storage and confirmed reports are private to the tab that calculates them. The description assistant supports editable extraction review, with live Gemini access disabled until provider, ingress, and budget checks pass. Read [the intake configuration](docs/INTAKE_OPERATIONS.md) before changing its deployment flags.
+Manual analysis and the scenario lab need no account, API credentials, or environment file. Drafts stay in browser storage and results stay private until you publish a sanitized snapshot. The deployed description assistant extracts editable workload fields with Gemini and runs behind a PostgreSQL-backed $1 daily reservation limit. It starts disabled in local installations. Read [the intake configuration](docs/INTAKE_OPERATIONS.md) before changing its deployment flags.
 
-The [manual deployment](https://credex-swart.vercel.app) is hosted on Vercel. TokenYield includes an explicit share preview, immutable report links, dynamic social cards, optional interest capture, and a gated Brevo transactional email adapter. The deployment runbook covers storage, ingress, provider configuration, and the live acceptance checks. Final submission screenshots and the demo video remain open. [Deployment runbook](docs/DEPLOYMENT.md)
+The [public deployment](https://credex-swart.vercel.app) runs on Vercel and uses Supabase for reports and consented leads and Brevo for transactional email. View a [synthetic shared report](https://credex-swart.vercel.app/r/p3gI4cVG1HX7On32e-8w7JT_) to see the fixed snapshot and its assumptions. The final submission assets and demo video remain open. [Deployment runbook](docs/DEPLOYMENT.md)
 
 ## Decisions
 

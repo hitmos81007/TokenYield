@@ -118,4 +118,22 @@ The submission landing URL met the 85 performance target in two of three runs. T
 | Local Chromium | Builder, scenario and report suites passed at 360, 390, 768 and 1440 pixels. The report suite uses real local SQL and a controlled email response. |
 | Local PostgreSQL | PostgreSQL 17 admitted 20 of 28 concurrent publications from one subject and 25 of 30 concurrent email claims. |
 | Hosted Supabase | The linked CLI dry run showed exactly migrations 202612150001–004, and the post-apply history shows all four. Seven tables had RLS enabled and no direct access for anon, authenticated or service role. The six application RPCs were executable only by the service role among those three roles. Eight concurrent reservations against the $1 cap admitted two; unresolved holds blocked another; both zero settlements were repeatable. A rolled-back hosted transaction tested immutable snapshots, replay, intent, per-IP quotas, the daily email claim quota and idempotent settlement. |
-| Provider probes | Gemini's original transport contract returned HTTP 400 and retained the reservation. Simpler contracts reached HTTP 200 and settled known usage, but the server rejected invalid outcome or provenance fields. The first request after tightening the prompt returned provider HTTP 503 and retained its reservation. |
+| Provider probes | Gemini's original transport contract returned HTTP 400 and retained the reservation. Simpler contracts reached HTTP 200 and settled known usage, but the server rejected invalid outcome or provenance fields. The first request after tightening the prompt returned provider HTTP 503 and retained its reservation. The protected hosted browser subsequently reached review with real inferred and missing fields. Supabase settled 1,937 microUSD at paid-equivalent rates. |
+| Protected Preview | An anonymous request redirected to Vercel sign-in. Browser requests with arbitrary, platform-named and conflicting forwarding headers resolved to the same trusted client identity. Intake rejected missing and length-exceeding input with 400; a controlled budget hold produced 429 `budget_exhausted`. Invalid publication and lead consent returned 400. The test hold settled at zero and the ambiguous provider hold remained. The browser's sanitized report showed $36.85 monthly and $442.20 annual savings, canonical social metadata and a real 1200×630 OG image. Preview-only diagnostics were removed in a follow-up commit. |
+| Brevo delivery | The protected route submitted one approved email after the report URL and values were verified. The provider returned 201 and confirmed delivery at 06:17:32 IST. Mohit separately approved one Production send. The Production route rejected a valid interest request with consent set to false, accepted the approved report request, and returned its previously verified public URL. Brevo confirmed delivery for the Production message ID at 06:26:27 IST. Quota and duplicate claims were verified separately without extra emails. |
+| Production browser | Fresh Chrome opened the synthetic snapshot without login. Production published a second snapshot, rejected supplied financial totals, and replayed the original slug with the same idempotency key. Consented price-drop interest returned 200. A second fresh session received one real Gemini workload, reviewed the blank output, and kept the $40.00 baseline when adjusting token volume. A browser-only failure fixture verified fallback preserved the local draft. Health returned 200, OG produced a 1200×630 PNG, and there were no unexpected console errors. |
+
+Lighthouse 13.8.0 ran three deployed mobile samples per route against revision `9442db8`. Scores below list Performance / Accessibility / Best Practices. Builder median total blocking time improved to 348 ms, with the third run at 716 ms. Layout shift measured 0 in all six runs.
+
+| Route | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| Landing | 94 / 100 / 100 | 90 / 100 / 100 | 87 / 100 / 100 | 90 / 100 / 100 |
+| Workload builder | 93 / 100 / 100 | 92 / 100 / 100 | 82 / 100 / 100 | 92 / 100 / 100 |
+
+The final repeat used the fully enabled Production deployment of the same application revision, with Chromium workflows finished before the audits. The builder’s performance was 92 in every final run. Complete HTML and JSON reports are in the Codex visualizations folder.
+
+| Route | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| Landing | 94 / 100 / 100 | 89 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 |
+| Workload builder | 92 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 |
+| Synthetic shared report | 89 / 100 / 100 | 95 / 100 / 100 | 86 / 100 / 100 | 89 / 100 / 100 |

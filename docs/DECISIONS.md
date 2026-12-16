@@ -52,3 +52,12 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Verify using actual SQL behind an isolated browser fixture | The local bridge exercises compiled Next.js routes with the real migrations and substitutes the external gateway and sender only in the test process. Hosted acceptance still requires the actual service connections. |
 | Defer intake and storage-disabled results code on the builder | The first deployed mobile builder audit measured 1,110 ms of total blocking time and 77 performance. Load the description workspace after selection and the inline results only when session storage is unavailable. Keep manual entry and its baseline estimate available on initial load. |
 | Defer cross-route links and validate the static catalog once per server environment | The deployed audit loaded both landing and builder JavaScript before navigation. Disable eager route prefetch on the shared header and landing CTA. The browser uses the bundled, typed catalog that server rendering and CI validate. Draft input still undergoes runtime validation. |
+
+## M3B implementation
+
+| Decision | Rationale and evidence |
+|---|---|
+| Use Brevo with a transactional-only key | Mohit verified the configured sender and selected Brevo. The durable PostgreSQL send claim continues to control retries and duplicates. A scoped key returned 403 for unrelated account and sender lookup endpoints but sent the approved synthetic report successfully. The provider confirmed delivery. |
+| Separate the Gemini transport grammar from full extraction validation | The original transport schema returned HTTP 400 from the real service. The more compact schema preserves required keys, value types and the outcome enum. Field enums, provenance rules and catalog checks still run after decoding. The revised prompt produced a validated extraction with explicit unknowns in protected Preview. |
+| Reduce browser validation overhead without changing domain rules | Use Zod Mini for schemas on the builder's hot path, retain Zod's messages, and reuse each validated workload's cost instead of recomputing it. The cost engine still uses the same shared Decimal settings. |
+| Release in stages | Verify the protected branch, promote reports and consented lead capture, then verify those paths on the no-login Production origin before promoting AI and email. Use the same server secret for quota identities on deployments sharing the database. |
