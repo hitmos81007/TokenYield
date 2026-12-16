@@ -3,6 +3,7 @@ import { Layers3 } from "lucide-react";
 import { ModelExplorer } from "@/components/optimizer/model-explorer";
 import { Brand, SiteHeader } from "@/components/site-header";
 import { Container } from "@/components/ui";
+import { catalog } from "@/domain/pricing/catalog";
 import "../optimize/optimizer.css";
 import "./explorer.css";
 
@@ -21,7 +22,7 @@ export default function ModelsPage() {
           <span className="opt-title-icon"><Layers3 size={23} aria-hidden="true" /></span>
           <div><h1>Model pricing explorer</h1><p>Compare endpoints on the same workload, then open the builder to test optimization levers.</p></div>
         </header>
-        <ModelExplorer />
+        <ModelExplorer catalog={catalog} />
       </Container>
     </main>
     <footer className="site-footer"><Container><div className="footer-layout">

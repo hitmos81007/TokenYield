@@ -164,3 +164,14 @@ The initial three deployed Lighthouse runs on `2b23266` produced the Performance
 | Shared report | 80, 94, 88 | 88 |
 
 The follow-up renders six endpoint cards initially, searches the complete catalog, and loads the task evidence and simulator modules when requested. The builder avoids validating an untouched blank form and mounts its advanced fields on demand, including when an advanced validation error needs to be displayed.
+
+The first optimization, deployed as `d3a8b7a`, kept Accessibility and Best Practices at 100. The Performance results were:
+
+| Route | Intermediate M4 Performance runs | Median |
+|---|---|---:|
+| Landing | 91, 90, 92 | 91 |
+| Builder | 86, 85, 83 | 85 |
+| Model explorer | 86, 82, 81 | 82 |
+| Shared report | 88, 79, 89 | 88 |
+
+The second optimization supplies the validated catalog from the server and keeps endpoint metadata, filters and labels independent of the calculation and schema-validation bundle. Model selection and draft transfer still use the same engine.

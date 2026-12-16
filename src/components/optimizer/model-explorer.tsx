@@ -3,18 +3,19 @@
 import { ArrowRight, Plus, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { catalog } from "@/domain/pricing/catalog";
 import { filterEndpoints, parseUsageAmounts, type ExplorerFilters } from "@/domain/pricing/explorer";
-import { priceBandFor, providerIds, providerNames, type Model } from "@/domain/pricing/schema";
-import { evidenceFor, evidenceType, type EvidenceIndex } from "@/domain/quality/evidence";
-import { modelFits, qualityLabels, requirements, taskLabels, tasks } from "@/domain/workload/workload";
+import { priceBandFor, providerIds, providerNames } from "@/domain/pricing/metadata";
+import type { Catalog, Model } from "@/domain/pricing/schema";
+import type { EvidenceIndex } from "@/domain/quality/evidence";
+import { evidenceFor, evidenceType } from "@/domain/quality/eligibility";
+import { modelFits, qualityLabels, requirements, taskLabels, tasks } from "@/domain/workload/rules";
 import { usd } from "./format";
 
 const pageSize = 6;
 const emptyEvidence: EvidenceIndex = new Map();
 type WorkloadTools = typeof import("@/domain/pricing/explorer-workload");
 
-export function ModelExplorer() {
+export function ModelExplorer({ catalog }: { catalog: Catalog }) {
   const [filters, setFilters] = useState<ExplorerFilters>({ search: "", provider: "", task: "", quality: "" });
   const [selected, setSelected] = useState<string[]>([]);
   const [usage, setUsage] = useState({ requests: "10000", input: "1000", output: "300" });
