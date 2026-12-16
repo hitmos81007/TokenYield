@@ -97,10 +97,10 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 | T04 · Widget | Script loader, isolated client calculator, copyable instructions and independent host browser fixture. |
 | T05 · CSV | Normalized detection recognizes the documented OpenAI activity fields. Manual mapping and generic CSV remain available. Authenticated console formats remain unverified. |
 | T06 · Aggregate analytics | UTC funnel totals enabled in Production after protected verification. Operator authorization was required and the protected sample event was kept in the sample cohort. |
-| T07–T09 · UI, security and verification | 168 unit tests across 18 files. Hosted migration and scoped grants confirmed. [Test evidence](../TESTS.md) |
+| T07–T09 · UI, security and verification | 168 unit tests across 18 files and four-width local and Production Chromium passes. Hosted migration and scoped grants confirmed. All 18 final independent mobile Lighthouse samples passed. The Windows builder sample was 83 for Performance. [Test evidence](../TESTS.md) |
 | T10 · Documentation | Architecture, pricing, prompt, deployment, metrics and unpublished launch copy updated. |
 
-The three genuine conversations and customer-driven changes remain separate owner work.
+**PARTIAL.** The verified core and feasible bonuses are deployed. A live model answer pair and an actual price-alert delivery remain gated. The three genuine conversations and customer-driven changes remain separate owner work.
 
 ## Later gates
 

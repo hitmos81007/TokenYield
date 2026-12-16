@@ -225,3 +225,16 @@ The first independent M4C Lighthouse 13.8.0 mobile run measured revision `6bd8b9
 | Shared report | 100, 100, 97 | 100 |
 | Widget | 94, 94, 94 | 94 |
 | Embed documentation | 98, 99, 98 | 98 |
+
+After the widget hydration fix, the Production Chromium suite passed at 360, 390, 768, and 1440 pixels. The real independent-page widget had no console errors and reproduced the manual $40.00 estimate. The three new Production screenshots matched the checked-in captures byte for byte.
+
+The final application revision `ed27fde` passed all 18 independent mobile Lighthouse samples. The Windows workstation ran one additional sample per route. Accessibility and Best Practices were both 100 in every sample on both hosts. The Windows builder score fell below 85 with 669 ms of total blocking time, while all three independent builder samples passed. [Final independent audit](https://github.com/hitmos81007/TokenYield/actions/runs/49708990070/job/153127221665)
+
+| Route | Independent Performance | Median | Windows Performance |
+|---|---|---:|---:|
+| Landing | 92, 96, 96 | 96 | 86 |
+| Builder | 95, 95, 94 | 95 | 83 |
+| Model explorer | 100, 100, 100 | 100 | 89 |
+| Shared report | 100, 100, 100 | 100 | 87 |
+| Widget | 94, 94, 94 | 94 | 86 |
+| Embed documentation | 98, 98, 98 | 98 | 91 |
