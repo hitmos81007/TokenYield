@@ -17,6 +17,14 @@ Manual analysis and the scenario lab need no account, API credentials, or enviro
 
 The [public deployment](https://credex-swart.vercel.app) runs on Vercel and uses Supabase for reports and consented leads and Brevo for transactional email. View a [synthetic shared report](https://credex-swart.vercel.app/r/p3gI4cVG1HX7On32e-8w7JT_) to see the fixed snapshot and its assumptions. The final submission assets and demo video remain open. [Deployment runbook](docs/DEPLOYMENT.md)
 
+## Workload tools
+
+- In **Import CSV**, review one month of OpenAI text activity or download the TokenYield template. Confirm the mapping, endpoint and workload assumptions before adding or replacing a draft.
+- In the [model pricing explorer](https://credex-swart.vercel.app/models), compare up to three endpoints at the same volumes, inspect task evidence and open a selected model in the builder.
+- In a private result, use **Print or save PDF**. The print view shows the selected scenario, its reconciliation and an implementation roadmap without publishing a link or asking for an email.
+
+The [M4 audit](docs/M4_AUDIT.md) records input limits, official sources and the OpenAI tariff discrepancy.
+
 ## Decisions
 
 1. **One Next.js application.** Routes, rendering and the health endpoint share a build. Pure domain code stays independent so cost calculations remain easy to test.

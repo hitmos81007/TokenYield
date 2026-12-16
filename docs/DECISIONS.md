@@ -61,3 +61,12 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Separate the Gemini transport grammar from full extraction validation | The original transport schema returned HTTP 400 from the real service. The more compact schema preserves required keys, value types and the outcome enum. Field enums, provenance rules and catalog checks still run after decoding. The revised prompt produced a validated extraction with explicit unknowns in protected Preview. |
 | Reduce browser validation overhead without changing domain rules | Use Zod Mini for schemas on the builder's hot path, retain Zod's messages, and reuse each validated workload's cost instead of recomputing it. The cost engine still uses the same shared Decimal settings. |
 | Release in stages | Verify the protected branch, promote reports and consented lead capture, then verify those paths on the no-login Production origin before promoting AI and email. Use the same server secret for quota identities on deployments sharing the database. |
+
+## M4 implementation
+
+| Decision | Reason |
+|---|---|
+| Browser-local CSV review | Accept documented usage totals with explicit column mapping. Combine compatible rows with exact integer arithmetic and pass only reviewed fields to the existing draft and engine. |
+| Catalog-backed explorer and private print | Browse pricing outside the builder and pass a selected endpoint through tab-local storage. Render the current report's Decimal results in a print view that works before publication or lead capture. |
+| Device-local funnel counts | Store only bounded aggregate counters and split sample from unclassified activity. A commercial funnel would require privacy-reviewed aggregate collection and reliable test separation. |
+| Distinguish the new Luna tariff from unresolved conflicts | Apply the first-party long-context Luna band in a new catalog revision. Preserve the more specific Astra and Sol rates while their consolidated listings disagree. Historical public reports still resolve against their saved values. |

@@ -60,6 +60,12 @@ flowchart LR
 
 `src/domain/reports/` defines the strict publish/lead inputs and allowlisted snapshot contract. `src/server/reports/` owns persistence, origin checks, hashed quota subjects, and the transactional email adapter. The public route and PNG read the same saved values by slug. They do not re-run analysis against current rates. PostgreSQL separates report, contact and delivery tables, and only service-role RPCs can access the records. The manual experience works when database writes, AI or email are unavailable. See [the deployment and retention policy](docs/DEPLOYMENT.md).
 
+### M4 entry, comparison and export
+
+`usage-csv.ts` reads bounded UTF-8 CSV into an in-memory preview. It combines compatible token and request totals and creates editable values for the existing draft type. Only confirmed draft fields enter browser storage. The separate `/models` route imports the existing model catalog, task evidence and standard pricing calculation. Transferring a model uses a tab-local draft and waits for an explicit add action. `print-view.ts` projects the current deterministic report into a private print layout with generic workload labels. Printing does not call a backend.
+
+The analytics module writes a bounded set of device-local counters using only fixed event and cohort names. There is no analytics request or user identifier. Existing lead records remain in their own purpose-limited tables. See [METRICS.md](METRICS.md) for measurement gaps before a commercial pilot.
+
 The manual draft remains editable after a review or provider failure. Every bar, contribution in the waterfall, cost composition, model comparison, scenario preset and implementation priority derives from the same typed result. Server publication recalculates from validated inputs and stores only a sanitized, immutable snapshot. Lead data remains private. Read the [TRD](docs/specs/02_TRD.md) and [backend schema](docs/specs/05_Backend_Schema.md) for detailed contracts.
 
 ### Cost and latency bounds

@@ -26,3 +26,9 @@ The playbook orders placement validation before cache and batch changes so provi
 ## Reproduce a calculation
 
 Use the synthetic test workload of 1,000 requests, 2,000 inputs, 1,000 outputs, and rates of $4 input and $8 output per million. Standard costs $16. For a 50% prefix and 75% hit rate, each request has 1,000 standard input tokens, 750 reads at $0.40/M, 250 writes at $5/M, and 1,000 output tokens. The cache-only bill is `(4,000 + 300 + 1,250 + 8,000) × 1,000 / 1,000,000 = $13.55`. With half the requests billed at a verified half-rate batch tariff that also discounts cache, the bill is `13.55 × 0.5 + 13.55 × 0.5 × 0.5 = $10.1625`. These results are asserted in [the engine tests](../tests/engine/optimizer.test.ts).
+
+## M4 workflow consistency
+
+CSV input aggregates requests and token totals by endpoint and optional workload label. It uses exact integer totals before rounding average tokens to whole units, then sends the approved fields through the same workload validation as manual entry. Averages can conceal individual requests across an input-length price threshold. The explorer uses the standard-billing calculation for the chosen volumes and does not assign a cost to a request outside an endpoint's limits. The private print view uses the current scenario's engine result for its figures, comparative bars, attribution rows and roadmap.
+
+The consolidated OpenAI price table documents a separate long-context band for Luna. It disagrees with the endpoint-specific Astra and Sol long-context output tariffs. The catalog carries the newly documented Luna band and retains the explicit model-page rates for Astra and Sol. The sources and the outstanding discrepancy are in the [M4 audit](M4_AUDIT.md).

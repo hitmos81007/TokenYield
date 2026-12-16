@@ -16,6 +16,8 @@ Source is the private employer PDF under `docs/`, pp. 1–8. Round 1 spans six d
 
 Bonus work requires a working MVP. The employer lists live spot-check, usage CSV import, price-change alerts, embeddable widget, and launch post.
 
+M4 implements usage CSV import from text activity columns documented by OpenAI and the generic TokenYield template. The [M4 audit](M4_AUDIT.md) describes verified formats and the limit on dashboard-file verification.
+
 ## Required repository files
 
 All filenames below are exact. Files are at the repo root except the specified workflow.
@@ -31,11 +33,11 @@ All filenames below are exact. Files are at the repo root except the specified w
 | `PRICING_SOURCES.md` | Every engine rate by provider/model/mode, units, official URL and real checked date. Include cache and batch rates where supported. | Submitted-format source inventory ships with M1 and is checked against the catalog. |
 | `MODEL_TIERS.md` | Per-task quality tiers with public source per placement and judgment notes. | Dated task placements and explicit unknowns ship with M1. |
 | `PROMPTS.md` | Full actual prompts/output schema, rationale and what failed during iteration. | Checked system message, catalog allowlist, user format and response schema. No live prompt failure fabricated. |
-| `GTM.md` | 300–700 words covering exact job/stage, trigger/search, named communities, first 100 users within 30 days at no paid cost, Meterline-specific channel and week-one success metrics. | Pending evidence. |
-| `UNIT_ECONOMICS.md` | 300–700 words covering assumed contract value/margin, CAC by GTM channel, break-even report → call → paid rates, and $1M ARR in 18 months with math. | Pending. |
+| `GTM.md` | 300–700 words covering exact job/stage, trigger/search, named communities, first 100 users within 30 days at no paid cost, Meterline-specific channel and week-one success metrics. | Working draft with hypotheses and acquisition targets. Customer validation remains pending. |
+| `UNIT_ECONOMICS.md` | 300–700 words covering assumed contract value/margin, CAC by GTM channel, break-even report → call → paid rates, and $1M ARR in 18 months with math. | Working draft with explicit assumptions, math and sensitivity. |
 | `CUSTOMER_CONVERSATIONS.md` | Three real 10–15 minute conversations, 150–300 words each, with identity or initials, role, company stage, approximate monthly spend, 3+ quotes each, surprise and actual product change. | Owner task, evidence pending. |
-| `LANDING_COPY.md` | Headline ≤10 words, subheadline ≤25, primary CTA, social proof block with an explicit label if mocked, and five real FAQs including storage and accuracy. Avoid fabricated statistics and testimonials. Resolve the block through real authorized evidence or clearly labelled conceptual copy that makes no unsupported claims. | Product copy on landing; final deliverable pending. |
-| `METRICS.md` | 200–500 words covering a North Star and why, three input metrics, first instrumentation, numeric change-of-direction threshold, and episodic lead-gen fit. | Pending. |
+| `LANDING_COPY.md` | Headline ≤10 words, subheadline ≤25, primary CTA, social proof block with an explicit label if mocked, and five real FAQs including storage and accuracy. Avoid fabricated statistics and testimonials. Resolve the block through real authorized evidence or clearly labelled conceptual copy that makes no unsupported claims. | Working draft uses a labelled synthetic report as product evidence. |
+| `METRICS.md` | 200–500 words covering a North Star and why, three input metrics, first instrumentation, numeric change-of-direction threshold, and episodic lead-gen fit. | Working draft explains local counts and the gap to a reliable cross-visitor funnel. |
 
 ## Submission and discipline
 
