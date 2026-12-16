@@ -1,0 +1,47 @@
+name: Independent deployed mobile audit
+
+on:
+  push:
+    branches: [codex/m4-mobile-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.19.0"
+      - name: Audit the deployed public site
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
+          output="$(mktemp -d)"
+          for run in 1 2 3; do
+            for route in landing builder explorer report; do
+              case "$route" in
+                landing) path="/" ;;
+                builder) path="/optimize" ;;
+                explorer) path="/models" ;;
+                report) path="/r/p3gI4cVG1HX7On32e-8w7JT_" ;;
+              esac
+              file="$output/$route-$run.json"
+              npx --yes --package=lighthouse@13.8.0 lighthouse "https://credex-swart.vercel.app$path" \
+                --quiet '--chrome-flags=--headless=new --disable-gpu' \
+                --only-categories=performance,accessibility,best-practices --output=json --output-path="$file"
+              node --input-type=module - "$route" "$run" "$file" <<'JS'
+          import { readFileSync } from "node:fs";
+          const [route, run, file] = process.argv.slice(2);
+          const audit = JSON.parse(readFileSync(file, "utf8"));
+          const categories = Object.fromEntries(Object.entries(audit.categories).map(([name, info]) => [name, Math.round(100 * info.score)]));
+          console.log("TOKENYIELD_AUDIT", JSON.stringify({ route, run: Number(run), ...categories,
+            lighthouseVersion: audit.lighthouseVersion, benchmarkIndex: audit.environment.benchmarkIndex,
+            totalBlockingTime: audit.audits["total-blocking-time"].numericValue }));
+          JS
+            done
+          done
