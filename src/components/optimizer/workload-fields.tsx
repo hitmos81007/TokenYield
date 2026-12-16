@@ -33,6 +33,7 @@ export function WorkloadFields({ line, index, errors, update, duplicate, remove,
   duplicate?: () => void; remove?: () => void; canDuplicate?: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const [advancedVisited, setAdvancedVisited] = useState(false);
   const id = (key: string) => `${line.id}-${key}`;
   const billing = billingFromDraft(line);
   const patch = <K extends keyof Draft>(key: K, value: Draft[K]) => {
@@ -43,6 +44,8 @@ export function WorkloadFields({ line, index, errors, update, duplicate, remove,
   const filtered = labels.filter(model => model.id === line.modelId || `${model.name} ${model.apiId}`.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = labels.find(model => model.id === line.modelId);
   const currentCache = selected && priceBandFor(selected, Number(line.input)).cache;
+  const showAdvanced = advancedVisited || Object.keys(errors).some(key =>
+    key === "existing" || key === "hit" || key === "routed" || key === "tokenVolume" || key.startsWith("currentBilling"));
   const inputProps = (key: string, hasNote = false) => ({
     id: id(key), "aria-invalid": Boolean(errors[key]), "aria-describedby": (errors[key] || hasNote) ? `${id(key)}-note` : undefined,
   });
@@ -101,8 +104,9 @@ export function WorkloadFields({ line, index, errors, update, duplicate, remove,
           </Field>
           {numericFields.map(([key, label, note]) => numeric(key, label, note))}
         </div>
-        <details className="opt-advanced">
+        <details className="opt-advanced" onToggle={event => { if (event.currentTarget.open) setAdvancedVisited(true); }}>
           <summary>Advanced assumptions <ChevronDown size={18} aria-hidden="true" /></summary>
+          {showAdvanced && <>
           <div className="opt-fields advanced-fields">
             {numeric("hit", "Expected cache-hit rate (%)", "Percentage of repeated-prefix accesses that actually hit the cache. Start at 0 without logs.")}
             {numeric("routed", "Easy requests routed (%)", line.task ? routingReason(line.task) : "Choose a task to see its routing assumption.")}
@@ -164,6 +168,7 @@ export function WorkloadFields({ line, index, errors, update, duplicate, remove,
             <label className="inline-check"><input type="checkbox" checked={billing.observedHit}
               onChange={event => patch("currentBilling", { ...billing, observedHit: event.target.checked })} /> Current cache hits confirmed</label>
           </fieldset>}
+          </>}
         </details>
       </div>
     </section>

@@ -4,34 +4,60 @@ import { ArrowRight, Plus, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { catalog } from "@/domain/pricing/catalog";
-import { encodeExplorerWorkload, EXPLORER_DRAFT_KEY, explorerCost, filterEndpoints, parseUsageAmounts, type ExplorerFilters } from "@/domain/pricing/explorer";
+import { filterEndpoints, parseUsageAmounts, type ExplorerFilters } from "@/domain/pricing/explorer";
 import { priceBandFor, providerIds, providerNames, type Model } from "@/domain/pricing/schema";
-import { evidenceFor } from "@/domain/quality/evidence";
-import { qualityEvidence } from "@/domain/quality/placements";
-import { evidenceType } from "@/domain/engine/report-view";
-import { qualityLabels, requirements, taskLabels, tasks } from "@/domain/workload/workload";
+import { evidenceFor, evidenceType, type EvidenceIndex } from "@/domain/quality/evidence";
+import { modelFits, qualityLabels, requirements, taskLabels, tasks } from "@/domain/workload/workload";
 import { usd } from "./format";
+
+const pageSize = 6;
+const emptyEvidence: EvidenceIndex = new Map();
+type WorkloadTools = typeof import("@/domain/pricing/explorer-workload");
 
 export function ModelExplorer() {
   const [filters, setFilters] = useState<ExplorerFilters>({ search: "", provider: "", task: "", quality: "" });
   const [selected, setSelected] = useState<string[]>([]);
   const [usage, setUsage] = useState({ requests: "10000", input: "1000", output: "300" });
   const [error, setError] = useState("");
+  const [visible, setVisible] = useState(pageSize);
+  const [evidence, setEvidence] = useState<EvidenceIndex>();
+  const [workloadTools, setWorkloadTools] = useState<WorkloadTools>();
   const router = useRouter();
   const amounts = parseUsageAmounts(usage);
-  const endpoints = filterEndpoints(catalog, qualityEvidence, filters);
+  const endpoints = filterEndpoints(catalog, evidence ?? emptyEvidence, filters);
+  const showing = endpoints.slice(0, visible);
   const comparison = selected.flatMap(id => {
     const model = catalog.models.find(model => model.id === id);
-    return model ? [{ model, cost: amounts ? explorerCost(catalog, model, amounts) : null }] : [];
+    return model ? [{ model, cost: amounts ? workloadTools?.explorerCost(catalog, model, amounts) ?? null : null }] : [];
   });
   const largest = comparison.reduce((max, item) => item.cost && item.cost.gt(max) ? item.cost.toNumber() : max, 0);
+  function updateFilters(next: ExplorerFilters) {
+    setFilters(next);
+    setVisible(pageSize);
+    if (next.task && !evidence) {
+      setError("");
+      void import("@/domain/quality/placements").then(module => setEvidence(module.qualityEvidence))
+        .catch(() => setError("Task evidence could not load. Change the task to try again."));
+    }
+  }
+  async function loadWorkloadTools() {
+    if (workloadTools) return workloadTools;
+    const tools = await import("@/domain/pricing/explorer-workload");
+    setWorkloadTools(tools);
+    return tools;
+  }
   function toggle(id: string) {
+    if (!selected.includes(id) && !workloadTools) {
+      setError("");
+      void loadWorkloadTools().catch(() => setError("The estimator could not load. Select a model again to retry."));
+    }
     setSelected(previous => previous.includes(id) ? previous.filter(item => item !== id) : previous.length < 3 ? [...previous, id] : previous);
   }
-  function transfer(model: Model) {
-    if (!amounts || explorerCost(catalog, model, amounts) === null) return;
+  async function transfer(model: Model) {
+    if (!amounts || model.status !== "active" || !modelFits(model, amounts.input, amounts.output, [])) return;
     try {
-      window.sessionStorage.setItem(EXPLORER_DRAFT_KEY, encodeExplorerWorkload(model, amounts, filters.task, filters.quality, crypto.randomUUID()));
+      const tools = await loadWorkloadTools();
+      window.sessionStorage.setItem(tools.EXPLORER_DRAFT_KEY, tools.encodeExplorerWorkload(model, amounts, filters.task, filters.quality, crypto.randomUUID()));
       router.push("/optimize");
     } catch {
       setError("Browser storage is unavailable. Open the builder and select this model manually.");
@@ -52,10 +78,10 @@ export function ModelExplorer() {
         <p className="opt-muted" role="status">{comparison.length} of 3 models selected</p>
         {comparison.length > 0 && <ul className="explorer-comparison" aria-label="Monthly list-price comparison">
           {comparison.map(({ model, cost }) => <li key={model.id}>
-            <div className="explorer-bar-label"><strong>{model.name}</strong><span>{cost ? `${usd(cost)}/mo` : "Estimate unavailable"}</span>
+            <div className="explorer-bar-label"><strong>{model.name}</strong><span>{cost ? `${usd(cost)}/mo` : !workloadTools && !error ? "Loading estimate…" : "Estimate unavailable"}</span>
               <button type="button" className="opt-icon-action" onClick={() => toggle(model.id)} aria-label={`Remove ${model.name} from comparison`}><X size={17} aria-hidden="true" /></button></div>
             <div className="explorer-track" aria-hidden="true"><div style={{ width: `${cost && largest ? cost.toNumber() / largest * 100 : 0}%` }} /></div>
-            {!cost && amounts && <small>These tokens exceed the endpoint’s limits, or this endpoint is unavailable.</small>}
+            {!cost && amounts && workloadTools && <small>These tokens exceed the endpoint’s limits, or this endpoint is unavailable.</small>}
           </li>)}
         </ul>}
       </section>
@@ -65,20 +91,21 @@ export function ModelExplorer() {
           <p>Catalog {catalog.version} · base prices checked {catalog.checked}</p></div>
         <div className="opt-card explorer-panel opt-fields explorer-filters">
           <label className="opt-field"><span><Search size={16} aria-hidden="true" /> Search models and providers</span>
-            <input type="search" value={filters.search} onChange={event => setFilters({ ...filters, search: event.target.value })} placeholder="Model name, API ID or provider" maxLength={80} /></label>
-          <label className="opt-field">Provider<select value={filters.provider} onChange={event => setFilters({ ...filters, provider: event.target.value as ExplorerFilters["provider"] })}>
+            <input type="search" value={filters.search} onChange={event => updateFilters({ ...filters, search: event.target.value })} placeholder="Model name, API ID or provider" maxLength={80} /></label>
+          <label className="opt-field">Provider<select value={filters.provider} onChange={event => updateFilters({ ...filters, provider: event.target.value as ExplorerFilters["provider"] })}>
             <option value="">All providers</option>{providerIds.map(id => <option key={id} value={id}>{providerNames[id]}</option>)}</select></label>
-          <label className="opt-field">Task evidence<select value={filters.task} onChange={event => setFilters({ ...filters, task: event.target.value as ExplorerFilters["task"], quality: event.target.value ? filters.quality : "" })}>
+          <label className="opt-field">Task evidence<select value={filters.task} onChange={event => updateFilters({ ...filters, task: event.target.value as ExplorerFilters["task"], quality: event.target.value ? filters.quality : "" })}>
             <option value="">All tasks</option>{tasks.map(task => <option key={task} value={task}>{taskLabels[task]}</option>)}</select></label>
-          <label className="opt-field">Minimum quality<select disabled={!filters.task} value={filters.quality} onChange={event => setFilters({ ...filters, quality: event.target.value as ExplorerFilters["quality"] })}>
+          <label className="opt-field">Minimum quality<select disabled={!filters.task} value={filters.quality} onChange={event => updateFilters({ ...filters, quality: event.target.value as ExplorerFilters["quality"] })}>
             <option value="">{filters.task ? "Any documented tier" : "Choose a task first"}</option>{requirements.map(quality => <option key={quality} value={quality}>{qualityLabels[quality]}</option>)}</select></label>
         </div>
-        <p className="opt-muted explorer-count" role="status">{endpoints.length} {endpoints.length === 1 ? "endpoint" : "endpoints"} shown</p>
+        <p className="opt-muted explorer-count" role="status">{filters.task && !evidence && !error ? "Loading task evidence…" :
+          `Showing ${showing.length} of ${endpoints.length} matching ${endpoints.length === 1 ? "endpoint" : "endpoints"}`}</p>
         {error && <p role="alert" className="opt-notice">{error}</p>}
         <div className="explorer-grid">
-          {endpoints.map(model => {
+          {showing.map(model => {
             const band = priceBandFor(model, amounts?.input ?? 0);
-            const record = filters.task && evidenceFor(qualityEvidence, model, filters.task);
+            const record = filters.task && evidence && evidenceFor(evidence, model, filters.task);
             const inComparison = selected.includes(model.id);
             return <article key={model.id} className="opt-card explorer-panel">
               <div className="endpoint-title">
@@ -99,15 +126,16 @@ export function ModelExplorer() {
                 <button type="button" className="action action--secondary" aria-pressed={inComparison} aria-label={`Compare ${model.name}`}
                   disabled={!inComparison && selected.length >= 3} onClick={() => toggle(model.id)}><Plus size={15} aria-hidden="true" />{inComparison ? "Selected" : "Compare"}</button>
                 <button type="button" className="action action--secondary" disabled={!amounts || model.status !== "active" ||
-                  amounts.input + amounts.output > model.context || (model.maxInput !== null && amounts.input > model.maxInput) ||
-                  (model.maxOutput !== null && amounts.output > model.maxOutput)} onClick={() => transfer(model)}>
+                  !modelFits(model, amounts.input, amounts.output, [])} onClick={() => void transfer(model)}>
                   Use in builder <ArrowRight size={15} aria-hidden="true" /></button>
               </div>
             </article>;
           })}
         </div>
-        {endpoints.length === 0 && <div className="opt-card explorer-panel"><p>No matching endpoints. Adjust the search or task filters.</p>
-          <button type="button" className="action action--secondary" onClick={() => setFilters({ search: "", provider: "", task: "", quality: "" })}>Clear filters</button></div>}
+        {visible < endpoints.length && <button type="button" className="action action--secondary explorer-more"
+          onClick={() => setVisible(visible + pageSize)}>Show more endpoints</button>}
+        {endpoints.length === 0 && (!filters.task || evidence) && <div className="opt-card explorer-panel"><p>No matching endpoints. Adjust the search or task filters.</p>
+          <button type="button" className="action action--secondary" onClick={() => updateFilters({ search: "", provider: "", task: "", quality: "" })}>Clear filters</button></div>}
       </section>
     </div>
   );

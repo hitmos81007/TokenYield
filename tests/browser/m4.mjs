@@ -54,6 +54,10 @@ try {
     await page.getByRole("button", { name: "Use reviewed workloads" }).click();
     await page.getByTestId("live-estimate").waitFor();
     assert.equal(await page.getByTestId("live-estimate").innerText(), "$40.00");
+    assert.equal(await page.getByLabel("Expected cache-hit rate (%)", { exact: true }).count(), 0);
+    await page.locator("details.opt-advanced > summary").first().click();
+    await page.getByLabel("Expected cache-hit rate (%)", { exact: true }).waitFor();
+    await page.locator("details.opt-advanced > summary").first().click();
     assert.equal(intakeRequests, 0);
     const stored = await page.evaluate(() => Object.values(globalThis.localStorage).join("|"));
     assert.ok(!stored.includes("synthetic-openai.csv") && !stored.includes("1730419200"));
@@ -85,13 +89,16 @@ try {
     await modelNav.click();
     await page.getByRole("heading", { name: "Model pricing explorer" }).waitFor();
     await measure(page, width);
+    assert.equal(await page.getByRole("article").count(), 6);
+    await page.getByRole("button", { name: "Show more endpoints", exact: true }).click();
+    assert.equal(await page.getByRole("article").count(), 12);
     await page.getByLabel("Search models and providers").fill("openai sol");
     await page.getByRole("button", { name: "Compare GPT-6.2 Sol" }).click();
     await page.getByLabel("Search models and providers").fill("Mistral Small 4");
     await page.getByRole("button", { name: "Compare Mistral Small 4" }).click();
     const compare = page.getByRole("list", { name: "Monthly list-price comparison" });
     assert.equal(await compare.getByRole("listitem").count(), 2);
-    assert.ok((await compare.innerText()).includes("$50.00/mo"));
+    await compare.getByText("$50.00/mo", { exact: true }).waitFor();
     if (width === 390 || width === 1440) await picture(page, `explorer-${width}`);
     await page.getByLabel("Task evidence").selectOption("classification");
     await page.getByRole("button", { name: "Use in builder", exact: true }).click();

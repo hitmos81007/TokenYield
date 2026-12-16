@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../../src/domain/pricing/catalog";
-import { encodeExplorerWorkload, explorerCost, filterEndpoints, parseUsageAmounts, readExplorerWorkload } from "../../src/domain/pricing/explorer";
+import { filterEndpoints, parseUsageAmounts } from "../../src/domain/pricing/explorer";
+import { encodeExplorerWorkload, explorerCost, readExplorerWorkload } from "../../src/domain/pricing/explorer-workload";
 import { qualityEvidence } from "../../src/domain/quality/placements";
 import { validateDraft } from "../../src/domain/workload/draft";
 

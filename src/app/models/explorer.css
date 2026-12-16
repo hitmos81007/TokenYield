@@ -6,6 +6,7 @@
 .explorer-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .explorer-filters label > span { display: flex; align-items: center; gap: .5rem; }
 .explorer-count { margin-block: .65rem; font-size: .86rem; }
+.explorer-more { margin-top: .8rem; }
 .explorer-comparison { display: grid; gap: .7rem; }
 .explorer-bar-label { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; }
 .explorer-bar-label span, .endpoint-rates dd { font-variant-numeric: tabular-nums; font-weight: 690; }
