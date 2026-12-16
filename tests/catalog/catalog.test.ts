@@ -5,11 +5,10 @@ import { evidenceFor, indexEvidence } from "../../src/domain/quality/evidence";
 import { evidenceEntries, qualityEvidence, QUALITY_VERSION } from "../../src/domain/quality/placements";
 import { taskLabels, tasks } from "../../src/domain/workload/workload";
 
-const checked = `checked ${catalog.checked}`;
 const dollar = (value: string) => "$" + value;
 const pair = (input: string, output: string) => `input ${dollar(input)} / output ${dollar(output)} per 1M tokens`;
 
-function cacheLine(cache: Band["cache"], label: string) {
+function cacheLine(cache: Band["cache"], label: string, checked: string) {
   if (!cache) return `- ${label}: unavailable in this modeled band.`;
   const price = cache.type === "explicit"
     ? `write ${dollar(cache.write.short)} (${cache.retention.short}) or ${dollar(cache.write.long)} (${cache.retention.long}) / read ${dollar(cache.read)}`
@@ -19,11 +18,11 @@ function cacheLine(cache: Band["cache"], label: string) {
   return `- ${label}: ${price} per 1M tokens (${minimum}) — ${cache.source} — ${checked}`;
 }
 
-function modeLines(band: Band, label: string): string[] {
-  const result = [cacheLine(band.cache, `${label}Prompt caching`)];
+function modeLines(band: Band, label: string, checked: string): string[] {
+  const result = [cacheLine(band.cache, `${label}Prompt caching`, checked)];
   if (band.batch) {
     result.push(`- ${label}Batch: ${pair(band.batch.input, band.batch.output)} — ${band.batch.source} — ${checked}`);
-    result.push(cacheLine(band.batch.cache, `${label}Batch prompt caching`));
+    result.push(cacheLine(band.batch.cache, `${label}Batch prompt caching`, checked));
   } else {
     result.push(`- ${label}Batch: no applicable verified discount modeled.`);
   }
@@ -32,16 +31,19 @@ function modeLines(band: Band, label: string): string[] {
 
 function pricingDocument() {
   const sections = providerIds.map(provider => {
-    const modelBlocks = catalog.models.filter(model => model.provider === provider).map(model => [
+    const modelBlocks = catalog.models.filter(model => model.provider === provider).map(model => {
+      const checked = `checked ${model.checked ?? catalog.checked}`;
+      return [
       `- ${model.name} (${model.apiId}): ${pair(model.standard.input, model.standard.output)} — ${model.pricingSource} — ${checked}`,
-      ...modeLines(model, ""),
+      ...modeLines(model, "", checked),
       ...(model.longInput ? [
         `- Long-context (above ${model.longInput.above} input tokens, entire request): ${pair(model.longInput.standard.input, model.longInput.standard.output)} — ${model.pricingSource} — ${checked}`,
-        ...modeLines(model.longInput, "Long-context "),
+        ...modeLines(model.longInput, "Long-context ", checked),
       ] : ["- No separate long-context rate is modeled for this endpoint."]),
       `- Availability and context: ${model.status}; ${model.context} combined tokens; input limit ${model.maxInput ?? "combined window"}, output limit ${model.maxOutput ?? "see host documentation"} — ${model.availabilitySource} — ${checked}`,
       `- Conditions: ${model.modeNotes} ${model.terms}`,
-    ].join("\n"));
+      ].join("\n");
+    });
     return `## ${providerNames[provider]}\n\n${modelBlocks.join("\n\n")}`;
   });
   return [
@@ -55,6 +57,7 @@ function pricingDocument() {
     "DeepSeek off-peak is published but excluded from optimization because timing is not collected. For Flash, off-peak input $0.15 / output $0.60 / read $0.003 per 1M. For Pro, off-peak input $0.66 / output $1.98 / read $0.022 per 1M. [DeepSeek peak schedule](https://api-docs.deepseek.com/quick_start/pricing/).",
     "Together’s documented 50% batch discount currently covers listed speech models. The text endpoints here generate no batch savings. [Together batch prices](https://docs.together.ai/docs/inference/batch/overview).",
     "Gemini 4 Argon redirects to Carbon and is excluded. Gemini documents a cache write change effective 2027-01-12. Refresh the snapshot before using it for that pricing period. [Gemini caching terms](https://aistudio.google.com/docs/caching).", "",
+    "OpenAI’s M4 consolidated pricing table listed a separate GPT-6 Luna band above 272,000 input tokens. For Astra and Sol, the consolidated and endpoint-specific long-context output rates differ. This snapshot uses the endpoint-specific rates for those two models while the discrepancy remains open. [Consolidated pricing](https://developers.openai.com/api/docs/pricing) · [Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol).", "",
   ].join("\n");
 }
 

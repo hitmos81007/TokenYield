@@ -105,7 +105,7 @@ function hostedModel(id: string, apiId: string, name: string, developer: string,
 }
 
 const snapshot: Catalog = {
-  version: `usd-${CATALOG_DATE}.2`, checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
+  version: "usd-2026-12-16.1", checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
   models: [
     openModel("openai-astra", "gpt-6.3-astra", "GPT-6.3 Astra", "flagship", {
       standard: standard("8", "40"), cache: openCache("0.40", "10", "20"), batch: batch("4", "20", `${openai}/models/gpt-6.3-astra`),
@@ -117,9 +117,15 @@ const snapshot: Catalog = {
     }, {
       above: 272000, standard: standard("4", "15"), cache: openCache("0.20", "5", "10"), batch: batch("2", "7.50", `${openai}/models/gpt-6.2-sol`),
     }),
-    openModel("openai-luna", "gpt-6-luna", "GPT-6 Luna", "small", {
-      standard: standard("0.10", "0.50"), cache: openCache("0.01", "0.125", "0.25"), batch: batch("0.05", "0.25", `${openai}/guides/batch`),
-    }),
+    {
+      ...openModel("openai-luna", "gpt-6-luna", "GPT-6 Luna", "small", {
+        standard: standard("0.10", "0.50"), cache: openCache("0.01", "0.125", "0.25"), batch: batch("0.05", "0.25", `${openai}/guides/batch`),
+      }, {
+        above: 272000, standard: standard("0.20", "1.00"), cache: openCache("0.02", "0.25", "0.50"),
+        batch: batch("0.10", "0.50", `${openai}/guides/batch`),
+      }),
+      pricingSource: `${openai}/pricing`, checked: "2026-12-16",
+    },
     {
       ...claudeModel("anthropic-fable", "claude-fable-5-2", "Claude Fable 5.2", "flagship", {
         standard: standard("8", "40"), cache: claudeCache("0.20", "10", "16"),

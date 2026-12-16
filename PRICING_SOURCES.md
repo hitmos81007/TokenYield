@@ -1,6 +1,6 @@
 # Pricing sources
 
-Snapshot `usd-2026-12-15.2` · Public USD text rates · 19 active documented endpoints, six inference providers
+Snapshot `usd-2026-12-16.1` · Public USD text rates · 19 active documented endpoints, six inference providers
 
 Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.
 Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.
@@ -29,12 +29,15 @@ Cache and batch rates describe modeled modes only. An absent mode does not imply
 - Availability and context: active; 1050000 combined tokens; input limit 922000, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
 - Conditions: Batch caches are excluded from the estimate. Confirm prefix retention and write behavior on the chosen endpoint. OpenAI Standard text rates. Count billable reasoning in output. Fast, Ultrafast, Flex and tool charges are outside this estimate.
 
-- GPT-6 Luna (gpt-6-luna): input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6-luna — checked 2026-12-15
-- Prompt caching: write $0.125 (30 minutes) or $0.25 (12 hours) / read $0.01 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-15
-- Batch: input $0.05 / output $0.25 per 1M tokens — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-15
+- GPT-6 Luna (gpt-6-luna): input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- Prompt caching: write $0.125 (30 minutes) or $0.25 (12 hours) / read $0.01 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Batch: input $0.05 / output $0.25 per 1M tokens — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-16
 - Batch prompt caching: unavailable in this modeled band.
-- No separate long-context rate is modeled for this endpoint.
-- Availability and context: active; 1050000 combined tokens; input limit combined window, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6-luna — checked 2026-12-15
+- Long-context (above 272000 input tokens, entire request): input $0.20 / output $1.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- Long-context Prompt caching: write $0.25 (30 minutes) or $0.50 (12 hours) / read $0.02 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Long-context Batch: input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-16
+- Long-context Batch prompt caching: unavailable in this modeled band.
+- Availability and context: active; 1050000 combined tokens; input limit combined window, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6-luna — checked 2026-12-16
 - Conditions: Batch caches are excluded from the estimate. Confirm prefix retention and write behavior on the chosen endpoint. OpenAI Standard text rates. Count billable reasoning in output. Fast, Ultrafast, Flex and tool charges are outside this estimate.
 
 ## Anthropic
@@ -179,3 +182,5 @@ DeepSeek’s first-party pricing lists two current API identities, Flash and V4 
 DeepSeek off-peak is published but excluded from optimization because timing is not collected. For Flash, off-peak input $0.15 / output $0.60 / read $0.003 per 1M. For Pro, off-peak input $0.66 / output $1.98 / read $0.022 per 1M. [DeepSeek peak schedule](https://api-docs.deepseek.com/quick_start/pricing/).
 Together’s documented 50% batch discount currently covers listed speech models. The text endpoints here generate no batch savings. [Together batch prices](https://docs.together.ai/docs/inference/batch/overview).
 Gemini 4 Argon redirects to Carbon and is excluded. Gemini documents a cache write change effective 2027-01-12. Refresh the snapshot before using it for that pricing period. [Gemini caching terms](https://aistudio.google.com/docs/caching).
+
+OpenAI’s M4 consolidated pricing table listed a separate GPT-6 Luna band above 272,000 input tokens. For Astra and Sol, the consolidated and endpoint-specific long-context output rates differ. This snapshot uses the endpoint-specific rates for those two models while the discrepancy remains open. [Consolidated pricing](https://developers.openai.com/api/docs/pricing) · [Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol).

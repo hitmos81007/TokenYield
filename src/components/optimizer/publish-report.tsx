@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Link2 } from "lucide-react";
+import { recordProductEvent } from "@/domain/analytics";
 import type { OptimizationReport, Proposal } from "@/domain/engine/optimize";
 import { savingsBand } from "@/domain/engine/report-view";
 import { QUALITY_VERSION, slugSchema, spendBands, type LeadIntent } from "@/domain/reports/contracts";
@@ -30,6 +31,7 @@ export function PublishReport({ lines, proposals, meterline, report }: { lines: 
   const requestId = useRef("");
   const consentId = useId();
   const band = savingsBand(report.savings);
+  const sample = lines.some(line => line.sample);
 
   function preview() {
     setOpen(true);
@@ -52,6 +54,7 @@ export function PublishReport({ lines, proposals, meterline, report }: { lines: 
         qualityVersion: QUALITY_VERSION, publishConsent: true, idempotencyKey: requestId.current });
       const slug = slugSchema.parse(result.slug);
       setLink({ slug, url: new URL(`/r/${slug}`, window.location.origin).href });
+      recordProductEvent("report_published", sample);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not create the share link. Try again.");
     } finally {
@@ -73,13 +76,13 @@ export function PublishReport({ lines, proposals, meterline, report }: { lines: 
       {availability && !availability.publishing && <p className="opt-notice" role="status">Publishing is unavailable here. You can continue using this private report.</p>}
       {availability?.publishing && <form className="report-form" onSubmit={publish}>
         <label className="report-consent" htmlFor={consentId}><input id={consentId} type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required /> I agree to publish these sanitized results to anyone with the link.</label>
-        <div className="report-form-actions"><button className="action action--primary" disabled={publishing}>{publishing ? "Creating link…" : "Publish and create link"}</button></div>
+        <div className="report-form-actions"><button className="action action--primary" disabled={publishing || !consent}>{publishing ? "Creating link…" : "Publish and create link"}</button></div>
         {message && <p role="alert" className="opt-notice">{message}</p>}
       </form>}
     </>}
     {link && <><p className="opt-notice" role="status">Your shareable report is ready.</p>
       <ShareLink url={link.url} /><Link className="source-link" href={`/r/${link.slug}`}>Open shared report <ArrowUpRight size={16} /></Link>
-      <ReportLead slug={link.slug} emailEnabled={Boolean(availability?.email)} band={band} />
+      <ReportLead slug={link.slug} emailEnabled={Boolean(availability?.email)} band={band} sample={sample} />
     </>}
   </section>;
 }
@@ -98,13 +101,14 @@ const leadMessages: Record<string, string> = {
   unchanged: "A matching request already exists. Your report link is ready above.",
 };
 
-function ReportLead({ slug, emailEnabled, band }: { slug: string; emailEnabled: boolean; band: ReturnType<typeof savingsBand> }) {
+function ReportLead({ slug, emailEnabled, band, sample }: { slug: string; emailEnabled: boolean; band: ReturnType<typeof savingsBand>; sample: boolean }) {
   const available: LeadIntent[] = [...(band === "meterline" ? ["call_interest" as const] : band === "efficient" ? ["price_drop_interest" as const] : []),
     ...(emailEnabled ? ["report_email" as const] : [])];
   const [intent, setIntent] = useState(available[0]);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const lastRequest = useRef({ fingerprint: "", key: "" });
+  const measured = useRef(new Set<LeadIntent>());
   const fieldId = useId();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -120,6 +124,10 @@ function ReportLead({ slug, emailEnabled, band }: { slug: string; emailEnabled: 
       if (lastRequest.current.fingerprint !== fingerprint) lastRequest.current = { fingerprint, key: crypto.randomUUID() };
       const result = await post("/api/leads", { ...values, idempotencyKey: lastRequest.current.key });
       setMessage({ text: leadMessages[result.emailStatus] ?? "Request recorded.", error: false });
+      if (result.status === "recorded" && result.emailStatus !== "unchanged" && !measured.current.has(intent)) {
+        measured.current.add(intent);
+        recordProductEvent(intent, sample);
+      }
     } catch (error) {
       setMessage({ text: error instanceof Error ? error.message : "Could not record your request.", error: true });
     } finally {

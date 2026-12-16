@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { ArrowLeft, ArrowUpRight, ChevronDown, Printer } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { recordProductEvent, REPORT_EVENT_PENDING_KEY } from "@/domain/analytics";
 import { catalog } from "@/domain/pricing/catalog";
 import { providerNames } from "@/domain/pricing/schema";
 import { qualityEvidence } from "@/domain/quality/placements";
@@ -21,6 +23,9 @@ import { PublishReport } from "./publish-report";
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
+const PrintReport = dynamic(() => import("./print-report").then(module => module.PrintReport), {
+  loading: () => <p className="opt-notice" role="status">Preparing print preview…</p>,
+});
 
 function SavedResults() {
   const [saved] = useState(() => {
@@ -121,6 +126,22 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
   const [meterline, setMeterline] = useState(false);
   const [preset, setPreset] = useState<Preset>("expected");
   const [proposals, setProposals] = useState(analysis.original);
+  const [printing, setPrinting] = useState(false);
+  const printButton = useRef<HTMLButtonElement>(null);
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (recorded.current) return;
+    recorded.current = true;
+    const sample = analysis.workloads.some(line => line.sample);
+    if (onBack) { recordProductEvent("report_generated", sample); return; }
+    try {
+      const storage = window.sessionStorage;
+      if (storage.getItem(REPORT_EVENT_PENDING_KEY) === "1") {
+        storage.removeItem(REPORT_EVENT_PENDING_KEY);
+        recordProductEvent("report_generated", sample);
+      }
+    } catch { /* Calculations remain available without analytics. */ }
+  }, [analysis.workloads, onBack]);
   const expected = useMemo(() => analysis.evaluate(), [analysis]);
   const report = useMemo(() => preset === "expected" ? expected : analysis.evaluate(proposals), [analysis, expected, preset, proposals]);
   const changedQuality = proposals.filter((proposal, index) => proposal.quality !== analysis.original[index].quality).length;
@@ -138,8 +159,13 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
   return (
     <div className="report-stack">
       <div className="report-meta">
-        {onBack ? <button className="action action--secondary" onClick={onBack}><ArrowLeft size={16} /> Edit workloads</button>
-          : <Link href="/optimize" className="action action--secondary"><ArrowLeft size={16} /> Edit workloads</Link>}
+        <div className="toolbar">
+          {onBack ? <button className="action action--secondary" onClick={onBack}><ArrowLeft size={16} /> Edit workloads</button>
+            : <Link href="/optimize" className="action action--secondary"><ArrowLeft size={16} /> Edit workloads</Link>}
+          <button type="button" ref={printButton} className="action action--secondary" aria-expanded={printing} onClick={() => setPrinting(!printing)}>
+            <Printer size={16} aria-hidden="true" /> Print or save PDF
+          </button>
+        </div>
         <p>Private preview · {report.lines.length} {report.lines.length === 1 ? "workload" : "workloads"} · Pricing checked {catalog.checked} · {report.pricingVersion}</p>
       </div>
       <section aria-label="Estimated expenditure" className="report-metrics">
@@ -156,8 +182,10 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
       </p>
       <nav className="report-jumps" aria-label="Report sections">
         <a href="#financial-diagnosis">Financial diagnosis</a><a href="#scenario">Scenario lab</a>
-        <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a>
+        <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a><a href="#report-sharing">Share and email</a>
       </nav>
+      {printing && <PrintReport report={report} meterline={meterline} scenario={preset[0].toUpperCase() + preset.slice(1)}
+        checked={catalog.checked} close={() => { setPrinting(false); printButton.current?.focus(); }} />}
       <ConversionPanel report={report} meterline={meterline} />
       <PublishReport key={JSON.stringify([proposals, meterline])} lines={analysis.workloads} proposals={proposals} meterline={meterline} report={report} />
       <FinancialCharts report={report} meterline={meterline} />
