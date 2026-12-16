@@ -70,3 +70,10 @@ Use the owner's exact landing headline and subheadline. They meet the employer's
 | Catalog-backed explorer and private print | Browse pricing outside the builder and pass a selected endpoint through tab-local storage. Render the current report's Decimal results in a print view that works before publication or lead capture. |
 | Device-local funnel counts | Store only bounded aggregate counters and split sample from unclassified activity. A commercial funnel would require privacy-reviewed aggregate collection and reliable test separation. |
 | Distinguish the new Luna tariff from unresolved conflicts | Apply the first-party long-context Luna band in a new catalog revision. Preserve the more specific Astra and Sol rates while their consolidated listings disagree. Historical public reports still resolve against their saved values. |
+
+## M4C pricing and optional operations
+
+- Use the higher documented spend rates for disputed OpenAI long-context output. Recalculate savings at each documented interpretation so a higher baseline cannot silently imply greater savings certainty.
+- Serve the calculator in an opaque sandboxed iframe with no cross-window messaging. Expose CORS only for public font files needed by the embed. The main app denies framing.
+- Require signed opt-in for report-specific price alerts. Preserve original snapshots and gate notification claims by an approved newer catalog and shared sending quotas.
+- Reserve comparison spending using the shared application ledger and the paid-equivalent bound even with a billing-disabled provider project. Documented availability and successful metadata checks do not establish live inference.

@@ -18,14 +18,16 @@ Bonus work requires a working MVP. The employer lists live spot-check, usage CSV
 
 M4 implements usage CSV import from text activity columns documented by OpenAI and the generic TokenYield template. The [M4 audit](M4_AUDIT.md) describes verified formats and the limit on dashboard-file verification.
 
+M4C implements the embeddable calculator, optional pricing-alert processing, and protected aggregate metrics. Live model comparison remains gated when its endpoints cannot fit under the shared cap. [Bonus operations](BONUS_OPERATIONS.md) · [Launch post draft](../LAUNCH_POST.md)
+
 ## Required repository files
 
 All filenames below are exact. Files are at the repo root except the specified workflow.
 
 | File | Employer acceptance | Current state |
 |---|---|---|
-| `README.md` | 2–3 sentences on what was built and who it serves, 3+ actual screenshots, demo video link, install/run/deploy/environment instructions, five real Decisions trade-offs and live URL. | Foundation draft. Final product screenshots, demo and live URL pending. |
-| `ARCHITECTURE.md` | Mermaid/ASCII diagram, intake-to-report data flow, stack choices, bounded LLM spend/latency, scale changes for 10,000 daily reports. | Initial document. Update with end-to-end implementation evidence. |
+| `README.md` | 2–3 sentences on what was built and who it serves, 3+ actual screenshots, demo video link, install/run/deploy/environment instructions, five real Decisions trade-offs and live URL. | Product description, screenshots, live URL, setup and five trade-offs are present. Owner-recorded demo is pending. |
+| `ARCHITECTURE.md` | Mermaid/ASCII diagram, intake-to-report data flow, stack choices, bounded LLM spend/latency, scale changes for 10,000 daily reports. | Technical write-up covers the implemented data flow, cost and latency limits, and scaling plan. |
 | `BUILD_LOG.md` | Six authentic dated entries with exact Day heading and Hours worked, Shipped today, Learned, Stuck on, Tomorrow labels. Include any actual zero-hour day and reason. | File present. Day 1 awaits human confirmation. |
 | `RETRO.md` | Answer all five questions in 150–400 words each per brief. Hardest bug and investigation, reversed decision and trigger, broken intake input and prompt evolution, honest AI usage and error caught, ratings from 1 to 10 on discipline, code quality, design, problem-solving and product thinking with one sentence explaining each rating. | Pending actual experiences. |
 | `TESTS.md` | List every automated test, path, behavior and how to run. Minimum 8 overall, ≥5 engine including no double-counting and ≥2 validating LLM output. | Includes structured output validation, request safety, PostgreSQL transaction behavior, scenarios and browser workflows. |

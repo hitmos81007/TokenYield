@@ -197,3 +197,18 @@ An independent GitHub-hosted Ubuntu 24.04 runner then audited the same public de
 | Shared report | 99, 99, 99 | 99 |
 
 These are synthetic mobile lab measurements against Production. The runs from both hosts are recorded to show the measurement variability. The audit workflow lives on `codex/m4-mobile-audit`.
+
+## M4C verification · 2026-12-16
+
+The local production build, lint, strict type checking and Vitest passed. All 153 earlier tests passed, plus 15 M4C cases, for **168 cases across 18 files**. `npm audit --omit=dev` reported zero advisories in the installed production dependency set at the time of the check.
+
+| Test | Coverage |
+|---|---|
+| `tests/catalog/uncertainty.test.ts` | Exact threshold and input limits, independently checked Standard and Batch outcomes, ranges, report ledger and optional snapshot fields. |
+| `tests/intake/comparison.test.ts` | Consent and pair validation, budget and gateway failure paths, combined reservation before both requests, partial failure and unknown holds, billable reasoning and plain-text output. |
+| `tests/reports/extensions-database.test.ts` | Additive migrations, two shared request slots, ambiguous holds, confirmed subscription, immutable replacement reports, deduplication, opt-out, restricted grants and aggregate allowlist. |
+| `tests/reports/price-alerts.test.ts` | Explicit opt-in, signed tokens, notification template, duplicate suppression, $1 criterion, uncertain delivery and operator authentication. |
+| `tests/workload/usage-csv.test.ts` | Documented OpenAI header detection, generic fallback and existing CSV guard regressions. |
+| `tests/browser/m4c.mjs` | On a second origin, script-loaded iframe matches the $40 manual estimate. Chrome checks app frame denial, iframe isolation, focus, embed documentation, opt-out UX, visible repricing ranges and unsupported model comparisons at 360, 390, 768 and 1440 pixels. |
+
+The local prior browser suites also passed all four widths. Hosted Supabase applied migration `202612160001`. The service role can execute intended RPCs, with direct subscription reads denied. Anonymous comparison and authenticated-user aggregate access were denied. Protected Preview remained anonymous HTTP 302. Scoped requests verified consent, duplicate confirmation suppression, signed confirmation, unsubscribe, empty-worker handling, and a synthetic analytics event visible only to an authorized operator. The authorized Gmail already had two shared email claims for the UTC day. The test sent no email to that inbox and did not alter its quota.
