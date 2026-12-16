@@ -22,6 +22,8 @@ The [public deployment](https://credex-swart.vercel.app) runs on Vercel and uses
 - In **Import CSV**, review one month of OpenAI text activity or download the TokenYield template. Confirm the mapping, endpoint and workload assumptions before adding or replacing a draft.
 - In the [model pricing explorer](https://credex-swart.vercel.app/models), compare up to three endpoints at the same volumes, inspect task evidence and open a selected model in the builder.
 - In a private result, use **Print or save PDF**. The print view shows the selected scenario, its reconciliation and an implementation roadmap without publishing a link or asking for an email.
+- Use [Embed calculator](https://credex-swart.vercel.app/embed) to preview or copy an isolated Standard-cost widget for a site or article.
+- For affected OpenAI workloads, the report and model explorer disclose the documented long-context price range. See [bonus operations](docs/BONUS_OPERATIONS.md) for the live comparison, opt-in price-alert and aggregate metrics gates.
 
 The [M4 audit](docs/M4_AUDIT.md) records input limits, official sources and the OpenAI tariff discrepancy.
 

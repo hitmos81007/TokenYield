@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Link2 } from "lucide-react";
 import { recordProductEvent } from "@/domain/analytics";
@@ -11,7 +12,8 @@ import { taskLabels, type Workload } from "@/domain/workload/workload";
 import { usd } from "./format";
 import { ShareLink } from "./share-link";
 
-type Availability = { publishing: boolean; email: boolean };
+const PriceAlertForm = dynamic(() => import("./price-alert").then(module => module.PriceAlertForm));
+type Availability = { publishing: boolean; email: boolean; priceAlerts?: boolean };
 const unavailable = { publishing: false, email: false };
 
 async function post(path: string, input: object) {
@@ -37,7 +39,7 @@ export function PublishReport({ lines, proposals, meterline, report }: { lines: 
     setOpen(true);
     void fetch("/api/reports", { cache: "no-store" }).then(async response => {
       const value = response.ok ? await response.json() : unavailable;
-      setAvailability({ publishing: value.publishing === true, email: value.email === true });
+      setAvailability({ publishing: value.publishing === true, email: value.email === true, priceAlerts: value.priceAlerts === true });
     }).catch(() => setAvailability(unavailable));
   }
 
@@ -82,7 +84,8 @@ export function PublishReport({ lines, proposals, meterline, report }: { lines: 
     </>}
     {link && <><p className="opt-notice" role="status">Your shareable report is ready.</p>
       <ShareLink url={link.url} /><Link className="source-link" href={`/r/${link.slug}`}>Open shared report <ArrowUpRight size={16} /></Link>
-      <ReportLead slug={link.slug} emailEnabled={Boolean(availability?.email)} band={band} sample={sample} />
+      {availability?.priceAlerts && <PriceAlertForm slug={link.slug} />}
+      <ReportLead slug={link.slug} emailEnabled={Boolean(availability?.email)} band={band} sample={sample} alertsEnabled={Boolean(availability?.priceAlerts)} />
     </>}
   </section>;
 }
@@ -101,8 +104,9 @@ const leadMessages: Record<string, string> = {
   unchanged: "A matching request already exists. Your report link is ready above.",
 };
 
-function ReportLead({ slug, emailEnabled, band, sample }: { slug: string; emailEnabled: boolean; band: ReturnType<typeof savingsBand>; sample: boolean }) {
-  const available: LeadIntent[] = [...(band === "meterline" ? ["call_interest" as const] : band === "efficient" ? ["price_drop_interest" as const] : []),
+function ReportLead({ slug, emailEnabled, band, sample, alertsEnabled }: { slug: string; emailEnabled: boolean;
+  band: ReturnType<typeof savingsBand>; sample: boolean; alertsEnabled: boolean }) {
+  const available: LeadIntent[] = [...(band === "meterline" ? ["call_interest" as const] : band === "efficient" && !alertsEnabled ? ["price_drop_interest" as const] : []),
     ...(emailEnabled ? ["report_email" as const] : [])];
   const [intent, setIntent] = useState(available[0]);
   const [pending, setPending] = useState(false);

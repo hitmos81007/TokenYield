@@ -15,7 +15,7 @@ const stored = z.strictObject({ snapshot: publicSnapshotSchema, createdAt: date 
 export type ProviderResult = { state: "accepted"; messageId: string } | { state: "failed" | "unknown"; messageId: null };
 
 export function reportRepository(config: { base: string; key: string }, transport = fetch) {
-  async function rpc(name: string, parameters: object) {
+  async function rpc(name: string, parameters: object, maximumBytes = 160_000) {
     const response = await transport(new URL(`/rest/v1/rpc/${name}`, config.base), {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
       headers: { apikey: config.key, Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
@@ -25,10 +25,11 @@ export function reportRepository(config: { base: string; key: string }, transpor
       void response.body?.cancel().catch(() => undefined);
       throw new Error("Report storage is unavailable.");
     }
-    return readBoundedJson(response.body, 160_000);
+    return readBoundedJson(response.body, maximumBytes);
   }
 
   return {
+    rpc,
     async publish(key: string, hash: string, slug: string, snapshot: PublicSnapshot, subject: string) {
       return published.parse(await rpc("publish_report", { p_key: key, p_hash: hash, p_slug: slug, p_snapshot: snapshot, p_subject: subject }));
     },

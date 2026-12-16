@@ -16,7 +16,7 @@ describe("Model pricing explorer", () => {
 
   it("uses the engine's long-context tariff and rejects an impossible input", () => {
     expect(explorerCost(catalog, model, { requests: 1_000_000, input: 272000, output: 1 })?.toFixed()).toBe("2176040");
-    expect(explorerCost(catalog, model, { requests: 1_000_000, input: 272001, output: 1 })?.toFixed()).toBe("4352076");
+    expect(explorerCost(catalog, model, { requests: 1_000_000, input: 272001, output: 1 })?.toFixed()).toBe("4352096");
     expect(explorerCost(catalog, model, { requests: 1, input: 1_000_000, output: 1 })).toBeNull();
     const luna = catalog.models.find(candidate => candidate.id === "openai-luna")!;
     expect(explorerCost(catalog, luna, { requests: 1_000_000, input: 272001, output: 1 })?.toFixed()).toBe("54401.2");

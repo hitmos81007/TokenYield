@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { usd } from "../../src/components/optimizer/format";
 import { validateDraft } from "../../src/domain/workload/draft";
-import { CSV_MAX_BYTES, CSV_MAX_ROWS, initialMapping, parseUsageCsv, prepareUsageImport, usageTemplate } from "../../src/domain/workload/usage-csv";
+import { CSV_MAX_BYTES, CSV_MAX_ROWS, detectUsageFormat, initialMapping, parseUsageCsv, prepareUsageImport, usageTemplate } from "../../src/domain/workload/usage-csv";
 
 const openAi = "start_time,end_time,input_tokens,output_tokens,input_cached_tokens,input_audio_tokens,output_audio_tokens,num_model_requests,project_id,user_id,api_key_id,model,batch";
 const day = "1730419200,1730505600,3000000,1000000,60000,0,0,4000,project-test,,key-synthetic,gpt-6.2-sol,false";
 const second = "1730505600,1730592000,4500000,1500000,90000,0,0,6000,project-test,,key-synthetic,gpt-6.2-sol,false";
 
 describe("Usage CSV import", () => {
+  it("recognizes the documented OpenAI header set without guessing from one field", () => {
+    expect(detectUsageFormat([" Model ", "NUM_MODEL_REQUESTS", "input tokens", "output_tokens"])).toBe("openai");
+    expect(detectUsageFormat(["model", "num_model_requests", "output_tokens"])).toBe("generic");
+    expect(detectUsageFormat(["model", "num_model_requests", "input_tokens", "output_tokens", "provider_id"])).toBe("generic");
+  });
   it("reads the provider's flattened completion-usage fields without adding cached input twice", () => {
     const data = parseUsageCsv(`\ufeff${openAi}\r\n${day}\r\n${second}\r\n`);
     const imported = prepareUsageImport(data, initialMapping(data.headers), "openai");

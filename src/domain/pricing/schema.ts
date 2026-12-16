@@ -47,7 +47,11 @@ const modelSchema = z.strictObject({
   standard: rates,
   cache: z.nullable(cache),
   batch: z.nullable(batch),
-  longInput: z.nullable(z.extend(priceBand, { above: z.int().check(z.positive()) })),
+  longInput: z.nullable(z.extend(priceBand, {
+    above: z.int().check(z.positive()),
+    alternate: z.optional(z.strictObject({ output: money, batchOutput: money, source: url })),
+    primarySource: z.optional(url),
+  })),
   modeNotes: z.string().check(z.minLength(1)),
   terms: z.string().check(z.minLength(1)),
   checked: z.optional(date),
@@ -75,6 +79,9 @@ export const catalogSchema = z.strictObject({
       [model.longInput !== null && model.longInput.above >= model.context, "Long-context threshold exceeds context"],
       [model.cache?.minimumPrefix != null && model.cache.minimumPrefix >= model.context, "Cache prefix exceeds context"],
       [model.longInput?.cache?.minimumPrefix != null && model.longInput.cache.minimumPrefix >= model.context, "Long-context cache prefix exceeds context"],
+      [model.longInput?.alternate != null && (!model.longInput.primarySource || !model.longInput.batch ||
+        Number(model.longInput.alternate.output) > Number(model.longInput.standard.output) ||
+        Number(model.longInput.alternate.batchOutput) > Number(model.longInput.batch.output)), "The primary disputed rates must bound the linked alternate rates"],
     ] as const;
     for (const [invalid, message] of issues) {
       if (invalid) context.addIssue({ code: "custom", path: ["models", index], message });

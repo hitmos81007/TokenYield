@@ -6,7 +6,8 @@ export const maxDuration = 20;
 
 export function GET() {
   const config = reportRuntime();
-  return Response.json({ publishing: config !== null, email: Boolean(config?.mail) }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ publishing: config !== null, email: Boolean(config?.mail),
+    ...(config?.alertMail && { priceAlerts: true }) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export function POST(request: Request) {

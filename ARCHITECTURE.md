@@ -64,7 +64,7 @@ flowchart LR
 
 `usage-csv.ts` reads bounded UTF-8 CSV into an in-memory preview. It combines compatible token and request totals and creates editable values for the existing draft type. Only confirmed draft fields enter browser storage. The separate `/models` route imports the existing model catalog, task evidence and standard pricing calculation. Transferring a model uses a tab-local draft and waits for an explicit add action. `print-view.ts` projects the current deterministic report into a private print layout with generic workload labels. Printing does not call a backend.
 
-The analytics module writes a bounded set of device-local counters using only fixed event and cohort names. There is no analytics request or user identifier. Existing lead records remain in their own purpose-limited tables. See [METRICS.md](METRICS.md) for measurement gaps before a commercial pilot.
+The analytics module retains device-local counts and can send two fixed fields to the same-origin metrics route. When enabled, PostgreSQL stores only day, event, cohort and count. An hourly HMAC-based abuse window is separate from the counts and no cross-session identity is produced. Existing lead records remain in their purpose-limited tables. An authenticated operator can read 30 days of aggregate totals. See [METRICS.md](METRICS.md) for measurement gaps.
 
 The manual draft remains editable after a review or provider failure. Every bar, contribution in the waterfall, cost composition, model comparison, scenario preset and implementation priority derives from the same typed result. Server publication recalculates from validated inputs and stores only a sanitized, immutable snapshot. Lead data remains private. Read the [TRD](docs/specs/02_TRD.md) and [backend schema](docs/specs/05_Backend_Schema.md) for detailed contracts.
 
@@ -72,8 +72,34 @@ The manual draft remains editable after a review or provider failure. Every bar,
 
 Intake allows at most 4,000 description characters, 24,576 body bytes, five extracted workloads and 2,048 requested output tokens. It makes a single provider request within a 12-second deadline. Before the call, the database locks a UTC-day budget row, checks the hourly IP and daily request quotas and reserves 483,533 microUSD. That amount values the model's full documented input limit, full model output ceiling for reasoning, and the requested visible-output budget at paid rates. Unknown usage retains the reservation. PostgreSQL validates the configured limit of at most $5/day.
 
-These controls passed local PostgreSQL concurrency tests and route tests. Hosted database, gateway and billing verification remain prerequisites to live use. The [operations notes](docs/INTAKE_OPERATIONS.md) describe the setup and limits.
+The $1 operational intake cap has been verified with hosted PostgreSQL and a dedicated Gemini project with billing disabled. The absolute configuration ceiling is $5. The [operations notes](docs/INTAKE_OPERATIONS.md) describe the setup and limits.
+
+### Optional capabilities
+
+```mermaid
+flowchart LR
+  Blog["Independent publisher"] --> Loader["First-party script loader"]
+  Loader --> Frame["Sandboxed calculator iframe"]
+  Frame --> Baseline["Catalog and same decimal baseline"]
+  Results["Private result and saved report"] --> Subscribe["Email opt-in and signed confirmation"]
+  Subscribe --> Postgres["Private subscription and shared mail quotas"]
+  Operator["Authenticated approved-version batch"] --> Reprice["Deterministic repricing"]
+  Postgres --> Reprice
+  Reprice --> Claim["Atomic notification and new immutable report"]
+  Claim --> Brevo["One bounded notification attempt"]
+  Results --> Validation["Optional model validation"]
+  Validation --> Shared["Shared UTC budget reserves both calls"]
+  Shared --> Gemini["Exact allowlisted endpoints"]
+  Results --> Counts["Fixed event and cohort"]
+  Counts --> Totals["Private UTC daily totals"]
+```
+
+The lightweight iframe uses the same Standard cost formula, requests no API or contact information, and exposes no messaging bridge to the publisher. Main application routes prohibit framing. Pricing uncertainty reuses the optimizer to evaluate every documented rate combination for the affected models.
+
+Validation reserves at most 841,933 microUSD for the optional Gemini 3.5 Flash-Lite and 3.1 Flash-Lite pair, using full model input and reasoning limits and a 768-token visible answer cap. It consumes two existing request slots, applies a separate per-subject daily limit of one comparison and a global daily limit of three, and holds the combined reservation if either charge is unknown. Both requests share a 12-second deadline. The pair is a separate experiment. The inspected Hydrogen pair does not fit the shared cap at its documented maxima. A configured route and passing fixtures do not establish live inference.
+
+Price alerts require email confirmation, store references to the original and last notified reports, and compare unchanged workload assumptions under a newly approved, higher catalog version. There are at most five subscriptions per worker batch. A durable claim is unique per subscription/version and consumes the same global 25/day and recipient 2/day email quota. The server performs no automatic resend of a pending or unknown external outcome.
 
 ### At 10,000 reports per day
 
-Keep interactive computation in the browser and use server computation once per publish. Cache pinned public pricing snapshots and CDN-cache immutable public reports with invalidation for revocation. Pool database connections, index slugs and idempotency keys, and put email behind a bounded retry queue when demand requires it. Measure load, latencies and failure rates before selecting quotas or capacity.
+10,000 reports/day averages about seven reports/minute. Load-test several times that rate to represent launch bursts, measuring p95 render time, PostgreSQL write latency, and queue age. Keep interactive computation in the browser and recompute only confirmed publications. Use pooled connections, index slug and idempotency keys, and cache immutable public responses with explicit revocation invalidation. Separate notification claims and sending through a bounded queue with reconciliation of unknown attempts. Store pricing versions as a durable build manifest and index alerts by affected model if sequential scanning exceeds a processing window. The daily AI cap and free email quotas stay enforced. Expanding those quotas would require a separate budget and capacity decision.

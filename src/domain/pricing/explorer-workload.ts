@@ -1,8 +1,9 @@
-import { currentEstimate } from "../engine/optimize";
 import { blankLine, decodeDraft, encodeDraft } from "../workload/draft";
-import { modelFits, type Task, type Workload } from "../workload/workload";
+import type { Task, Workload } from "../workload/workload";
 import type { UsageAmounts } from "./explorer";
 import type { Catalog, Model } from "./schema";
+import { standardEstimate } from "./estimate";
+export { standardEstimate } from "./estimate";
 
 export const EXPLORER_DRAFT_KEY = "tokenyield.explorer-workload";
 
@@ -15,10 +16,8 @@ function makeDraft(model: Model, amounts: UsageAmounts, task: Task | "", quality
 }
 
 export function explorerCost(catalog: Catalog, model: Model, amounts: UsageAmounts) {
-  if (model.status !== "active" || !modelFits(model, amounts.input, amounts.output, [])) return null;
-  const draft = makeDraft(model, amounts, "chat", "capable", "explorer-estimate");
-  return currentEstimate({ ...draft, ...amounts, task: "chat", quality: "capable", currentBilling: undefined,
-    prefix: 0, batch: 0, hit: 0, routed: 0, tokenVolume: 100 }, catalog).cost;
+  const endpoint = catalog.models.find(item => item.id === model.id);
+  return endpoint ? standardEstimate(endpoint, amounts)?.upper ?? null : null;
 }
 
 export function encodeExplorerWorkload(model: Model, amounts: UsageAmounts, task: Task | "", quality: Workload["quality"] | "", id: string) {

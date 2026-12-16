@@ -29,7 +29,8 @@ export function ModelExplorer({ catalog }: { catalog: Catalog }) {
   const showing = endpoints.slice(0, visible);
   const comparison = selected.flatMap(id => {
     const model = catalog.models.find(model => model.id === id);
-    return model ? [{ model, cost: amounts ? workloadTools?.explorerCost(catalog, model, amounts) ?? null : null }] : [];
+    const range = model && amounts ? workloadTools?.standardEstimate(model, amounts) : null;
+    return model ? [{ model, cost: range?.upper ?? null, lower: range?.lower }] : [];
   });
   const largest = comparison.reduce((max, item) => item.cost && item.cost.gt(max) ? item.cost.toNumber() : max, 0);
   function updateFilters(next: ExplorerFilters) {
@@ -78,10 +79,11 @@ export function ModelExplorer({ catalog }: { catalog: Catalog }) {
         {!amounts && <p role="status" className="field-error">Enter whole numbers, with at least 1 input token and at most 2,000,000 tokens in either field.</p>}
         <p className="opt-muted" role="status">{comparison.length} of 3 models selected</p>
         {comparison.length > 0 && <ul className="explorer-comparison" aria-label="Monthly list-price comparison">
-          {comparison.map(({ model, cost }) => <li key={model.id}>
+          {comparison.map(({ model, cost, lower }) => <li key={model.id}>
             <div className="explorer-bar-label"><strong>{model.name}</strong><span>{cost ? `${usd(cost)}/mo` : !workloadTools && !error ? "Loading estimate…" : "Estimate unavailable"}</span>
               <button type="button" className="opt-icon-action" onClick={() => toggle(model.id)} aria-label={`Remove ${model.name} from comparison`}><X size={17} aria-hidden="true" /></button></div>
             <div className="explorer-track" aria-hidden="true"><div style={{ width: `${cost && largest ? cost.toNumber() / largest * 100 : 0}%` }} /></div>
+            {cost && lower && !lower.eq(cost) && <small>Published-rate range {usd(lower)}–{usd(cost)} per month.</small>}
             {!cost && amounts && workloadTools && <small>These tokens exceed the endpoint’s limits, or this endpoint is unavailable.</small>}
           </li>)}
         </ul>}
@@ -119,6 +121,10 @@ export function ModelExplorer({ catalog }: { catalog: Catalog }) {
                 <div><dt>Context</dt><dd>{model.context.toLocaleString("en-US")}</dd></div>
               </dl>
               {model.longInput && <p className="opt-muted">Higher input band above {model.longInput.above.toLocaleString("en-US")} prompt tokens.</p>}
+              {model.longInput?.alternate && amounts && amounts.input > model.longInput.above && <p className="opt-muted">
+                Published output rates differ at this length. <a className="source-link" href={model.longInput.alternate.source}>Endpoint documentation</a>
+                {" "}lists ${model.longInput.alternate.output} per million. The <a className="source-link" href={model.longInput.primarySource}>consolidated rate</a> above is used for the main estimate.
+              </p>}
               <p className="opt-muted">Caching: {band.cache ? "Documented" : "No verified rate"} · Batch: {band.batch ? "Documented" : "No verified rate"}</p>
               {record && <div className="endpoint-evidence"><p><strong>{record.tier} · {evidenceType(record)}</strong> {record.routineOnly && "Routine traffic only."}</p>
                 <p>{record.observation} {record.limitation}</p><a className="source-link" href={record.source}>Quality evidence</a></div>}

@@ -27,7 +27,8 @@ function configuration() {
   return {
     base, secret: "P".repeat(32), clientIp: vi.fn((): string | null => "192.0.2.20"),
     mail: vi.fn().mockResolvedValue({ state: "accepted", messageId: "provider-test" }),
-    repository: { publish: vi.fn().mockResolvedValue(published), read: vi.fn(), register: vi.fn(), finish: vi.fn().mockResolvedValue(true) },
+    alertMail: null, alertTokenSecret: null,
+    repository: { rpc: vi.fn(), publish: vi.fn().mockResolvedValue(published), read: vi.fn(), register: vi.fn(), finish: vi.fn().mockResolvedValue(true) },
   };
 }
 

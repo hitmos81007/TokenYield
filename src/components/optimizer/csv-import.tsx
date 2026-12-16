@@ -3,7 +3,7 @@
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { validateDraft, type Draft } from "@/domain/workload/draft";
-import { CSV_MAX_BYTES, CSV_MAX_ROWS, csvFields, initialMapping, parseUsageCsv, prepareUsageImport, usageTemplate, type UsageFormat } from "@/domain/workload/usage-csv";
+import { CSV_MAX_BYTES, CSV_MAX_ROWS, csvFields, detectUsageFormat, initialMapping, parseUsageCsv, prepareUsageImport, usageTemplate, type UsageFormat } from "@/domain/workload/usage-csv";
 import { MAX_WORKLOADS } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
 
@@ -36,7 +36,7 @@ export function CsvImport({ existingCount, confirm }: { existingCount: number; c
       catch { throw new Error("Save the file as a UTF-8 CSV."); }
       const parsed = parseUsageCsv(content, next.size);
       setFile(parsed); setMapping(initialMapping(parsed.headers));
-      setFormat(parsed.headers.includes("num_model_requests") && !parsed.headers.includes("provider") ? "openai" : "generic");
+      setFormat(detectUsageFormat(parsed.headers));
       setFileName(next.name);
     } catch (cause) {
       if (version === fileVersion.current) setError(cause instanceof Error ? cause.message : "This file could not be read.");

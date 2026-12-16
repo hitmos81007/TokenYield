@@ -1,0 +1,38 @@
+name: Process approved price catalog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions: {}
+concurrency:
+  group: production-price-alerts
+  cancel-in-progress: false
+
+jobs:
+  process:
+    if: vars.TOKENYIELD_APPROVED_CATALOG != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Process up to four bounded batches
+        shell: bash
+        env:
+          APPROVED_CATALOG: ${{ vars.TOKENYIELD_APPROVED_CATALOG }}
+          OPERATOR_SECRET: ${{ secrets.TOKENYIELD_OPERATOR_SECRET }}
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_CATALOG" =~ ^usd-[0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]{1,4}$ ]]
+          test "${#OPERATOR_SECRET}" -ge 32
+          url="https://credex-swart.vercel.app/api/operator/price-alerts?version=$APPROVED_CATALOG"
+          after=""
+          for batch in 1 2 3 4; do
+            response="$(curl --silent --show-error --fail --max-time 62 --request POST \
+              --header "Authorization: Bearer $OPERATOR_SECRET" "${url}${after}")"
+            jq -c '{catalog,evaluated,accepted,unknown,failed,deferred}' <<< "$response"
+            cursor="$(jq -r '.nextAfter // empty' <<< "$response")"
+            [[ -n "$cursor" ]] || break
+            [[ "$cursor" =~ ^[a-f0-9-]{36}$ ]]
+            after="&after=$cursor"
+          done

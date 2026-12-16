@@ -282,3 +282,5 @@
   .print-report thead { display: table-header-group; }
   .print-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.validation-answers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.validation-answer { white-space: pre-wrap; overflow-wrap: anywhere; }

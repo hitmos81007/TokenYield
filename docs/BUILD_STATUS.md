@@ -84,7 +84,7 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 | T06 · Pricing and security | Corrected Luna's long-context band. Logged conflicting Astra and Sol sources and kept the more specific endpoint rates. Historical reports still work. Live quota counters and the ambiguous hold remained intact. |
 | T07 · Entrepreneurial drafts | Prepared GTM, unit economics, landing copy and metrics files. Commercial targets and assumptions are labelled. |
 | T08 · Customer feedback | **BLOCKED BY OWNER.** Three genuine conversations and actual changes based on their feedback remain pending. |
-| T09 · Regression | Local engineering checks, 153 Vitest cases, four-width local and Production browser coverage, a protected Preview and a verified historical public report. See [TESTS.md](../TESTS.md). |
+| T09 · Regression | Local engineering checks, 153 Vitest cases, four-width local and Production browser coverage, a protected Preview and a verified historical public report. All 12 independent deployed Lighthouse samples met the assignment thresholds. Final Windows landing and report medians fell below 85 for Performance. [Test results and both audit sets](../TESTS.md) |
 | T10 · Documentation and Git | Application and review drafts pushed and deployed. Screenshots, audit findings and evidence are tracked in the README and [M4 audit](M4_AUDIT.md). |
 
 ## Later gates
