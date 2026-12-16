@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { recordProductEvent, REPORT_EVENT_PENDING_KEY } from "@/domain/analytics";
 import { CostDecimal } from "@/domain/engine/decimal";
-import { EXPLORER_DRAFT_KEY, readExplorerWorkload } from "@/domain/pricing/explorer";
+import { EXPLORER_DRAFT_KEY, readExplorerWorkload } from "@/domain/pricing/explorer-workload";
 import { billingFingerprint, blankLine, DRAFT_KEY, encodeDraft, exampleLines, readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS, type Workload } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
@@ -42,13 +42,17 @@ function Builder() {
   const [mode, setMode] = useState<"manual" | "describe" | "csv">("manual");
   const started = useRef(false);
   const { checked, valid, estimates, total, hasDraft } = useMemo(() => {
-    const checked = lines.map(validateDraft);
+    const first = lines[0];
+    const blank = blankLine(first.id, "Workload 1");
+    const hasDraft = lines.length > 1 || first.currentBilling !== undefined ||
+      (Object.keys(blank) as (keyof Draft)[]).some(key => key === "required"
+        ? first.required.length > 0 : first[key] !== blank[key]);
+    const checked: ReturnType<typeof validateDraft>[] = hasDraft || validate ? lines.map(validateDraft) : [{ errors: {} }];
     const valid = checked.flatMap(({ workload }) => workload ? [workload] : []);
     const estimates = new Map(checked.flatMap(({ workload, cost }) => workload && cost ? [[workload.id, cost] as const] : []));
     const total = [...estimates.values()].reduce((sum, amount) => sum.plus(amount), new CostDecimal(0));
-    const hasDraft = lines.length > 1 || encodeDraft(lines) !== encodeDraft([blankLine(lines[0].id, "Workload 1")]);
     return { checked, valid, estimates, total, hasDraft };
-  }, [lines]);
+  }, [lines, validate]);
 
   function update(next: Draft[]) {
     setLines(next);

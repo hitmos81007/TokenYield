@@ -70,9 +70,25 @@ M2 is locally implemented. **Live AI remains disabled and unverified.** Hosted d
 
 Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent reservations, idempotent settlement, report accounting and lead quotas passed. Local verification passed 142 Vitest cases and the 360, 390, 768 and 1440 pixel Chromium runs. All nine final mobile Lighthouse samples met the assignment thresholds. Performance medians were 92 for the landing page, 92 for the builder and 89 for the shared report. See [TESTS.md](../TESTS.md), [the public example](https://credex-swart.vercel.app/r/p3gI4cVG1HX7On32e-8w7JT_) and [the application revision’s CI](https://github.com/hitmos81007/TokenYield/actions/runs/49685922727).
 
+## M4 · 2026-12-16
+
+**PARTIAL.** The technical refinements are deployed. M4-T08 remains **BLOCKED BY OWNER** while the three genuine customer conversations are pending. The design changes below come from a product review.
+
+| Task | Result |
+|---|---|
+| T01 · Product and visual audit | Captured the baseline journey. Added visible Model pricing navigation at mobile widths, a compact three-mode builder and quicker access to print, sharing and email. Publication requires checked consent before its button activates. |
+| T02 · Usage CSV | Browser-local mapping, validation, aggregation, duplicate review and explicit draft merge or replacement. Supports mapped OpenAI text activity and the generic template. A private authenticated provider file was unavailable. |
+| T03 · Model explorer | Deployed 19 catalog-backed endpoints, task and quality filters, standard-cost comparison and selected-endpoint transfer. |
+| T04 · Print export | The private browser print view uses the selected scenario, signed attribution, workload evidence and implementation roadmap. Verified one- and two-page A4 samples. |
+| T05 · Local analytics | Bounded aggregate counters for the seven funnel events, with sample and unclassified cohorts. Central conversion measurement remains outside this release. |
+| T06 · Pricing and security | Corrected Luna's long-context band. Logged conflicting Astra and Sol sources and kept the more specific endpoint rates. Historical reports still work. Live quota counters and the ambiguous hold remained intact. |
+| T07 · Entrepreneurial drafts | Prepared GTM, unit economics, landing copy and metrics files. Commercial targets and assumptions are labelled. |
+| T08 · Customer feedback | **BLOCKED BY OWNER.** Three genuine conversations and actual changes based on their feedback remain pending. |
+| T09 · Regression | Local engineering checks, 153 Vitest cases, four-width local and Production browser coverage, a protected Preview and a verified historical public report. See [TESTS.md](../TESTS.md). |
+| T10 · Documentation and Git | Application and review drafts pushed and deployed. Screenshots, audit findings and evidence are tracked in the README and [M4 audit](M4_AUDIT.md). |
+
 ## Later gates
 
 | Milestone | State and evidence needed |
 |---|---|
-| M4 · Feedback and refinement | Pending. Three real paid-API user conversations and resulting changes, full failure paths and deployed mobile Lighthouse. |
 | M5 · Submission | Pending. Exact filenames and word counts, six authentic entries, five genuine distinct commit days, latest green CI, public URL and repo, final screenshots, demo, owner submits the form. |

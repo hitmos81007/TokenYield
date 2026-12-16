@@ -1,5 +1,7 @@
-import { CostDecimal as D } from "./baseline";
+import { CostDecimal as D } from "./decimal";
 import { leverLabels, type OptimizationReport, type Segment } from "./optimize";
+
+export { evidenceType } from "../quality/evidence";
 
 export const componentLabels = { inputCost: "Standard input", outputCost: "Output", readCost: "Cache reads", writeCost: "Cache writes" };
 type Component = keyof typeof componentLabels;
@@ -49,15 +51,6 @@ const actionDetails = {
   routing: { title: "Pilot mixed-model routing", effort: "High", risk: "High", prerequisite: "Define an auditable rule for routine requests and a fallback to the current model.", validation: "Measure routing errors, fallback frequency, quality and cost on a staged rollout." },
 } as const;
 const actionOrder = ["substitution", "routing", "cache", "batch"] as const;
-const providerHost = (source: string) => new URL(source).hostname;
-
-export function evidenceType(evidence: OptimizationReport["lines"][number]["selectedEvidence"]) {
-  if (!evidence) return "No task evidence";
-  if (evidence.confidence === "proxy") return "Proxy evidence";
-  if (providerHost(evidence.source) === "artificialanalysis.ai") return "Named benchmark · exact model";
-  return evidence.confidence === "judgment" ? "Provider documentation · suitability judgment" : "Provider documents this task capability";
-}
-
 export function playbookFor(report: OptimizationReport) {
   return actionOrder.flatMap(key => {
     const affected = report.lines.flatMap(line => {
