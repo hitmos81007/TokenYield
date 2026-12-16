@@ -6,6 +6,8 @@ const page = `<!doctype html>
 <h1>Protected ingress verification</h1>
 <button type="button">Run header verification</button>
 <p role="status">Ready</p>
+<button type="button" id="gate">Run protected rejection checks</button>
+<p id="gates" role="status">Ready</p>
 <script>
 const result = document.querySelector('[role=status]');
 const button = document.querySelector('button');
@@ -34,6 +36,24 @@ button.onclick = async () => {
   } catch (error) {
     result.textContent = error.message;
   } finally { button.disabled = false; }
+};
+document.querySelector('#gate').onclick = async () => {
+  const destination = document.querySelector('#gates');
+  const post = async (url, input) => {
+    const reply = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+    const body = await reply.json();
+    return [reply.status,body.code];
+  };
+  try {
+    const invalidIntake = await post('/api/intake',{description:''});
+    const oversizedIntake = await post('/api/intake',{description:'A'.repeat(4001)});
+    const cappedIntake = await post('/api/intake',{description:'Synthetic budget-gate verification. A support workload uses GPT-6.2 Sol.'});
+    const invalidPublication = await post('/api/reports',{consent:false,savings:'0'});
+    const invalidLead = await post('/api/leads',{intent:'price_drop_interest',consent:false,email:'consent-test@example.org'});
+    destination.textContent = JSON.stringify({invalidIntake,oversizedIntake,cappedIntake,invalidPublication,invalidLead});
+  } catch (error) {
+    destination.textContent = error.message;
+  }
 };
 </script></html>`;
 
