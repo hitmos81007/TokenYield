@@ -36,10 +36,12 @@ const model = z.strictObject({ id: z.string().max(100), name: z.string().max(100
 const waterfallRow = z.strictObject({ key: z.enum(["current", "substitution", "routing", "cache", "batch", "optimized", "commitment", "withMeterline"]),
   label: z.string().max(80), cost: money, before: money, savings: money, total: z.boolean() });
 const storedWorkload = omit(workloadSchema, { id: true, name: true });
+const range = z.strictObject({ low: money, high: money });
 
 export const publicSnapshotSchema = z.strictObject({
   schemaVersion: z.literal(1), catalogVersion: version, qualityVersion: version, pricingChecked: z.iso.date(),
   current: money, optimized: money, savings: money, annual: money, reduction: money.nullable(),
+  pricingRange: z.strictObject({ current: range, optimized: range, savings: range }).optional(),
   meterline: z.strictObject({ percent: z.literal(20), savings: money, spend: money }).nullable(),
   waterfall: z.array(waterfallRow).min(6).max(8),
   workloads: z.array(z.strictObject({

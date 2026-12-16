@@ -37,8 +37,11 @@ function pricingDocument() {
       `- ${model.name} (${model.apiId}): ${pair(model.standard.input, model.standard.output)} — ${model.pricingSource} — ${checked}`,
       ...modeLines(model, "", checked),
       ...(model.longInput ? [
-        `- Long-context (above ${model.longInput.above} input tokens, entire request): ${pair(model.longInput.standard.input, model.longInput.standard.output)} — ${model.pricingSource} — ${checked}`,
+        `- Long-context (above ${model.longInput.above} input tokens, entire request): ${pair(model.longInput.standard.input, model.longInput.standard.output)} — ${model.longInput.primarySource ?? model.pricingSource} — ${checked}`,
         ...modeLines(model.longInput, "Long-context ", checked),
+        ...(model.longInput.alternate ? [
+          `- Conflicting alternate long-context output: ${dollar(model.longInput.alternate.output)} Standard and ${dollar(model.longInput.alternate.batchOutput)} Batch per 1M tokens — ${model.longInput.alternate.source} — ${checked}. Input and cache rates agree.`,
+        ] : []),
       ] : ["- No separate long-context rate is modeled for this endpoint."]),
       `- Availability and context: ${model.status}; ${model.context} combined tokens; input limit ${model.maxInput ?? "combined window"}, output limit ${model.maxOutput ?? "see host documentation"} — ${model.availabilitySource} — ${checked}`,
       `- Conditions: ${model.modeNotes} ${model.terms}`,
@@ -57,7 +60,7 @@ function pricingDocument() {
     "DeepSeek off-peak is published but excluded from optimization because timing is not collected. For Flash, off-peak input $0.15 / output $0.60 / read $0.003 per 1M. For Pro, off-peak input $0.66 / output $1.98 / read $0.022 per 1M. [DeepSeek peak schedule](https://api-docs.deepseek.com/quick_start/pricing/).",
     "Together’s documented 50% batch discount currently covers listed speech models. The text endpoints here generate no batch savings. [Together batch prices](https://docs.together.ai/docs/inference/batch/overview).",
     "Gemini 4 Argon redirects to Carbon and is excluded. Gemini documents a cache write change effective 2027-01-12. Refresh the snapshot before using it for that pricing period. [Gemini caching terms](https://aistudio.google.com/docs/caching).", "",
-    "OpenAI’s M4 consolidated pricing table listed a separate GPT-6 Luna band above 272,000 input tokens. For Astra and Sol, the consolidated and endpoint-specific long-context output rates differ. This snapshot uses the endpoint-specific rates for those two models while the discrepancy remains open. [Consolidated pricing](https://developers.openai.com/api/docs/pricing) · [Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol).", "",
+    "Astra and Sol estimates use the higher documented rates from the consolidated pricing page. The optimizer reruns alternate published rates and shows the range of estimated savings. Higher baseline spend can increase estimated savings. The historical public snapshot retains the rates at publication.", "",
   ].join("\n");
 }
 
@@ -114,7 +117,7 @@ describe("versioned provider catalog and evidence", () => {
     expect(priceBandFor(haiku, 100_000).standard).toEqual({ input: "0.10", output: "0.50" });
     expect(priceBandFor(haiku, 100_001).standard).toEqual({ input: "0.50", output: "2.50" });
     const astra = catalog.models.find(model => model.id === "openai-astra")!;
-    expect(priceBandFor(astra, 272_001).standard).toEqual({ input: "16", output: "60" });
+    expect(priceBandFor(astra, 272_001).standard).toEqual({ input: "16", output: "80" });
   });
 
   it("rejects missing evidence references, duplicate placements and nonexistent model IDs", () => {

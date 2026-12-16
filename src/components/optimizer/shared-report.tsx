@@ -23,6 +23,9 @@ export function SharedReport({ snapshot, url }: { snapshot: PublicSnapshot; url:
     <section aria-label="Estimated expenditure" className="report-metrics">{metrics.map(([name, value], index) =>
       <div className={`opt-card metric${index > 1 ? " metric-positive" : ""}`} key={name}><h2>{name}</h2><p className="financial-value">{money(value)}</p></div>)}</section>
     <p className="opt-notice">{snapshot.reduction === null ? "Percentage reduction is undefined at zero current spend." : `${new D(snapshot.reduction).toFixed(1)}% estimated monthly reduction at public rates.`} Annual figures assume constant usage and rates.</p>
+    {snapshot.pricingRange && <p className="opt-notice"><strong>OpenAI long-context pricing differs across official sources.</strong>{" "}
+      Monthly savings across documented rates {money(snapshot.pricingRange.savings.low)}–{money(snapshot.pricingRange.savings.high)}.
+      Headline spend uses the higher rates.</p>}
     {snapshot.meterline && <section className="opt-card report-chart meterline-highlight" aria-labelledby="public-meterline">
       <h2 id="public-meterline">Illustrative Meterline scenario</h2><p>Meterline is fictional. The assumed {snapshot.meterline.percent}% discount would add <strong>{money(snapshot.meterline.savings)}</strong> in monthly savings and bring illustrated spend to <strong>{money(snapshot.meterline.spend)}</strong>. The public-rate results above exclude this assumption.</p>
     </section>}

@@ -1,32 +1,34 @@
 # Pricing sources
 
-Snapshot `usd-2026-12-16.1` · Public USD text rates · 19 active documented endpoints, six inference providers
+Snapshot `usd-2026-12-16.2` · Public USD text rates · 19 active documented endpoints, six inference providers
 
 Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.
 Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.
 
 ## OpenAI
 
-- GPT-6.3 Astra (gpt-6.3-astra): input $8 / output $40 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-15
-- Prompt caching: write $10 (30 minutes) or $20 (12 hours) / read $0.40 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-15
-- Batch: input $4 / output $20 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-15
+- GPT-6.3 Astra (gpt-6.3-astra): input $8 / output $40 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-16
+- Prompt caching: write $10 (30 minutes) or $20 (12 hours) / read $0.40 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Batch: input $4 / output $20 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-16
 - Batch prompt caching: unavailable in this modeled band.
-- Long-context (above 272000 input tokens, entire request): input $16 / output $60 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-15
-- Long-context Prompt caching: write $20 (30 minutes) or $40 (12 hours) / read $0.80 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-15
-- Long-context Batch: input $8 / output $30 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-15
+- Long-context (above 272000 input tokens, entire request): input $16 / output $80 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- Long-context Prompt caching: write $20 (30 minutes) or $40 (12 hours) / read $0.80 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Long-context Batch: input $8 / output $40 per 1M tokens — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-16
 - Long-context Batch prompt caching: unavailable in this modeled band.
-- Availability and context: active; 1050000 combined tokens; input limit 922000, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-15
+- Conflicting alternate long-context output: $60 Standard and $30 Batch per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-16. Input and cache rates agree.
+- Availability and context: active; 1050000 combined tokens; input limit 922000, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-16
 - Conditions: Batch caches are excluded from the estimate. Confirm prefix retention and write behavior on the chosen endpoint. OpenAI Standard text rates. Count billable reasoning in output. Fast, Ultrafast, Flex and tool charges are outside this estimate.
 
-- GPT-6.2 Sol (gpt-6.2-sol): input $2 / output $10 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
-- Prompt caching: write $2.50 (30 minutes) or $5 (12 hours) / read $0.10 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-15
-- Batch: input $1 / output $5 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
+- GPT-6.2 Sol (gpt-6.2-sol): input $2 / output $10 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-16
+- Prompt caching: write $2.50 (30 minutes) or $5 (12 hours) / read $0.10 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Batch: input $1 / output $5 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-16
 - Batch prompt caching: unavailable in this modeled band.
-- Long-context (above 272000 input tokens, entire request): input $4 / output $15 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
-- Long-context Prompt caching: write $5 (30 minutes) or $10 (12 hours) / read $0.20 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-15
-- Long-context Batch: input $2 / output $7.50 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
+- Long-context (above 272000 input tokens, entire request): input $4 / output $20 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- Long-context Prompt caching: write $5 (30 minutes) or $10 (12 hours) / read $0.20 per 1M tokens (minimum cacheable prefix 1024 tokens) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Long-context Batch: input $2 / output $10 per 1M tokens — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-16
 - Long-context Batch prompt caching: unavailable in this modeled band.
-- Availability and context: active; 1050000 combined tokens; input limit 922000, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-15
+- Conflicting alternate long-context output: $15 Standard and $7.50 Batch per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-16. Input and cache rates agree.
+- Availability and context: active; 1050000 combined tokens; input limit 922000, output limit 128000 — https://developers.openai.com/api/docs/models/gpt-6.2-sol — checked 2026-12-16
 - Conditions: Batch caches are excluded from the estimate. Confirm prefix retention and write behavior on the chosen endpoint. OpenAI Standard text rates. Count billable reasoning in output. Fast, Ultrafast, Flex and tool charges are outside this estimate.
 
 - GPT-6 Luna (gpt-6-luna): input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
@@ -183,4 +185,4 @@ DeepSeek off-peak is published but excluded from optimization because timing is 
 Together’s documented 50% batch discount currently covers listed speech models. The text endpoints here generate no batch savings. [Together batch prices](https://docs.together.ai/docs/inference/batch/overview).
 Gemini 4 Argon redirects to Carbon and is excluded. Gemini documents a cache write change effective 2027-01-12. Refresh the snapshot before using it for that pricing period. [Gemini caching terms](https://aistudio.google.com/docs/caching).
 
-OpenAI’s M4 consolidated pricing table listed a separate GPT-6 Luna band above 272,000 input tokens. For Astra and Sol, the consolidated and endpoint-specific long-context output rates differ. This snapshot uses the endpoint-specific rates for those two models while the discrepancy remains open. [Consolidated pricing](https://developers.openai.com/api/docs/pricing) · [Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol).
+Astra and Sol estimates use the higher documented rates from the consolidated pricing page. The optimizer reruns alternate published rates and shows the range of estimated savings. Higher baseline spend can increase estimated savings. The historical public snapshot retains the rates at publication.

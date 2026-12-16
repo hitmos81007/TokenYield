@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { recordProductEvent, REPORT_EVENT_PENDING_KEY } from "@/domain/analytics";
 import { catalog } from "@/domain/pricing/catalog";
+import { pricingSensitivity } from "@/domain/pricing/uncertainty";
 import { providerNames } from "@/domain/pricing/schema";
 import { qualityEvidence } from "@/domain/quality/placements";
 import { acceptWorkloads, type OptimizationReport } from "@/domain/engine/optimize";
@@ -122,11 +123,16 @@ function LineDetails({ line }: { line: Line }) {
   );
 }
 
+const ValidationLab = dynamic(() => import("./validation-lab").then(module => module.ValidationLab), {
+  loading: () => <p role="status">Loading model validation…</p>,
+});
+
 function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnType<typeof acceptWorkloads>; rebuilt?: boolean; onBack?: () => void }) {
   const [meterline, setMeterline] = useState(false);
   const [preset, setPreset] = useState<Preset>("expected");
   const [proposals, setProposals] = useState(analysis.original);
   const [printing, setPrinting] = useState(false);
+  const [validation, setValidation] = useState(false);
   const printButton = useRef<HTMLButtonElement>(null);
   const recorded = useRef(false);
   useEffect(() => {
@@ -144,6 +150,8 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
   }, [analysis.workloads, onBack]);
   const expected = useMemo(() => analysis.evaluate(), [analysis]);
   const report = useMemo(() => preset === "expected" ? expected : analysis.evaluate(proposals), [analysis, expected, preset, proposals]);
+  const pricingRange = useMemo(() => pricingSensitivity(analysis.workloads, proposals, report, catalog, qualityEvidence),
+    [analysis.workloads, proposals, report]);
   const changedQuality = proposals.filter((proposal, index) => proposal.quality !== analysis.original[index].quality).length;
   function choosePreset(value: Preset) {
     setPreset(value);
@@ -173,6 +181,12 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
           <h2>{figure.label}</h2><p className="financial-value">{figure.value}</p>
         </div>)}
       </section>
+      {pricingRange && <aside className="opt-notice" aria-label="Pricing uncertainty"><strong>OpenAI long-context pricing is disputed.</strong>{" "}
+        Main estimates use the higher documented rates. At these volumes, monthly current spend is {usd(pricingRange.current.low)}–{usd(pricingRange.current.high)},
+        optimized spend is {usd(pricingRange.optimized.low)}–{usd(pricingRange.optimized.high)}, and savings are {usd(pricingRange.savings.low)}–{usd(pricingRange.savings.high)}.
+        A higher current tariff can raise estimated savings. Confirm billing before making a migration decision.{" "}
+        <a className="source-link" href="https://developers.openai.com/api/docs/pricing">OpenAI pricing sources</a>
+      </aside>}
       <p role="status" className="opt-notice">
         {rebuilt && "New baseline calculated from the edited workload or current billing setup. "}
         {report.reduction === null ? "Reduction is undefined at zero current spend." : `${report.reduction.toFixed(1)}% estimated monthly reduction.`}
@@ -185,6 +199,7 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
         <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a><a href="#report-sharing">Share and email</a>
       </nav>
       {printing && <PrintReport report={report} meterline={meterline} scenario={preset[0].toUpperCase() + preset.slice(1)}
+        pricingNote={pricingRange ? `OpenAI’s published rates differ. Estimated monthly savings across the documented rates are ${usd(pricingRange.savings.low)}–${usd(pricingRange.savings.high)}.` : undefined}
         checked={catalog.checked} close={() => { setPrinting(false); printButton.current?.focus(); }} />}
       <ConversionPanel report={report} meterline={meterline} />
       <PublishReport key={JSON.stringify([proposals, meterline])} lines={analysis.workloads} proposals={proposals} meterline={meterline} report={report} />
@@ -200,6 +215,15 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
         {report.lines.map(line => <LineDetails key={line.line.id} line={line} />)}
       </section>
       <Playbook report={report} />
+      <section className="opt-card report-chart" aria-labelledby="model-validation-heading">
+        <h2 id="model-validation-heading">Validate model answers</h2>
+        <p>Compare model responses before acting on a recommendation. Live tests require an exact supported pair or an explicitly separate experiment.</p>
+        <div><button type="button" className="action action--secondary" aria-expanded={validation}
+          onClick={() => setValidation(!validation)}>{validation ? "Close validation lab" : "Open validation lab"}</button></div>
+        {validation && <ValidationLab workloads={report.lines.map(({ line, model, selected }) => ({
+          id: line.id, name: line.name, current: model.apiId, recommended: selected.target.apiId, sample: line.sample,
+        }))} />}
+      </section>
       <section className="opt-card report-chart" aria-labelledby="report-methodology"><h2 id="report-methodology">Evidence and methodology</h2>
         <p>The accepted baseline preserves your current billing assumptions. Edit the builder and calculate again to establish a new baseline. Prices and usage are held constant in annual projections. Calculations exclude negotiated pricing and unsupported modes.</p>
         <p>Ledger and annual figures use unrounded estimates. Model evidence guides validation and does not establish production equivalence.</p>

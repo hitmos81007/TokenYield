@@ -113,6 +113,7 @@ export default function LandingPage() {
         <Container>
           <div className="footer-layout">
             <Brand />
+            <a className="source-link" href="/embed">Embed calculator</a>
             <p>Built for the Credex assignment, featuring the fictional company Meterline.</p>
           </div>
         </Container>

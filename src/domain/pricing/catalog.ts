@@ -41,6 +41,7 @@ function openModel(id: string, apiId: string, name: string, position: Model["pos
     id, apiId, name, position, developer: "OpenAI", provider: "openai", context: 1_050_000,
     maxInput: position === "small" ? null : 922_000, maxOutput: 128_000, capabilities: full,
     pricingSource: source, availabilitySource: source, modeNotes: openNotes, terms: openTerms, ...prices, longInput: longInput ?? null,
+    ...(longInput?.alternate ? { checked: "2026-12-16" } : {}),
   });
 }
 
@@ -105,17 +106,19 @@ function hostedModel(id: string, apiId: string, name: string, developer: string,
 }
 
 const snapshot: Catalog = {
-  version: "usd-2026-12-16.1", checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
+  version: "usd-2026-12-16.2", checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
   models: [
     openModel("openai-astra", "gpt-6.3-astra", "GPT-6.3 Astra", "flagship", {
       standard: standard("8", "40"), cache: openCache("0.40", "10", "20"), batch: batch("4", "20", `${openai}/models/gpt-6.3-astra`),
     }, {
-      above: 272000, standard: standard("16", "60"), cache: openCache("0.80", "20", "40"), batch: batch("8", "30", `${openai}/models/gpt-6.3-astra`),
+      above: 272000, standard: standard("16", "80"), cache: openCache("0.80", "20", "40"), batch: batch("8", "40", `${openai}/guides/batch`),
+      primarySource: `${openai}/pricing`, alternate: { output: "60", batchOutput: "30", source: `${openai}/models/gpt-6.3-astra` },
     }),
     openModel("openai-sol", "gpt-6.2-sol", "GPT-6.2 Sol", "mid", {
       standard: standard("2", "10"), cache: openCache("0.10", "2.50", "5"), batch: batch("1", "5", `${openai}/models/gpt-6.2-sol`),
     }, {
-      above: 272000, standard: standard("4", "15"), cache: openCache("0.20", "5", "10"), batch: batch("2", "7.50", `${openai}/models/gpt-6.2-sol`),
+      above: 272000, standard: standard("4", "20"), cache: openCache("0.20", "5", "10"), batch: batch("2", "10", `${openai}/guides/batch`),
+      primarySource: `${openai}/pricing`, alternate: { output: "15", batchOutput: "7.50", source: `${openai}/models/gpt-6.2-sol` },
     }),
     {
       ...openModel("openai-luna", "gpt-6-luna", "GPT-6 Luna", "small", {

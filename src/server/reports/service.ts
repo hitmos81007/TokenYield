@@ -30,9 +30,9 @@ export function reportSlug() {
 }
 
 const hash = (value: object) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
-const subject = (secret: string, namespace: string, value: string) => createHmac("sha256", secret).update(`${namespace}:${value}`).digest("hex");
+export const subject = (secret: string, namespace: string, value: string) => createHmac("sha256", secret).update(`${namespace}:${value}`).digest("hex");
 
-async function requestBody(request: Request, runtime: Runtime | null, limit: number) {
+export async function requestBody(request: Request, runtime: Runtime | null, limit: number) {
   if (!runtime) return error("unavailable");
   if (request.headers.get("origin") !== runtime.base || request.headers.get("sec-fetch-site") === "cross-site") return error("invalid_origin");
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return error("wrong_type");

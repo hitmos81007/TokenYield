@@ -7,8 +7,8 @@ import { printView } from "@/domain/reports/print-view";
 import { qualityLabels } from "@/domain/workload/workload";
 import { usd } from "./format";
 
-export function PrintReport({ report, meterline, scenario, checked, close }: {
-  report: OptimizationReport; meterline: boolean; scenario: string; checked: string; close: () => void;
+export function PrintReport({ report, meterline, scenario, checked, pricingNote, close }: {
+  report: OptimizationReport; meterline: boolean; scenario: string; checked: string; pricingNote?: string; close: () => void;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, []);
@@ -43,6 +43,7 @@ export function PrintReport({ report, meterline, scenario, checked, close }: {
         </div>
         <p>{view.reduction ? `${view.reduction.toFixed(1)}% estimated public-rate reduction.` : "Current spend is zero, so a percentage reduction is undefined."}</p>
         {view.meterline && <p>Fictional Meterline scenario: {usd(view.meterline.spend)} monthly spend with {usd(view.meterline.extraSavings)} in additional illustrative savings.</p>}
+        {pricingNote && <p>{pricingNote}</p>}
       </header>
       <section aria-labelledby="print-workloads">
         <h3 id="print-workloads">Workload comparison</h3>

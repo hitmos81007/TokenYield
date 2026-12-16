@@ -20,6 +20,12 @@ type CsvRow = { row: number; cells: string[] };
 type CsvFile = { headers: string[]; rows: CsvRow[] };
 export type UsageFormat = "openai" | "generic";
 
+export function detectUsageFormat(headers: readonly string[]): UsageFormat {
+  const fields = headers.map(normalize);
+  return ["model", "num_model_requests", "input_tokens", "output_tokens"].every(field => fields.includes(field)) &&
+    !fields.includes("provider") && !fields.includes("provider_id") ? "openai" : "generic";
+}
+
 // All values in this bundled template are literals, never user-entered cells.
 export const usageTemplate = "provider,model,workload_name,requests,input_tokens,output_tokens\r\nopenai,gpt-6.2-sol,Support chat,10000,7500000,2500000\r\n";
 

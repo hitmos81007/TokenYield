@@ -23,9 +23,14 @@ export function reportEmail(snapshot: PublicSnapshot, url: URL) {
 }
 
 export function brevoAdapter(config: { key: string; from: string }, transport = fetch) {
-  return async (delivery: string, email: string, snapshot: PublicSnapshot, url: URL): Promise<ProviderResult> => {
+  const send = brevoTransport(config, transport);
+  return (delivery: string, email: string, snapshot: PublicSnapshot, url: URL) => send(delivery, email, reportEmail(snapshot, url));
+}
+
+export function brevoTransport(config: { key: string; from: string }, transport = fetch) {
+  return async (delivery: string, email: string, message: { subject: string; html?: string; text: string }): Promise<ProviderResult> => {
     try {
-      const { subject, html, text } = reportEmail(snapshot, url);
+      const { subject, html, text } = message;
       const response = await transport("https://api.brevo.com/v3/smtp/email", {
         method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(8000),
         headers: { "api-key": config.key, Accept: "application/json", "Content-Type": "application/json" },
