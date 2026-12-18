@@ -83,6 +83,41 @@ describe("fail-closed intake orchestration", () => {
     expect(runtime.budget.settle).toHaveBeenCalledWith(id, 100);
   });
 
+  it.each([1, 3, 5])("accepts %i workloads through the provider adapter and server validator", async count => {
+    const runtime = mocked();
+    const lines = Array.from({ length: count }, () => sample);
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ outcome: "workloads", lines }) }] } }],
+      usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, totalTokenCount: 120 },
+    }));
+    const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "ok", lines });
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["not-json", "response_json"],
+    [JSON.stringify({ candidates: "wrong envelope" }), "provider_envelope"],
+    [JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }] }), "finish_max_tokens"],
+    [JSON.stringify({ candidates: [{ finishReason: "SAFETY" }] }), "finish_safety"],
+    [JSON.stringify({ candidates: [{ finishReason: "provider-private-text" }] }), "finish_non_stop"],
+    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{not-json" }] } } }] }), "candidate_json"],
+    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"outcome":"workloads","lines":[]}' }] } }],
+      usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } }), "extraction_schema"],
+  ])("returns a 502 manual fallback with a safe diagnostic (%#)", async (body, issue) => {
+    const runtime = mocked();
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
+      const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
+      expect(response.status).toBe(502);
+      expect(response.headers.get("x-tokenyield-intake-issue")).toBe(issue);
+      expect(await response.json()).toMatchObject({ status: "fallback", code: "invalid_output" });
+      expect(warning.mock.calls).toEqual([["intake.invalid_output", issue]]);
+    } finally { warning.mockRestore(); }
+  });
+
   it("retains unknown usage, settles measured invalid output, and fails when settlement is unavailable", async () => {
     const runtime = mocked();
     runtime.provider.extract.mockResolvedValueOnce({ payload, actual: null });
