@@ -87,6 +87,33 @@ Hosted Supabase has all four reviewed migrations. Restricted grants, concurrent 
 | T09 · Regression | Local engineering checks, 153 Vitest cases, four-width local and Production browser coverage, a protected Preview and a verified historical public report. All 12 independent deployed Lighthouse samples met the assignment thresholds. Final Windows landing and report medians fell below 85 for Performance. [Test results and both audit sets](../TESTS.md) |
 | T10 · Documentation and Git | Application and review drafts pushed and deployed. Screenshots, audit findings and evidence are tracked in the README and [M4 audit](M4_AUDIT.md). |
 
+## M4C · 2026-12-16
+
+| Task | Implementation and evidence |
+|---|---|
+| T01 · Pricing uncertainty | Catalog `usd-2026-12-16.2` represents both official Astra and Sol long-context rates. Higher-price headlines and range-sensitive savings use the same engine. The previous published snapshot is immutable. |
+| T02 · Model validation | Explicit consent and unsupported-pair UI, a tested adapter and a shared atomic budget. Hydrogen plus 3.5 Flash-Lite needs 2,550,477 microUSD at documented maxima, above the $1 cap. The separate 3.5/3.1 pair needs 841,933 microUSD. The hosted ledger had 512,341 available. Live comparison stays disabled. |
+| T03 · Price-change alerts | Protected opt-in and unsubscribe passed. Hosted rollback verification passed new links, immutability, duplicate prevention and cancellation before dispatch. The authorized recipient had exhausted the 2-per-UTC-day limit. Live alert delivery and Production enrollment remain disabled. [Operations and release gates](BONUS_OPERATIONS.md) |
+| T04 · Widget | Script loader, isolated client calculator, copyable instructions and independent host browser fixture. |
+| T05 · CSV | Normalized detection recognizes the documented OpenAI activity fields. Manual mapping and generic CSV remain available. Authenticated console formats remain unverified. |
+| T06 · Aggregate analytics | UTC funnel totals enabled in Production after protected verification. Operator authorization was required and the protected sample event was kept in the sample cohort. |
+| T07–T09 · UI, security and verification | 168 unit tests across 18 files and four-width local and Production Chromium passes. Hosted migration and scoped grants confirmed. All 18 final independent mobile Lighthouse samples passed. The Windows builder sample was 83 for Performance. [Test evidence](../TESTS.md) |
+| T10 · Documentation | Architecture, pricing, prompt, deployment, metrics and unpublished launch copy updated. |
+
+**PARTIAL.** The verified core and feasible bonuses are deployed. A live model answer pair and an actual price-alert delivery remain gated. The three genuine conversations and customer-driven changes remain separate owner work.
+
+## M4D · 2026-12-16
+
+**Live Gemini comparison blocked by shared capacity.** Read-only metadata succeeded for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. The hosted ledger showed 512,341 microUSD available of the required 841,933. No inference or reservation was attempted. Earliest possible recheck is 2026-12-17 00:00 UTC (05:30 IST).
+
+**Price-alert delivery passed.** One protected notification was delivered to the separately authorized alternative inbox. The verified updated report reflects a $5.00 increase in estimated monthly savings. A repeat worker cycle sent zero duplicates and signed unsubscribe passed. Production enrollment is enabled. Scheduled catalog processing remains inactive pending version approval. [M4D checks](../TESTS.md)
+
+## Technical scope freeze · 2026-12-16
+
+Application scope and pricing code are frozen. All 168 tests passed alongside lint, type checking and production build. Live comparison remains gated. The repeat check was before the UTC-day rollover and the shared ledger could not fund the paired reservation. Earliest eligible recheck is 2026-12-17 at 00:00 UTC (05:30 IST), subject to current billing status, fresh ledger capacity and the ordinary quotas.
+
+Price-alert scheduling is configured for owner-approved catalog `usd-2026-12-16.2`. The hosted workflow passed a manual dispatch to the authenticated Production worker against an empty batch. The scheduled trigger has yet to fire since activation. [Hosted checks](../TESTS.md)
+
 ## Later gates
 
 | Milestone | State and evidence needed |

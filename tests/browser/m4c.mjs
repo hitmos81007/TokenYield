@@ -21,6 +21,7 @@ try {
   for (const width of [360, 390, 768, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
     const page = await context.newPage();
+    await page.route(base + "/api/metrics", route => route.fulfill({ status: 204, body: "" }));
     const errors = [];
     const widgetNetwork = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -37,6 +38,7 @@ try {
     await widget.getByLabel("Average input tokens").fill("750");
     await widget.getByLabel("Average output tokens").fill("250");
     await widget.getByText("$40.00", { exact: true }).waitFor();
+    if (shots && width === 390) await page.screenshot({ path: join(shots, "m4c-widget-mobile.png") });
     await widget.getByLabel("Average input tokens").fill("272001");
     await widget.getByText(/Documented rates differ/).waitFor();
     assert.deepEqual(widgetNetwork, []);
@@ -57,12 +59,6 @@ try {
     assert.ok(await page.getByRole("button", { name: "Copy embed code" }).evaluate(el => el.matches(":focus-visible")));
     assert.equal(await page.locator("html").evaluate(el => el.scrollWidth), width);
     if (shots && width === 1440) await page.screenshot({ path: join(shots, "m4c-embed-desktop.png") });
-    if (shots && width === 390) {
-      await page.goto(independent);
-      await widget.getByLabel("Model", { exact: true }).selectOption("openai-sol");
-      await widget.getByText("$50.00", { exact: true }).waitFor();
-      await page.screenshot({ path: join(shots, "m4c-widget-mobile.png") });
-    }
 
     await page.goto(base + "/alerts/unsubscribe#test-fragment");
     let acted = false;

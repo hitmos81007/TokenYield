@@ -57,6 +57,17 @@ try {
     assert.equal(await page.evaluate(() => globalThis.localStorage.getItem("tokenyield.workloads")), accepted);
 
     if ([390, 1440].includes(width)) {
+      const description = page.getByLabel("Workload description");
+      await description.fill("A changed synthetic description");
+      await page.getByText("AI intake is unavailable here.", { exact: false }).waitFor({ state: "hidden" });
+      await page.route("**/api/intake", route => route.fulfill({ json: { status: "ok", lines: [{ unexpected: true }] } }));
+      await page.getByRole("button", { name: "Extract workloads", exact: true }).click();
+      await page.getByText("The intake service returned an incomplete response.", { exact: false }).waitFor();
+      await page.getByRole("button", { name: "Continue manually", exact: true }).click();
+      assert.equal(await page.evaluate(() => globalThis.localStorage.getItem("tokenyield.workloads")), accepted);
+      await page.getByRole("button", { name: "Describe your workload", exact: true }).click();
+      await page.getByRole("button", { name: "Try example description" }).click();
+      await page.unroute("**/api/intake");
       await page.route("**/api/intake", route => route.fulfill({ json: { status: "ok", lines: [fixture] } }));
       await page.getByRole("button", { name: "Extract workloads", exact: true }).click();
       await page.getByRole("heading", { name: "Review extracted workloads" }).waitFor();

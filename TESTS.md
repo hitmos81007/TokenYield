@@ -197,3 +197,60 @@ An independent GitHub-hosted Ubuntu 24.04 runner then audited the same public de
 | Shared report | 99, 99, 99 | 99 |
 
 These are synthetic mobile lab measurements against Production. The runs from both hosts are recorded to show the measurement variability. The audit workflow lives on `codex/m4-mobile-audit`.
+
+## M4C verification · 2026-12-16
+
+The local production build, lint, strict type checking and Vitest passed. All 153 earlier tests passed, plus 15 M4C cases, for **168 cases across 18 files**. `npm audit --omit=dev` reported zero advisories in the installed production dependency set at the time of the check.
+
+| Test | Coverage |
+|---|---|
+| `tests/catalog/uncertainty.test.ts` | Exact threshold and input limits, independently checked Standard and Batch outcomes, ranges, report ledger and optional snapshot fields. |
+| `tests/intake/comparison.test.ts` | Consent and pair validation, budget and gateway failure paths, combined reservation before both requests, partial failure and unknown holds, billable reasoning and plain-text output. |
+| `tests/reports/extensions-database.test.ts` | Additive migrations, two shared request slots, ambiguous holds, confirmed subscription, immutable replacement reports, deduplication, opt-out, restricted grants and aggregate allowlist. |
+| `tests/reports/price-alerts.test.ts` | Explicit opt-in, signed tokens, notification template, duplicate suppression, $1 criterion, uncertain delivery and operator authentication. |
+| `tests/workload/usage-csv.test.ts` | Documented OpenAI header detection, generic fallback and existing CSV guard regressions. |
+| `tests/browser/m4c.mjs` | On a second origin, script-loaded iframe matches the $40 manual estimate. Chrome checks app frame denial, iframe isolation, focus, embed documentation, opt-out UX, visible repricing ranges and unsupported model comparisons at 360, 390, 768 and 1440 pixels. |
+
+The local prior browser suites also passed all four widths. Hosted Supabase applied migration `202612160001`. The service role can execute intended RPCs, with direct subscription reads denied. Anonymous comparison and authenticated-user aggregate access were denied. Protected Preview remained anonymous HTTP 302. Scoped requests verified consent, duplicate confirmation suppression, signed confirmation, unsubscribe, empty-worker handling, and a synthetic analytics event visible only to an authorized operator. The authorized Gmail already had two shared email claims for the UTC day. The test sent no email to that inbox and did not alter its quota.
+
+A separate hosted transaction verified the new report link, original snapshot equality, one notification claim per subscription/version, and the pre-dispatch unsubscribe gate. It also confirmed that the 841,933-microUSD comparison reservation was rejected by the shared ledger. The transaction rolled back. Neither the existing hold nor email allowances were reset. Production health, operator-only metrics and the original report’s 1200×630 social image passed read-only checks.
+
+The first independent M4C Lighthouse 13.8.0 mobile run measured revision `6bd8b9a` from GitHub’s hosted Ubuntu runner. All Accessibility and Best Practices samples scored 100. The first landing measurement scored 84 Performance alongside the highest observed total blocking time in that set, 480 ms. The subsequent landing samples scored 96. [Raw scores](https://github.com/hitmos81007/TokenYield/actions/runs/49708990070/job/153124561161)
+
+| Route | Performance samples | Median |
+|---|---|---:|
+| Landing | 84, 96, 96 | 96 |
+| Builder | 95, 94, 95 | 95 |
+| Model explorer | 100, 100, 100 | 100 |
+| Shared report | 100, 100, 97 | 100 |
+| Widget | 94, 94, 94 | 94 |
+| Embed documentation | 98, 99, 98 | 98 |
+
+After the widget hydration fix, the Production Chromium suite passed at 360, 390, 768, and 1440 pixels. The real independent-page widget had no console errors and reproduced the manual $40.00 estimate. The three new Production screenshots matched the checked-in captures byte for byte.
+
+The final application revision `ed27fde` passed all 18 independent mobile Lighthouse samples. The Windows workstation ran one additional sample per route. Accessibility and Best Practices were both 100 in every sample on both hosts. The Windows builder score fell below 85 with 669 ms of total blocking time, while all three independent builder samples passed. [Final independent audit](https://github.com/hitmos81007/TokenYield/actions/runs/49708990070/job/153127221665)
+
+| Route | Independent Performance | Median | Windows Performance |
+|---|---|---:|---:|
+| Landing | 92, 96, 96 | 96 | 86 |
+| Builder | 95, 95, 94 | 95 | 83 |
+| Model explorer | 100, 100, 100 | 100 | 89 |
+| Shared report | 100, 100, 100 | 100 | 87 |
+| Widget | 94, 94, 94 | 94 | 86 |
+| Embed documentation | 98, 98, 98 | 98 | 91 |
+
+## M4D verification · 2026-12-16
+
+Local lint, type checking, all 168 Vitest cases across 18 files, and the Next.js production build passed with the M4C application code. Protected Preview returned anonymous HTTP 302. Authenticated access showed alert enrollment available for verification, the comparison disabled and unauthenticated operator metrics denied.
+
+Both authorized Gemini model metadata requests returned HTTP 200 and advertised `generateContent`. Hosted Supabase reported a 1,000,000-microUSD cap with 483,533 reserved, 4,126 settled and one ambiguous hold. The 512,341 available was below the 841,933 paired reservation. No inference call was made. The authorized inbox had two recipient claims out of two and three global claims out of 25 at the preflight. No quota reset or manual release was performed.
+
+The owner authorized a different inbox with zero recipient claims. The protected test used a synthetic subscription, verified the original report (HTTP 200), rejected missing consent (HTTP 400), and accepted a signed confirmation (HTTP 200). The fixture used the signed confirmation directly to keep the real send to one notification. The approved-version worker repriced estimated monthly savings from $1,047.6038 to $1,052.6038, and the updated report returned HTTP 200. A second worker run accepted zero notifications and signed unsubscribe returned HTTP 200. Brevo's event API recorded delivery of the single notification.
+
+## Technical scope freeze · 2026-12-16
+
+Lint, strict type checking, all 168 tests in 18 files, and the production build passed on the approved application revision. The Production widget served catalog `usd-2026-12-16.2`, and health, publication, report email availability, alert enrollment and the historical public report passed smoke checks. Provider pricing provenance remains recorded in [PRICING_SOURCES.md](PRICING_SOURCES.md).
+
+At 03:55 UTC on 2026-12-16 the UTC day had yet to roll over. The hosted ledger had 512,341 microUSD available under the 1,000,000-microUSD cap with one ambiguous reservation held. Both exact Gemini Flash-Lite metadata reads returned HTTP 200 and advertised `generateContent`. The authorized pair needs 841,933 microUSD. No inference ran and Production model comparison remains disabled. A billing-status check is required before any future inference.
+
+Mohit explicitly approved the deployed catalog `usd-2026-12-16.2`. GitHub Actions stored the operator credential as an encrypted repository secret and pinned that version in `TOKENYIELD_APPROVED_CATALOG`. The read-only preflight showed an empty eligible batch, and anonymous operator access returned HTTP 404. The manually dispatched job processed the approved Production catalog with zero evaluations, sends, failures or deferred subscriptions. This verified the same job that runs on the daily schedule. The timer itself has yet to fire since activation. [Workflow evidence](https://github.com/hitmos81007/TokenYield/actions/runs/49714393745)

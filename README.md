@@ -37,6 +37,8 @@ The data in these screenshots is synthetic. The displayed estimates come from th
 |---|---|
 | ![CSV upload and review on a mobile viewport](docs/screenshots/csv-review-mobile.png) | ![Private scenario results with print and sharing controls](docs/screenshots/scenario-report-mobile.png) |
 
+The M4C captures use synthetic inputs. [Embed documentation](docs/screenshots/m4c-embed-desktop.png) · [Calculator on an independent mobile page](docs/screenshots/m4c-widget-mobile.png) · [Long-context pricing range](docs/screenshots/m4c-pricing-mobile.png)
+
 ## Decisions
 
 1. **One Next.js application.** Routes, rendering and the health endpoint share a build. Pure domain code stays independent so cost calculations remain easy to test.
