@@ -102,7 +102,7 @@ describe("fail-closed intake orchestration", () => {
     [JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }] }), "finish_max_tokens"],
     [JSON.stringify({ candidates: [{ finishReason: "SAFETY" }] }), "finish_safety"],
     [JSON.stringify({ candidates: [{ finishReason: "provider-private-text" }] }), "finish_non_stop"],
-    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{not-json" }] } } }] }), "candidate_json"],
+    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{not-json" }] } }] }), "candidate_json"],
     [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"outcome":"workloads","lines":[]}' }] } }],
       usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } }), "extraction_schema"],
   ])("returns a 502 manual fallback with a safe diagnostic (%#)", async (body, issue) => {
