@@ -83,17 +83,18 @@ describe("fail-closed intake orchestration", () => {
     expect(runtime.budget.settle).toHaveBeenCalledWith(id, 100);
   });
 
-  it.each([1, 3, 5])("accepts %i workloads through the provider adapter and server validator", async count => {
+  it.each([[1, 637], [3, 1869], [5, 3101]])("accepts %i workloads through the provider adapter and server validator", async (count, tokens) => {
     const runtime = mocked();
     const lines = Array.from({ length: count }, () => sample);
     const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
-      candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ outcome: "workloads", lines }) }] } }],
-      usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, totalTokenCount: 120 },
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ outcome: "workloads", lines }, null, 2) }] } }],
+      usageMetadata: { promptTokenCount: 100, candidatesTokenCount: tokens, totalTokenCount: 100 + tokens },
     }));
     const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "ok", lines });
     expect(transport).toHaveBeenCalledTimes(1);
+    expect(runtime.budget.settle).toHaveBeenCalledWith(expect.any(String), Math.ceil(30 + tokens * 2.5));
   });
 
   it.each([
