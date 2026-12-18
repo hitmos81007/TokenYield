@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import {
-  fallbackMessages, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION_BYTES,
+  fallbackMessages, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION_BYTES, summarizeExtractionIssues,
   type FallbackCode, type IntakeResponse,
 } from "../../domain/intake/schema";
 import { BodyLimitError, readBoundedJson } from "./body";
@@ -99,7 +99,12 @@ export async function handleIntake(request: Request, runtime: IntakeRuntime | nu
   if (extracted.failure) return fallback("unavailable", 503);
   if (usage === null) return fallback("unavailable", 503);
   const result = intakeExtractionSchema.safeParse(extracted.payload);
-  if (!result.success) return fallback("invalid_output", 502, "extraction_schema");
+  if (!result.success) {
+    const details = summarizeExtractionIssues(result.error.issues);
+    const response = fallback("invalid_output", 502, "extraction_schema");
+    response.headers.set("X-TokenYield-Intake-Schema", details);
+    return response;
+  }
   if (result.data.outcome !== "workloads") return fallback("no_workloads", 422);
   return reply({ status: "ok", lines: result.data.lines }, 200);
 }
