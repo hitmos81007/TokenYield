@@ -78,7 +78,7 @@ describe("fail-closed intake orchestration", () => {
     expect(await response.json()).toMatchObject({ status: "ok" });
     const [id, subject, maximum] = runtime.budget.reserve.mock.calls[0];
     expect(subject).toMatch(/^[a-f0-9]{64}$/);
-    expect(maximum).toBe(483533);
+    expect(maximum).toBe(488653);
     expect(runtime.budget.reserve.mock.invocationCallOrder[0]).toBeLessThan(runtime.provider.extract.mock.invocationCallOrder[0]);
     expect(runtime.budget.settle).toHaveBeenCalledWith(id, 100);
   });
@@ -181,7 +181,7 @@ describe("Gemini transport", () => {
     expect(params?.headers).toMatchObject({ "x-goog-api-key": "fixture-key" });
     const body = JSON.parse(params?.body as string);
     expect(body.tools).toBeUndefined();
-    expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", maxOutputTokens: 2048 });
+    expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", maxOutputTokens: 4096 });
     expect(body.generationConfig.responseJsonSchema.properties.outcome.enum).toEqual(["workloads", "unrelated", "ambiguous"]);
     expect(body.generationConfig.responseJsonSchema.properties.lines.items.properties.fields.properties.requests.properties.value)
       .toEqual({ type: ["integer", "null"] });

@@ -5,7 +5,7 @@ import { readBoundedJson } from "./body";
 import type { IntakeProvider } from "./service";
 
 export const INTAKE_MODEL = "gemini-3.5-flash-lite";
-export const MAX_OUTPUT_TOKENS = 2048;
+export const MAX_OUTPUT_TOKENS = 4096;
 const MODEL_INPUT_LIMIT = 1_048_576;
 const MODEL_OUTPUT_LIMIT = 65_536;
 // $0.30 and $2.50 per 1M tokens. Reserve model maxima even if reasoning

@@ -40,6 +40,17 @@ describe("structured intake validation", () => {
     expect(validate([{ ...sample, savings: 999 }])).toBe(false);
   });
 
+  it("accepts the documented quality mapping and exact internal model ID with their distinct provenance", () => {
+    const fields = { ...sample.fields, provider: given("openai"),
+      modelId: { value: "openai-sol", status: "inferred", basis: "model-alias" },
+      quality: given("capable") };
+    expect(validate([{ ...sample, fields }])).toBe(true);
+    expect(validate([{ ...sample, fields: { ...fields, modelId: { ...fields.modelId, value: "gpt-6.2-sol" } } }])).toBe(false);
+    expect(validate([{ ...sample, fields: { ...fields, quality: { value: "capable", status: "inferred", basis: "model-alias" } } }])).toBe(false);
+    expect(INTAKE_SYSTEM_PROMPT).toContain('{"value":"capable","status":"provided","basis":null}');
+    expect(INTAKE_SYSTEM_PROMPT).toContain('{"value":"openai-sol","status":"inferred","basis":"model-alias"}');
+  });
+
   it.each([
     { task: given("pricing") }, { requests: given(-1) }, { input: given(2_000_001) }, { batch: given(101) },
     { requests: given(1.5) }, { name: given("x".repeat(65)) },
