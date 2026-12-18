@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import {
-  fallbackMessages, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION_BYTES,
+  fallbackMessages, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION_BYTES, summarizeExtractionIssues,
   type FallbackCode, type IntakeResponse,
 } from "../../domain/intake/schema";
 import { BodyLimitError, readBoundedJson } from "./body";
@@ -11,11 +11,14 @@ export interface BudgetRepository {
   settle(id: string, actual: number | null): Promise<boolean>;
 }
 
+export type ProviderOutputIssue =
+  | "response_json" | "provider_envelope" | "finish_max_tokens" | "finish_safety" | "finish_non_stop" | "candidate_json";
+
 export interface IntakeProvider {
   maximumMicroUsd: number;
   extract(description: string, signal: AbortSignal): Promise<{
-    payload: unknown; actual: number | null; failure?: "invalid_output" | "unavailable";
-  }>;
+    payload: unknown; actual: number | null;
+  } & ({ failure?: "unavailable"; issue?: never } | { failure: "invalid_output"; issue: ProviderOutputIssue })>;
 }
 
 export interface IntakeRuntime {
@@ -26,12 +29,15 @@ export interface IntakeRuntime {
   provider: IntakeProvider;
 }
 
-function reply(body: IntakeResponse, status: number) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+function reply(body: IntakeResponse, status: number, issue?: ProviderOutputIssue | "extraction_schema") {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (issue) headers.set("X-TokenYield-Intake-Issue", issue);
+  return Response.json(body, { status, headers });
 }
 
-function fallback(code: FallbackCode, status: number) {
-  return reply({ status: "fallback", code, message: fallbackMessages[code] }, status);
+function fallback(code: FallbackCode, status: number, issue?: ProviderOutputIssue | "extraction_schema") {
+  if (issue) console.warn("intake.invalid_output", issue);
+  return reply({ status: "fallback", code, message: fallbackMessages[code] }, status, issue);
 }
 
 export function platformIp(request: Request, trustedVercelIngress: boolean) {
@@ -89,10 +95,16 @@ export async function handleIntake(request: Request, runtime: IntakeRuntime | nu
   const usage = actual !== null && Number.isSafeInteger(actual) && actual >= 0 && actual <= runtime.provider.maximumMicroUsd ? actual : null;
   const settled = await runtime.budget.settle(id, usage).catch(() => false);
   if (!settled) return fallback("unavailable", 503);
-  if (extracted.failure) return fallback(extracted.failure, extracted.failure === "invalid_output" ? 502 : 503);
+  if (extracted.failure === "invalid_output") return fallback("invalid_output", 502, extracted.issue);
+  if (extracted.failure) return fallback("unavailable", 503);
   if (usage === null) return fallback("unavailable", 503);
   const result = intakeExtractionSchema.safeParse(extracted.payload);
-  if (!result.success) return fallback("invalid_output", 502);
+  if (!result.success) {
+    const details = summarizeExtractionIssues(result.error.issues);
+    const response = fallback("invalid_output", 502, "extraction_schema");
+    response.headers.set("X-TokenYield-Intake-Schema", details);
+    return response;
+  }
   if (result.data.outcome !== "workloads") return fallback("no_workloads", 422);
   return reply({ status: "ok", lines: result.data.lines }, 200);
 }

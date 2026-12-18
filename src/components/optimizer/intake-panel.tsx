@@ -29,6 +29,11 @@ export function IntakePanel({ existingCount, manual, confirm }: {
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => () => controller.current?.abort(), []);
 
+  function editDescription(value: string) {
+    setDescription(value);
+    setError("");
+  }
+
   async function extract(event: FormEvent) {
     event.preventDefault();
     if (controller.current) return;
@@ -42,14 +47,18 @@ export function IntakePanel({ existingCount, manual, confirm }: {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description }), signal: request.signal,
       });
-      const data = await response.json() as IntakeResponse;
+      const data = await response.json().catch(() => null) as IntakeResponse | null;
       if (request.signal.aborted) return;
-      if (!response.ok || data.status !== "ok") {
-        setError(data.status === "fallback" ? fallbackMessages[data.code] ?? fallbackMessages.unavailable : fallbackMessages.unavailable);
+      if (!response.ok) {
+        setError(data?.status === "fallback" ? fallbackMessages[data.code] ?? fallbackMessages.unavailable : fallbackMessages.unavailable);
         return;
       }
-      const parsed = intakeExtractionSchema.safeParse({ outcome: "workloads", lines: data.lines });
-      if (!parsed.success) { setError(fallbackMessages.invalid_output); return; }
+      const parsed = intakeExtractionSchema.safeParse({ outcome: "workloads", lines: data?.status === "ok" ? data.lines : undefined });
+      if (!parsed.success) {
+        console.warn("intake.invalid_output", "client_schema");
+        setError(fallbackMessages.invalid_output);
+        return;
+      }
       setReviews(parsed.data.lines.map(extraction => ({ extraction, line: draftFromExtraction(extraction, crypto.randomUUID()) })));
       setDescription("");
       setValidate(false);
@@ -122,13 +131,13 @@ export function IntakePanel({ existingCount, manual, confirm }: {
     <form onSubmit={extract} className="report-stack">
       <div className="opt-field"><label htmlFor="intake-description">Workload description</label>
         <textarea id="intake-description" aria-describedby="intake-privacy intake-count" maxLength={MAX_DESCRIPTION}
-          value={description} onChange={event => setDescription(event.target.value)} placeholder={example} rows={7} disabled={loading} />
+          value={description} onChange={event => editDescription(event.target.value)} placeholder={example} rows={7} disabled={loading} />
         <div className="workspace-tools"><small id="intake-privacy">Use generic workload names. If available, extraction sends this text to Google Gemini. Leave out secrets, personal data and production prompts.</small>
           <small id="intake-count">{description.length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()}</small></div>
       </div>
       <div className="toolbar">
         <button type="submit" className="action action--primary" disabled={loading}>{loading ? "Extracting workloads…" : "Extract workloads"} <ArrowRight size={17} /></button>
-        <button type="button" className="action action--secondary" disabled={loading} onClick={() => setDescription(example)}><FileText size={17} /> Try example description</button>
+        <button type="button" className="action action--secondary" disabled={loading} onClick={() => editDescription(example)}><FileText size={17} /> Try example description</button>
         {loading && <button type="button" className="action action--secondary" onClick={() => { controller.current?.abort(); setError("Extraction cancelled. Your existing manual draft is available."); }}>Cancel extraction</button>}
         <button type="button" className="action action--secondary" onClick={manual}><Pencil size={17} /> Continue manually</button>
       </div>

@@ -5,7 +5,7 @@ import { readBoundedJson } from "./body";
 import type { IntakeProvider } from "./service";
 
 export const INTAKE_MODEL = "gemini-3.5-flash-lite";
-export const MAX_OUTPUT_TOKENS = 2048;
+export const MAX_OUTPUT_TOKENS = 4096;
 const MODEL_INPUT_LIMIT = 1_048_576;
 const MODEL_OUTPUT_LIMIT = 65_536;
 // $0.30 and $2.50 per 1M tokens. Reserve model maxima even if reasoning
@@ -58,19 +58,31 @@ export function geminiProvider(key: string, transport = fetch): IntakeProvider {
         void response.body?.cancel().catch(() => undefined);
         return { payload: null, actual: null, failure: "unavailable" };
       }
-      const raw = await readBoundedJson(response.body, MAX_PROVIDER_BYTES).catch(() => null);
+      let raw: unknown;
+      try {
+        raw = await readBoundedJson(response.body, MAX_PROVIDER_BYTES);
+      } catch {
+        signal.throwIfAborted();
+        return { payload: null, actual: null, failure: "invalid_output", issue: "response_json" };
+      }
       signal.throwIfAborted();
       const envelope = reply.safeParse(raw);
       const actual = envelope.success ? measuredCost(envelope.data.usageMetadata) : null;
       const candidate = envelope.success ? envelope.data.candidates?.[0] : undefined;
       const parts = candidate?.content?.parts;
-      if (candidate?.finishReason !== "STOP" || !parts?.length || parts.some(part => part.thought || !part.text)) {
-        return { payload: null, actual, failure: "invalid_output" };
+      if (!candidate) return { payload: null, actual, failure: "invalid_output", issue: "provider_envelope" };
+      if (candidate.finishReason !== "STOP") {
+        const issue = candidate.finishReason === "MAX_TOKENS" ? "finish_max_tokens" :
+          candidate.finishReason === "SAFETY" ? "finish_safety" : "finish_non_stop";
+        return { payload: null, actual, failure: "invalid_output", issue };
+      }
+      if (!parts?.length || parts.some(part => part.thought || !part.text)) {
+        return { payload: null, actual, failure: "invalid_output", issue: "provider_envelope" };
       }
       try {
         return { payload: JSON.parse(parts.map(part => part.text).join("")) as unknown, actual };
       } catch {
-        return { payload: null, actual, failure: "invalid_output" };
+        return { payload: null, actual, failure: "invalid_output", issue: "candidate_json" };
       }
     },
   };

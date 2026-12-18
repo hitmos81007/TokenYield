@@ -76,6 +76,19 @@ export const intakeExtractionSchema = providerSchema.superRefine(({ outcome, lin
 
 export type Extraction = z.infer<typeof intakeExtractionSchema>;
 export type ExtractedLine = z.infer<typeof intakeLineSchema>;
+
+export function summarizeExtractionIssues(issues: readonly { code: string; path: PropertyKey[] }[]) {
+  // An unrecognized property name can itself contain private provider output.
+  // Record only recognized schema paths and fixed issue codes.
+  const safeKeys = new Set(["outcome", "lines", "fields", "advanced", "candidates",
+    "value", "status", "basis", ...Object.keys(fields.shape), ...Object.keys(advanced.shape)]);
+  const codes = new Set(["invalid_type", "invalid_value", "too_big", "too_small", "unrecognized_keys", "custom"]);
+  return [...new Set(issues.map(({ code, path }) => {
+    const field = path.map(key => typeof key === "number" ? "#" :
+      typeof key === "string" && safeKeys.has(key) ? key : "?").join(".");
+    return `${field || "root"}:${codes.has(code) ? code : "other"}`;
+  }))].slice(0, 8).join(",");
+}
 function decoderShape(schema: JSONSchema._JSONSchema): JSONSchema._JSONSchema {
   if (typeof schema === "boolean") return schema;
   if (schema.anyOf?.length === 2 && schema.anyOf.some(option => option.type === "null")) {

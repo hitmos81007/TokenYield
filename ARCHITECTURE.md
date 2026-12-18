@@ -70,7 +70,7 @@ The manual draft remains editable after a review or provider failure. Every bar,
 
 ### Cost and latency bounds
 
-Intake allows at most 4,000 description characters, 24,576 body bytes, five extracted workloads and 2,048 requested output tokens. It makes a single provider request within a 12-second deadline. Before the call, the database locks a UTC-day budget row, checks the hourly IP and daily request quotas and reserves 483,533 microUSD. That amount values the model's full documented input limit, full model output ceiling for reasoning, and the requested visible-output budget at paid rates. Unknown usage retains the reservation. PostgreSQL validates the configured limit of at most $5/day.
+Intake allows at most 4,000 description characters, 24,576 body bytes, five extracted workloads and 4,096 requested output tokens. It makes a single provider request within a 12-second deadline. Before the call, the database locks a UTC-day budget row, checks the hourly IP and daily request quotas and reserves 488,653 microUSD. That amount values the model's full documented input limit, full model output ceiling for reasoning, and the requested visible-output budget at paid rates. Unknown usage retains the reservation. PostgreSQL validates the configured limit of at most $5/day.
 
 The $1 operational intake cap has been verified with hosted PostgreSQL and a dedicated Gemini project with billing disabled. The absolute configuration ceiling is $5. The [operations notes](docs/INTAKE_OPERATIONS.md) describe the setup and limits.
 

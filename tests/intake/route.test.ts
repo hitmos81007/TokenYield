@@ -78,9 +78,45 @@ describe("fail-closed intake orchestration", () => {
     expect(await response.json()).toMatchObject({ status: "ok" });
     const [id, subject, maximum] = runtime.budget.reserve.mock.calls[0];
     expect(subject).toMatch(/^[a-f0-9]{64}$/);
-    expect(maximum).toBe(483533);
+    expect(maximum).toBe(488653);
     expect(runtime.budget.reserve.mock.invocationCallOrder[0]).toBeLessThan(runtime.provider.extract.mock.invocationCallOrder[0]);
     expect(runtime.budget.settle).toHaveBeenCalledWith(id, 100);
+  });
+
+  it.each([[1, 637], [3, 1869], [5, 3101]])("accepts %i workloads through the provider adapter and server validator", async (count, tokens) => {
+    const runtime = mocked();
+    const lines = Array.from({ length: count }, () => sample);
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ outcome: "workloads", lines }, null, 2) }] } }],
+      usageMetadata: { promptTokenCount: 100, candidatesTokenCount: tokens, totalTokenCount: 100 + tokens },
+    }));
+    const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "ok", lines });
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(runtime.budget.settle).toHaveBeenCalledWith(expect.any(String), Math.ceil(30 + tokens * 2.5));
+  });
+
+  it.each([
+    ["not-json", "response_json"],
+    [JSON.stringify({ candidates: "wrong envelope" }), "provider_envelope"],
+    [JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }] }), "finish_max_tokens"],
+    [JSON.stringify({ candidates: [{ finishReason: "SAFETY" }] }), "finish_safety"],
+    [JSON.stringify({ candidates: [{ finishReason: "provider-private-text" }] }), "finish_non_stop"],
+    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{not-json" }] } }] }), "candidate_json"],
+    [JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"outcome":"workloads","lines":[]}' }] } }],
+      usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } }), "extraction_schema"],
+  ])("returns a 502 manual fallback with a safe diagnostic (%#)", async (body, issue) => {
+    const runtime = mocked();
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
+      const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
+      expect(response.status).toBe(502);
+      expect(response.headers.get("x-tokenyield-intake-issue")).toBe(issue);
+      expect(await response.json()).toMatchObject({ status: "fallback", code: "invalid_output" });
+      expect(warning.mock.calls).toEqual([["intake.invalid_output", issue]]);
+    } finally { warning.mockRestore(); }
   });
 
   it("retains unknown usage, settles measured invalid output, and fails when settlement is unavailable", async () => {
@@ -146,7 +182,7 @@ describe("Gemini transport", () => {
     expect(params?.headers).toMatchObject({ "x-goog-api-key": "fixture-key" });
     const body = JSON.parse(params?.body as string);
     expect(body.tools).toBeUndefined();
-    expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", maxOutputTokens: 2048 });
+    expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", maxOutputTokens: 4096 });
     expect(body.generationConfig.responseJsonSchema.properties.outcome.enum).toEqual(["workloads", "unrelated", "ambiguous"]);
     expect(body.generationConfig.responseJsonSchema.properties.lines.items.properties.fields.properties.requests.properties.value)
       .toEqual({ type: ["integer", "null"] });
