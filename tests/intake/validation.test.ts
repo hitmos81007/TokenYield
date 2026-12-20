@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  draftFromExtraction, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION, MAX_INTAKE_LINES, providerResponseJsonSchema,
+  draftFromExtraction, intakeExtractionSchema, intakeRequestSchema, MAX_DESCRIPTION, MAX_INTAKE_LINES, providerResponseJsonSchema, summarizeExtractionIssues,
 } from "../../src/domain/intake/schema";
 import { INTAKE_CATALOG, INTAKE_SYSTEM_PROMPT, intakeUserPrompt } from "../../src/domain/intake/prompt";
 import { validateDraft } from "../../src/domain/workload/draft";
@@ -38,6 +38,29 @@ describe("structured intake validation", () => {
     expect(validate([{ ...sample, fields: { ...sample.fields, requests: { ...unknown, value: 31 } } }])).toBe(false);
     expect(validate([{ ...sample, fields: { ...sample.fields, task: { value: "chat", status: "inferred", basis: null } } }])).toBe(false);
     expect(validate([{ ...sample, savings: 999 }])).toBe(false);
+  });
+
+  it("accepts the documented quality mapping and exact internal model ID with their distinct provenance", () => {
+    const fields = { ...sample.fields, provider: given("openai"),
+      modelId: { value: "openai-sol", status: "inferred", basis: "model-alias" },
+      quality: given("capable") };
+    expect(validate([{ ...sample, fields }])).toBe(true);
+    expect(validate([{ ...sample, fields: { ...fields, modelId: { ...fields.modelId, value: "gpt-6.2-sol" } } }])).toBe(false);
+    expect(validate([{ ...sample, fields: { ...fields, quality: { value: "capable", status: "inferred", basis: "model-alias" } } }])).toBe(false);
+    expect(INTAKE_SYSTEM_PROMPT).toContain('{"value":"capable","status":"provided","basis":null}');
+    expect(INTAKE_SYSTEM_PROMPT).toContain('{"value":"openai-sol","status":"inferred","basis":"model-alias"}');
+  });
+
+  it("omits unknown paths and values from schema diagnostics", () => {
+    const forbidden = "sensitive example value";
+    const result = intakeExtractionSchema.safeParse({ outcome: "workloads", lines: [{
+      ...sample, fields: { ...sample.fields, quality: given(forbidden), [forbidden]: forbidden },
+    }] });
+    if (result.success) throw new Error("Unsafe fixture unexpectedly passed");
+    const diagnostic = summarizeExtractionIssues(result.error.issues);
+    expect(diagnostic).toContain("lines.#.fields.quality.value:invalid_value");
+    expect(diagnostic).not.toContain(forbidden);
+    expect(summarizeExtractionIssues([{ code: forbidden, path: [forbidden] }])).toBe("?:other");
   });
 
   it.each([
