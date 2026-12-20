@@ -16,7 +16,7 @@ Existing report enablement, trusted ingress, Supabase credentials, email sender 
 
 ## Model answer comparison
 
-The lab shows the exact workload endpoints and offers manual paste-and-compare when their live pair is unavailable. The Gemini 3.5 Flash-Lite and Gemini 3.1 Flash-Lite adapter uses documented Standard paid-equivalent pricing. The latter is absent from the deployed pricing catalog, so the pair cannot be offered for a deployed workload. Google can reuse free-tier data. Only synthetic or public prompts are appropriate for a protected operator verification.
+The lab shows the exact workload endpoints and offers manual paste-and-compare when their live pair is unavailable. The Gemini 3.5 Flash-Lite and Gemini 3.1 Flash-Lite adapter uses documented Standard paid-equivalent pricing. Both endpoints are present in catalog `usd-2026-12-20.1`. The 3.1 placement applies only to routine classification and requires an economy quality setting for full replacement. Google can reuse free-tier data. Use only synthetic or public prompts for protected verification.
 
 At the full input and output limits, Hydrogen alone exceeds the operational cap. Counting the supplied text does not provide an authoritative upper bound on all provider-billed input. The shared DB reservation rejects such a pair before inference. The 3.5/3.1 pair also needs 841,933 microUSD available on the same UTC ledger. The app never retries an ambiguous request and retains the hold if measured usage is incomplete. Review the [provider prices](https://aistudio.google.com/docs/pricing) and [token documentation](https://aistudio.google.com/docs/tokens) before changing models or bounds.
 
@@ -28,7 +28,7 @@ Groq documents $0.04 per audio hour with a ten-second billing minimum, 25 MB att
 
 Each call reserves 334 microUSD within the shared $1 UTC-day ledger. The transaction also limits recording to three calls per hashed client per UTC day and 25 globally, for a maximum dedicated paid-equivalent allowance of 8,350 microUSD. Successful calls account for the full conservative bound. Timeouts and unclear provider responses retain it. No automatic retry is sent.
 
-Provision `GROQ_TRANSCRIPTION_API_KEY` on the protected Preview branch. Apply the additive migration `202612200001` and verify roles, counters and the shared ledger. Set `TRANSCRIPTION_ENABLED=true` and `TRANSCRIPTION_PREVIEW_TEST=true` on that branch for a consenting owner's synthetic recording. The Preview test flag is ignored in Production. Production activation requires `TRANSCRIPTION_VERIFIED=true` after verification and release approval.
+Provision `GROQ_TRANSCRIPTION_API_KEY` on each intended environment as a sensitive variable. The additive migration `202612200001` was applied and verified on hosted Supabase. Preview testing uses the branch-scoped `TRANSCRIPTION_ENABLED=true` and `TRANSCRIPTION_PREVIEW_TEST=true` flags. Production uses `TRANSCRIPTION_ENABLED=true` and `TRANSCRIPTION_VERIFIED=true` following the owner's physical Preview test. The Preview test flag has no Production scope.
 
 ## Price changes
 
