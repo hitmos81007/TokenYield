@@ -116,7 +116,9 @@ Price-alert scheduling is configured for owner-approved catalog `usd-2026-12-16.
 
 ## Results workspace · 2026-12-20
 
-The private report now provides six state-preserving views, compact workload disclosures, adjacent scenario controls and outcomes, scoped manual answer comparison, and an optional browser dictation review. All 185 unit tests and six four-width browser suites passed locally with the production build. [Verification](../TESTS.md#results-workspace--2026-12-20)
+The private report now provides six state-preserving views, compact workload disclosures, adjacent scenario controls and outcomes, scoped manual answer comparison, and an optional browser dictation review. All 185 unit tests and six four-width browser suites passed locally with the production build. Protected Preview passed, [PR #3](https://github.com/hitmos81007/TokenYield/pull/3) merged, and application revision `cf809c3` passed main-branch CI and four-width Production smoke. [Verification](../TESTS.md#results-workspace--2026-12-20)
+
+All 18 independent Production mobile Lighthouse samples met 85 / 90 / 90. Two Windows performance samples fell below 85 and are recorded alongside the independent results. Physical microphone transcription and live model comparison were not exercised.
 
 ## Later gates
 

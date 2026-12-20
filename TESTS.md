@@ -280,3 +280,20 @@ Local lint, type checking, production build and all 185 Vitest tests across 18 f
 `tests/browser/workspace.mjs` uses the student's supplied workload quantities as a controlled structured fixture. The standard-price baseline is $42.26 per month, or $9,490.76 after appending three labelled examples. The test verifies six private print rows, a fixed baseline under a conservative scenario, keyboard tab navigation, no horizontal overflow, detail disclosure and preserved manual validation text. The simulated browser recognition API verifies cancel, permission denial, stop, editable review and submission only after the separate extraction action. Physical microphone transcription and live model answer comparison were outside this verification. No live Gemini inference or email was initiated by these browser tests.
 
 [Workspace audit and accessibility notes](docs/RESULTS_WORKSPACE.md) · [Workspace screenshots](README.md#private-results-workspace)
+
+Protected Preview revision `99363b1` returned HTTP 302 to anonymous users. In signed-in Chrome the bundled example retained its $9,448.50 monthly baseline under a preset change and showed manual validation for the unsupported model pair. [PR #3](https://github.com/hitmos81007/TokenYield/pull/3) passed hosted CI and merged. Vercel served application revision `cf809c3` as Production, and its [main-branch CI](https://github.com/hitmos81007/TokenYield/actions/runs/50621851169) passed.
+
+Production Chrome passed at all four widths. Checks covered keyboard focus and tab selection, closed workload details, no horizontal overflow across all six views, fixed scenario baseline, manual comparison fallback, three-row print, the model explorer, and an existing public report with a PNG preview. Health returned HTTP 200 and blank intake returned HTTP 400 before provider use. The live comparison availability endpoint returned `enabled: false`.
+
+Windows Lighthouse 13.8.0 mobile samples, in Performance / Accessibility / Best Practices order, were 91 / 100 / 100 for landing, 83 / 100 / 100 for builder, 91 / 100 / 100 for the model explorer and 82 / 100 / 100 for the public report. Builder and report fell below 85 in these samples, with 708 ms and 701 ms of total blocking time respectively. Their root document responses took 40 ms and 50 ms.
+
+The [independent Ubuntu audit](https://github.com/hitmos81007/TokenYield/actions/runs/49708990070/attempts/2) ran Lighthouse 13.8.0 against the same Production release. All 18 samples met the assignment thresholds. Accessibility and Best Practices were 100 in every run. Performance readings and medians were:
+
+| Route | Performance readings | Median |
+| --- | --- | --- |
+| Landing | 92, 96, 96 | 96 |
+| Builder | 95, 95, 94 | 95 |
+| Model explorer | 100, 100, 100 | 100 |
+| Shared report | 100, 100, 100 | 100 |
+| Widget | 94, 94, 94 | 94 |
+| Embed docs | 98, 98, 98 | 98 |

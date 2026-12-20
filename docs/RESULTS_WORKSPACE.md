@@ -15,6 +15,8 @@ The public deployment at revision `25304ba` was inspected in Chrome at 390px usi
 
 The report tabs preserve scenario settings, expanded items and manual answer text while switching views. Arrow keys move between tabs. Home and End jump to the first and last tab. The selected tab advances into its panel with Tab. Printing uses the active scenario and includes the full workload list from any view.
 
+The inactive tab label on white has a 7.73:1 contrast ratio. The selected label on its light emerald background has a 7.29:1 ratio. The emerald keyboard outline against white has a 5.48:1 ratio, and keyboard focus was observed during browser verification.
+
 ## Intake and draft handling
 
 Existing manual, AI and CSV inputs use the same draft. Confirm AI and CSV additions or replacements after reviewing the extracted values. Loading examples offers explicit append and replace options for a nonempty draft.
