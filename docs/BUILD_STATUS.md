@@ -126,6 +126,8 @@ The bounded WAV capture and Groq consent path, atomic transcription quotas, and 
 
 Initial [provider research](PROVIDER_EXPANSION.md) records official tariffs and constraints for follow-up. The catalog and general API estimator remain outside this Preview. The API cost workspace is deferred to protect the assignment release.
 
+M7 voice shipped through [PR #4](https://github.com/hitmos81007/TokenYield/pull/4). The owner completed the physical recording-to-report flow in protected Preview. Production Groq and Gemini both returned HTTP 200 and settled in the shared ledger. The controlled review and calculation flow passed on the deployed build. [Release verification](M7_VOICE_VERIFICATION.md)
+
 ## Later gates
 
 | Milestone | State and evidence needed |
