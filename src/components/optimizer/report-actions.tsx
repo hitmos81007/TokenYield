@@ -11,7 +11,7 @@ export function ConversionPanel({ report, meterline }: { report: OptimizationRep
       <p><a className="source-link" href="#report-sharing">Explore call interest</a> for the fictional assignment demonstration.</p>
     </div> : band === "efficient" ? <div><p className="small-label">Savings assessment</p><h2 id="meterline-heading">Price-drop interest</h2>
       <p>The modeled opportunity is below $50/month. Your current setup is relatively efficient under these assumptions.</p>
-      <p><a className="source-link" href="#report-sharing">Explore price-drop interest</a>. This demonstration does not monitor prices or send alerts.</p>
+      <p><a className="source-link" href="#report-sharing">Explore price-drop interest and alert options</a> after previewing the shareable report.</p>
     </div> : <div><p className="small-label">Private report</p><h2 id="meterline-heading">Save and share this analysis</h2>
       <p>This report is private in your current tab. Preview exactly what a shared link would publish below.</p></div>}
     {meterline && <dl><div><dt>Optimized before discount</dt><dd>{usd(report.optimized)}</dd></div>
@@ -31,7 +31,7 @@ export function Playbook({ report }: { report: OptimizationReport }) {
     <ol className="playbook-list">{actions.map((action, index) =>
       <li key={action.key} className="opt-card playbook-step">
         <div className="playbook-order">{index + 1}</div>
-        <div><h3>{action.title}</h3><p>Effort {action.effort.toLowerCase()} · Risk {action.risk.toLowerCase()}</p></div>
+        <div><h3>{action.title}</h3><p>{action.key === "substitution" || action.key === "routing" ? "Evaluate before migrating" : "Check billing eligibility"} · Effort {action.effort.toLowerCase()} · Risk {action.risk.toLowerCase()}</p></div>
         <strong>{action.savings.lt(0) ? `Adds ${usd(action.savings.abs())}/mo` : `Saves ${usd(action.savings)}/mo`}</strong>
         <dl><div><dt>Before implementation</dt><dd>{action.prerequisite}</dd></div>
           <div><dt>How to validate</dt><dd>{action.validation}</dd></div></dl>

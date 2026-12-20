@@ -140,8 +140,10 @@ function Builder() {
           </div>
         </div>
         {confirm && <div className="opt-notice" role="status">
-          <p>{confirm === "example" ? "Replace the draft with three synthetic workloads. Estimates use published rates." : "Clear every workload in your local draft?"}</p>
+          <p>{confirm === "example" ? "The three example workloads are synthetic. Add them to keep your draft, or replace the draft explicitly." : "Clear every workload in your local draft?"}</p>
           <div className="toolbar">
+            {confirm === "example" && hasDraft && <button type="button" className="action action--secondary" disabled={lines.length + exampleLines().length > MAX_WORKLOADS}
+              onClick={() => { update([...lines, ...exampleLines().map(line => ({ ...line, id: crypto.randomUUID() }))]); setConfirm(null); }}>Add examples to draft</button>}
             <button type="button" className="action action--primary" onClick={() => {
               update(confirm === "example" ? exampleLines() : [blankLine(crypto.randomUUID(), "Workload 1")]);
               setValidate(false);
@@ -170,7 +172,7 @@ function Builder() {
         <p className="summary-amount financial-value" data-testid="live-estimate">{valid.length > 0 ? usd(total) : "—"}</p>
         <p className="opt-muted">{valid.length === lines.length ? "Uses published rates and the current billing mode you selected." : `${valid.length} of ${lines.length} workloads ready. Complete every line to compare.`}</p>
         <ul className="summary-lines">
-          {lines.map(line => <li key={line.id}><span>{line.name.trim() || "Untitled workload"}</span>
+          {lines.map(line => <li key={line.id}><span>{line.name.trim() || "Untitled workload"}{line.sample && " · Example"}</span>
             <strong>{estimates.has(line.id) ? usd(estimates.get(line.id)!) : "Incomplete"}</strong></li>)}
         </ul>
         {validate && valid.length !== lines.length && <p className="field-error" role="alert">Review the highlighted workload fields.</p>}

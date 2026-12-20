@@ -284,3 +284,44 @@
 }
 .validation-answers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
 .validation-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.workspace-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .25rem;
+  padding: .35rem;
+  background: var(--surface, #fff);
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+}
+.workspace-tabs button {
+  min-height: 42px;
+  padding: .35rem .5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #52525b;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.workspace-tabs button[aria-selected="true"] { background: #ecfdf5; border-color: #a7d9c5; color: #065f46; }
+.workspace-panel, .workspace-overview > *, .scenario-layout > * { min-width: 0; }
+.workspace-panel[hidden] { display: none; }
+.workspace-overview, .scenario-layout, .voice-review, .voice-input { display: grid; gap: .9rem; }
+.workspace-overview .report-chart { margin: 0; }
+.workspace-overview .report-chart:not(figure) > button { justify-self: start; }
+.scenario-layout { align-items: start; }
+.scenario-layout .scenario-snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scenario-advanced, .scenario-advanced .scenario-control { grid-column: 1 / -1; }
+.scenario-advanced .scenario-control { margin-top: .9rem; }
+.voice-input textarea, .validation-answers textarea { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.workload-result summary p, .workload-result summary small { color: #52525b; overflow-wrap: anywhere; font-size: .8rem; }
+@media (min-width: 768px) {
+  .workspace-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .workspace-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .scenario-layout { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .scenario-layout .scenario-snapshot { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; }
+  .scenario-layout .scenario-fields { grid-column: 1; grid-row: 1; }
+}

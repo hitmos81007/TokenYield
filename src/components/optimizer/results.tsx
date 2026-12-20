@@ -10,16 +10,18 @@ import { pricingSensitivity } from "@/domain/pricing/uncertainty";
 import { providerNames } from "@/domain/pricing/schema";
 import { qualityEvidence } from "@/domain/quality/placements";
 import { acceptWorkloads, type OptimizationReport } from "@/domain/engine/optimize";
-import { evidenceType } from "@/domain/engine/report-view";
+import { evidenceType, playbookFor } from "@/domain/engine/report-view";
 import { presetProposals, type Preset } from "@/domain/engine/scenarios";
 import { priceBandFor } from "@/domain/pricing/schema";
 import { readDraft, REPORT_BASELINE_NOTE, REPORT_KEY, validateDraft } from "@/domain/workload/draft";
-import { routingReason, taskLabels, type Workload } from "@/domain/workload/workload";
+import { qualityLabels, routingReason, taskLabels, type Workload } from "@/domain/workload/workload";
 import { usd, volume } from "./format";
 import { FinancialCharts } from "./financial-charts";
 import { ScenarioLab } from "./scenario-lab";
 import { ConversionPanel, Playbook } from "./report-actions";
 import { PublishReport } from "./publish-report";
+import { ReportPanel, ReportTabs, type ReportView } from "./report-tabs";
+import { percent } from "./waterfall";
 
 const subscribe = () => () => {};
 const client = () => true;
@@ -69,9 +71,11 @@ function LineDetails({ line }: { line: Line }) {
         ? `Keep ${line.model.name} and apply the lower-cost billing modes shown below.`
         : `Keep ${line.model.name}. No evaluated strategy reduces the current estimate.`;
   return (
-    <details className="opt-card workload-result" open>
+    <details className="opt-card workload-result">
       <summary>
-        <div><span className="small-label">{taskLabels[line.line.task]}{line.line.sample && " · Example"}</span><h3>{line.line.name}</h3></div>
+        <div><span className="small-label">{taskLabels[line.line.task]} · {line.line.sample ? "Example" : "Your workload"}</span><h3>{line.line.name}</h3>
+          <p>{line.model.name} → {selected.strategy === "retain" ? "Keep model" : selected.strategy === "route" ? `Route to ${option.name}` : `Switch to ${option.name}`}</p>
+          <small>{qualityLabels[line.line.quality]}</small></div>
         <span className="result-saved">{usd(line.savings)} saved/mo</span><ChevronDown size={18} aria-hidden="true" />
       </summary>
       <div className="workload-result-body">
@@ -132,8 +136,10 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
   const [preset, setPreset] = useState<Preset>("expected");
   const [proposals, setProposals] = useState(analysis.original);
   const [printing, setPrinting] = useState(false);
+  const [view, setView] = useState<ReportView>("overview");
   const [validation, setValidation] = useState(false);
   const printButton = useRef<HTMLButtonElement>(null);
+  const workspaceStart = useRef<HTMLDivElement>(null);
   const recorded = useRef(false);
   useEffect(() => {
     if (recorded.current) return;
@@ -153,10 +159,18 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
   const pricingRange = useMemo(() => pricingSensitivity(analysis.workloads, proposals, report, catalog, qualityEvidence),
     [analysis.workloads, proposals, report]);
   const changedQuality = proposals.filter((proposal, index) => proposal.quality !== analysis.original[index].quality).length;
+  const topAction = playbookFor(report).filter(action => action.savings.gt(0)).sort((a, b) => b.savings.cmp(a.savings))[0];
   function choosePreset(value: Preset) {
     setPreset(value);
     if (value !== "custom") setProposals(presetProposals(analysis.original, value));
     if (value === "expected") setMeterline(false);
+  }
+  function chooseView(next: ReportView) {
+    if (next === view) return;
+    if (workspaceStart.current && workspaceStart.current.getBoundingClientRect().bottom < 0) {
+      workspaceStart.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    setView(next);
   }
   const figures = [
     { label: "Current monthly", value: usd(report.current) },
@@ -165,8 +179,8 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
     { label: "Annual potential", value: usd(report.annual), positive: true },
   ];
   return (
-    <div className="report-stack">
-      <div className="report-meta">
+    <div className="report-stack workspace">
+      <div className="report-meta" ref={workspaceStart}>
         <div className="toolbar">
           {onBack ? <button className="action action--secondary" onClick={onBack}><ArrowLeft size={16} /> Edit workloads</button>
             : <Link href="/optimize" className="action action--secondary"><ArrowLeft size={16} /> Edit workloads</Link>}
@@ -176,6 +190,11 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
         </div>
         <p>Private preview · {report.lines.length} {report.lines.length === 1 ? "workload" : "workloads"} · Pricing checked {catalog.checked} · {report.pricingVersion}</p>
       </div>
+      <ReportTabs view={view} select={chooseView} />
+      {printing && <PrintReport report={report} meterline={meterline} scenario={preset[0].toUpperCase() + preset.slice(1)}
+        pricingNote={pricingRange ? `OpenAI’s published rates differ. Estimated monthly savings across the documented rates are ${usd(pricingRange.savings.low)}–${usd(pricingRange.savings.high)}.` : undefined}
+        checked={catalog.checked} close={() => { setPrinting(false); printButton.current?.focus(); }} />}
+      <ReportPanel id="overview" active={view}>
       <section aria-label="Estimated expenditure" className="report-metrics">
         {figures.map(figure => <div className={`opt-card metric${figure.positive ? " metric-positive" : ""}`} key={figure.label}>
           <h2>{figure.label}</h2><p className="financial-value">{figure.value}</p>
@@ -194,36 +213,50 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
         {" "}Validate the candidates on your production workload before switching.
         {changedQuality > 0 && ` Proposed quality changed for ${changedQuality} ${changedQuality === 1 ? "workload" : "workloads"}.`}
       </p>
-      <nav className="report-jumps" aria-label="Report sections">
-        <a href="#financial-diagnosis">Financial diagnosis</a><a href="#scenario">Scenario lab</a>
-        <a href="#detail-heading">Workload breakdown</a><a href="#playbook">Playbook</a><a href="#report-sharing">Share and email</a>
-      </nav>
-      {printing && <PrintReport report={report} meterline={meterline} scenario={preset[0].toUpperCase() + preset.slice(1)}
-        pricingNote={pricingRange ? `OpenAI’s published rates differ. Estimated monthly savings across the documented rates are ${usd(pricingRange.savings.low)}–${usd(pricingRange.savings.high)}.` : undefined}
-        checked={catalog.checked} close={() => { setPrinting(false); printButton.current?.focus(); }} />}
+      <div className="workspace-overview">
+        <figure className="opt-card report-chart"><figcaption><h2>Monthly spend before and after</h2></figcaption>
+          {([["Current", report.current], ["Optimized", report.optimized]] as const).map(([label, amount]) =>
+            <div className="bar-row" key={label}><span>{label}</span><span aria-hidden="true" className={label === "Optimized" ? "report-track improved" : "report-track"}><i style={{ width: `${percent(amount, report.current)}%` }} /></span><strong>{usd(amount)}</strong></div>)}
+        </figure>
+        <section className="opt-card report-chart"><h2>Highest-impact action</h2>
+          {topAction ? <><p><strong>{topAction.title}</strong> · {usd(topAction.savings)}/mo marginal savings</p>
+            <button type="button" className="action action--secondary" onClick={() => { chooseView("actions"); document.getElementById("report-tab-actions")?.focus(); }}>Open action plan</button></> :
+            <p>No selected change reduces the accepted bill under these assumptions.</p>}
+        </section>
+      </div>
       <ConversionPanel report={report} meterline={meterline} />
       <PublishReport key={JSON.stringify([proposals, meterline])} lines={analysis.workloads} proposals={proposals} meterline={meterline} report={report} />
-      <FinancialCharts report={report} meterline={meterline} />
+      </ReportPanel>
+      <ReportPanel id="scenario" active={view}>
       <ScenarioLab report={report} expected={expected} proposals={proposals} original={analysis.original} preset={preset}
         meterline={meterline} setMeterline={setMeterline} selectPreset={choosePreset}
         change={(index, proposal) => {
           setPreset("custom");
           setProposals(values => values.map((value, position) => position === index ? proposal : value));
         }} />
+      <FinancialCharts report={report} meterline={meterline} />
+      </ReportPanel>
+      <ReportPanel id="workloads" active={view}>
       <section className="report-stack" aria-labelledby="detail-heading">
         <div className="report-section-heading"><h2 id="detail-heading">Workload breakdown</h2><p>Per-line strategy, assumptions and provider sources.</p></div>
         {report.lines.map(line => <LineDetails key={line.line.id} line={line} />)}
       </section>
+      </ReportPanel>
+      <ReportPanel id="actions" active={view}>
       <Playbook report={report} />
+      </ReportPanel>
+      <ReportPanel id="validation" active={view}>
       <section className="opt-card report-chart" aria-labelledby="model-validation-heading">
         <h2 id="model-validation-heading">Validate model answers</h2>
-        <p>Compare model responses before acting on a recommendation. Live tests require an exact supported pair or an explicitly separate experiment.</p>
+        <p>Compare model responses before acting on a recommendation. Live tests require the exact current and recommended models.</p>
         <div><button type="button" className="action action--secondary" aria-expanded={validation}
           onClick={() => setValidation(!validation)}>{validation ? "Close validation lab" : "Open validation lab"}</button></div>
         {validation && <ValidationLab workloads={report.lines.map(({ line, model, selected }) => ({
           id: line.id, name: line.name, current: model.apiId, recommended: selected.target.apiId, sample: line.sample,
         }))} />}
       </section>
+      </ReportPanel>
+      <ReportPanel id="evidence" active={view}>
       <section className="opt-card report-chart" aria-labelledby="report-methodology"><h2 id="report-methodology">Evidence and methodology</h2>
         <p>The accepted baseline preserves your current billing assumptions. Edit the builder and calculate again to establish a new baseline. Prices and usage are held constant in annual projections. Calculations exclude negotiated pricing and unsupported modes.</p>
         <p>Ledger and annual figures use unrounded estimates. Model evidence guides validation and does not establish production equivalence.</p>
@@ -232,6 +265,7 @@ function OptimizationResults({ analysis, rebuilt, onBack }: { analysis: ReturnTy
         </details>
         <p><Link className="source-link" href="/#methodology">How TokenYield evaluates changes</Link></p>
       </section>
+      </ReportPanel>
     </div>
   );
 }

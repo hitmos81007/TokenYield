@@ -7,6 +7,7 @@ import { basisLabels, draftFromExtraction, fallbackMessages, intakeExtractionSch
 import { validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
+import { VoiceInput } from "./voice-input";
 
 const example = "We run a support assistant on GPT-6.2 Sol with about 40,000 chats per month and a long system prompt. We also classify 200,000 tickets each night.";
 const fieldNames: Record<string, string> = {
@@ -135,6 +136,8 @@ export function IntakePanel({ existingCount, manual, confirm }: {
         <div className="workspace-tools"><small id="intake-privacy">Use generic workload names. If available, extraction sends this text to Google Gemini. Leave out secrets, personal data and production prompts.</small>
           <small id="intake-count">{description.length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()}</small></div>
       </div>
+      <VoiceInput remaining={Math.max(0, MAX_DESCRIPTION - description.trimEnd().length - (description.trimEnd() ? 1 : 0))}
+        disabled={loading} accept={text => editDescription([description.trimEnd(), text].filter(Boolean).join("\n").slice(0, MAX_DESCRIPTION))} />
       <div className="toolbar">
         <button type="submit" className="action action--primary" disabled={loading}>{loading ? "Extracting workloads…" : "Extract workloads"} <ArrowRight size={17} /></button>
         <button type="button" className="action action--secondary" disabled={loading} onClick={() => editDescription(example)}><FileText size={17} /> Try example description</button>

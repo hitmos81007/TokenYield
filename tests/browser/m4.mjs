@@ -62,11 +62,14 @@ try {
     const stored = await page.evaluate(() => Object.values(globalThis.localStorage).join("|"));
     assert.ok(!stored.includes("synthetic-openai.csv") && !stored.includes("1730419200"));
     await page.getByRole("button", { name: "Calculate optimization" }).click();
-    await page.getByRole("heading", { name: "Scenario laboratory" }).waitFor();
     const stats = page.getByRole("region", { name: "Estimated expenditure" });
+    await stats.waitFor();
     assert.equal(await stats.getByText("$40.00", { exact: true }).count(), 1);
+    await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
+    await page.getByText("Advanced scenario settings", { exact: true }).click();
     await page.getByRole("textbox", { name: /Replacement token volume/ }).fill("120");
     await page.getByRole("textbox", { name: /Replacement token volume/ }).press("Tab");
+    await page.getByRole("tab", { name: "Overview", exact: true }).click();
     const expected = await stats.getByRole("heading", { name: "Monthly savings", exact: true }).locator("..").locator("p").innerText();
     if (width === 390) await picture(page, "results-390");
     await page.getByRole("button", { name: "Print or save PDF" }).click();
@@ -111,7 +114,7 @@ try {
       await page.getByRole("button", { name: "Load example" }).click();
       await page.getByRole("button", { name: "Replace with example" }).click();
       await page.getByRole("button", { name: "Calculate optimization" }).click();
-      await page.getByRole("heading", { name: "Scenario laboratory" }).waitFor();
+      await page.getByRole("heading", { name: "Current monthly", exact: true }).waitFor();
       await page.getByRole("button", { name: "Print or save PDF" }).click();
       const detailed = page.getByRole("article", { name: "Printable optimization report" });
       await detailed.getByRole("heading", { name: "Implementation roadmap" }).waitFor();

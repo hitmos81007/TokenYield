@@ -53,7 +53,7 @@ async function draft(page, efficient) {
     for (let index = 0; index < await requests.count(); index += 1) await requests.nth(index).fill("1");
   }
   await page.getByRole("button", { name: "Calculate optimization" }).click();
-  await page.getByRole("heading", { name: "Scenario laboratory" }).waitFor();
+  await page.getByRole("heading", { name: "Current monthly", exact: true }).waitFor();
 }
 
 async function publish(page) {
@@ -144,7 +144,9 @@ try {
       const metric = (tab, name) => tab.getByRole("heading", { name, exact: true }).locator("..").locator("p").innerText();
       const current = await metric(report, "Current monthly");
       const savings = await metric(report, "Monthly savings");
+      await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
       await page.getByRole("button", { name: "Conservative", exact: true }).click();
+      await page.getByRole("tab", { name: "Overview", exact: true }).click();
       const revised = await publish(page);
       assert.notEqual(path, revised);
       const scenario = await fresh.newPage();

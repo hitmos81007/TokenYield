@@ -88,6 +88,7 @@ try {
     await warning.getByText("OpenAI long-context pricing is disputed.").waitFor();
     assert.match(await warning.innerText(), /\$1,103\.00–\$1,108\.00/);
     if (shots && width === 390) await page.screenshot({ path: join(shots, "m4c-pricing-mobile.png"), fullPage: false });
+    await page.getByRole("tab", { name: "Model validation", exact: true }).click();
     await page.getByRole("button", { name: "Open validation lab" }).click();
     await page.getByText(/This exact pair is unavailable/).waitFor();
     assert.equal(await page.locator("html").evaluate(el => el.scrollWidth), width);
