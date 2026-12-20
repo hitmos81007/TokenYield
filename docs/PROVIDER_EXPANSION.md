@@ -18,7 +18,15 @@ Checked 2026-12-20. These are candidate tariffs and integration notes. They are 
 - **Fireworks.** Review serverless tier, exact versioned endpoint, developer and cache billing separately. Confirm model-specific batch eligibility. [Pricing](https://fireworks.ai/pricing), [model library](https://fireworks.ai/models)
 - **Perplexity.** Separate direct Search or Agent request charges from model token charges and any configured tool use before admitting an endpoint. A single flat token quote would omit relevant cost components. [Pricing](https://docs.perplexity.ai/docs/getting-started/pricing)
 
-Azure OpenAI, Bedrock, Vertex AI, NVIDIA NIM and AI21 Labs remain queued. Do not infer cloud tariffs from model-developer rates. Record the deployment identifier, plan or region, currency, context rules, chargeable usage, cache and batch applicability, and dated task evidence first.
+## Cloud deployments and other direct APIs
+
+- **Azure OpenAI.** Global Standard and both Data Zones expose distinct standard, cache-write and long-context terms. Track deployment and zone on each quote. [Microsoft Foundry pricing breakdown](https://azure.microsoft.com/en-us/blog/gpt-6-astra-sol-and-luna-for-production-agents-in-microsoft-foundry/)
+- **Amazon Bedrock.** Capture the runtime and actual inference ID, including region or cross-region prefix. The provider documents prompt caching for on-demand requests and excludes its Batch Inference API. [Astra model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html), [cache rules](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), [pricing](https://aws.amazon.com/bedrock/pricing/)
+- **Vertex AI.** Use the publisher endpoint, location and Vertex AI SKU. Check batch availability, cache storage and applicable modality charges separately from Gemini Developer API rates. [Vertex AI pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing)
+- **NVIDIA NIM.** A container license, hosted API and enterprise deployment have distinct cost models. Confirm the commercial plan and GPU requirements before publishing a unit tariff. [NIM offerings](https://docs.nvidia.com/nim/large-language-models/about-nim-llm/nim-offerings)
+- **AI21 Labs.** Review Jamba Studio endpoint versions and pricing separately from cloud-hosted or private deployments. [Jamba model family](https://docs.ai21.com/docs/jamba-foundation-models)
+
+For every cloud candidate, record deployment identifier, plan or region, currency, context rules, chargeable usage, cache and batch applicability, and dated task evidence before adding an estimate.
 
 ## API costs workspace
 

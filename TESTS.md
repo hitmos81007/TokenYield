@@ -297,3 +297,15 @@ The [independent Ubuntu audit](https://github.com/hitmos81007/TokenYield/actions
 | Shared report | 100, 100, 100 | 100 |
 | Widget | 94, 94, 94 | 94 |
 | Embed docs | 98, 98, 98 | 98 |
+
+## Voice and comparison reliability · 2026-12-20
+
+The owner reported allowing Chrome's microphone prompt on Windows. Production served top-level `/optimize` with framing denied and no microphone-denying response header. The original generic browser message did not retain the Web Speech error code. The distinction between a device error, permission error and remote speech-service failure therefore remains unconfirmed for that incident.
+
+In local Chrome, the synthetic media device drove the real AudioWorklet and generated PCM WAV. The browser test checked discard before upload, the separate Groq consent action, editable transcript and zero Gemini requests until separate intake submission. The Groq response was a controlled browser fixture. Automated transport tests checked byte and duration boundaries, consent, unknown charges, shared budget and provider quota errors. PGlite applied the new migration, enforced the three-per-client and 25-global limits, and denied anonymous reservation. No physical microphone or live Groq response is established by these checks.
+
+The locally configured Gemini key returned HTTP 200 metadata for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, both with `generateContent`, 1,048,576 input tokens and 65,536 output tokens. The read-only hosted ledger returned a $1 cap, 29,215 microUSD settled, zero outstanding and eight requests, leaving 970,785 microUSD at the time of the check. The pair requires 841,933 microUSD. Only the 3.5 endpoint is in the deployed report catalog. Live comparison remains off and no Gemini inference was triggered.
+
+Local lint, type checking, the production build and 192 tests across 19 files passed. The six existing browser suites passed at 360, 390, 768 and 1440px. The new synthetic microphone workflow passed at 390px. [Draft PR #4](https://github.com/hitmos81007/TokenYield/pull/4) passed hosted CI and Vercel built revision `e9c13b6` as a protected Preview. Unauthenticated requests returned HTTP 302.
+
+The linked Supabase migration dry run listed only `202612200001`. The migration applied successfully. Hosted checks confirmed row-level security, service-role execution, no anonymous execution, and no service-role direct reads for the new rate table. Production application flags remained off.

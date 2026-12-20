@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { AUDIO_RATE, AUDIO_SECONDS, isBoundedWav, makeWav, TRANSCRIPTION_RESERVATION } from "../../src/domain/intake/audio";
 import { groqTranscriber, transcribeRecording } from "../../src/server/transcription/service";
+import { intakeRuntime, sharedBudgetRuntime } from "../../src/server/intake/config";
 
 const origin = "https://example.org";
 const wave = () => makeWav(new Int16Array(AUDIO_RATE));
@@ -13,6 +14,18 @@ function fixture() {
     budget: { reserve: vi.fn().mockResolvedValue("reserved"), settle: vi.fn().mockResolvedValue(true) },
     transcribe: vi.fn().mockResolvedValue({ code: "ok", text: "Synthetic transcript" }) };
 }
+
+it("allows a guarded transcription deployment without granting it a Gemini key", () => {
+  const segment = "x".repeat(20);
+  const env = {
+    VERCEL: "1", APP_BASE_URL: origin, SUPABASE_URL: "https://fixture.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: [segment, segment, segment].join("."), IP_HASH_SECRET: "a".repeat(32),
+    LLM_DAILY_CAP_MICROUSD: "1000000", LLM_DAILY_REQUEST_LIMIT: "100", LLM_HOURLY_IP_LIMIT: "30",
+  };
+  expect(sharedBudgetRuntime(env, { transcription: true })?.origin).toBe(origin);
+  expect(sharedBudgetRuntime({ ...env, SUPABASE_SERVICE_ROLE_KEY: "" }, { transcription: true })).toBeNull();
+  expect(intakeRuntime(env)).toBeNull();
+});
 
 it("accepts canonical mono PCM through exactly 30 seconds and rejects false length and rate", () => {
   const data = makeWav(new Int16Array(AUDIO_RATE * AUDIO_SECONDS));

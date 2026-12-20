@@ -28,7 +28,7 @@ Groq documents $0.04 per audio hour with a ten-second billing minimum, 25 MB att
 
 Each call reserves 334 microUSD within the shared $1 UTC-day ledger. The transaction also limits recording to three calls per hashed client per UTC day and 25 globally, for a maximum dedicated paid-equivalent allowance of 8,350 microUSD. Successful calls account for the full conservative bound. Timeouts and unclear provider responses retain it. No automatic retry is sent.
 
-Provision the key as `GROQ_TRANSCRIPTION_API_KEY` scoped to the protected Preview branch. Apply the additive migration `202612200001` in the verification database and verify the role grants, counters and shared ledger before enabling the Preview-only `TRANSCRIPTION_ENABLED` and `TRANSCRIPTION_VERIFIED` settings. Confirm the Free plan and use a consenting owner's synthetic recording for the live gate. Leave the Production flags disabled pending that review.
+Provision `GROQ_TRANSCRIPTION_API_KEY` on the protected Preview branch. Apply the additive migration `202612200001` and verify roles, counters and the shared ledger. Set `TRANSCRIPTION_ENABLED=true` and `TRANSCRIPTION_PREVIEW_TEST=true` on that branch for a consenting owner's synthetic recording. The Preview test flag is ignored in Production. Production activation requires `TRANSCRIPTION_VERIFIED=true` after verification and release approval.
 
 ## Price changes
 
