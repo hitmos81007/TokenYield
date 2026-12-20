@@ -150,12 +150,23 @@ export const fallbackMessages = {
   invalid_origin: "Open the workload builder and try again from this site.",
   ai_disabled: "AI intake is unavailable here. Your manual workload builder is ready to use.",
   unavailable: "The intake service is temporarily unavailable. Continue manually or try again later.",
-  rate_limit: "This intake request limit has been reached. Continue manually or try again later.",
-  budget_exhausted: "The daily intake limit has been reached. The manual builder remains available.",
+  rate_limit: "This connection reached TokenYield’s hourly intake limit. You can continue manually.",
+  budget_exhausted: "TokenYield’s shared daily request or spend limit is full. You can continue manually.",
+  provider_quota: "Gemini’s quota is temporarily unavailable. You can continue manually or try again later.",
   invalid_output: "The intake service returned an incomplete response. Continue manually or simplify your description.",
   no_workloads: "No clear workload was found. Include what the model does and any usage details you know, or continue manually.",
   timeout: "The intake service took too long. Your manual draft is still available.",
 } as const;
 export type FallbackCode = keyof typeof fallbackMessages;
 export type IntakeResponse = { status: "ok"; lines: ExtractedLine[] } |
-  { status: "fallback"; code: FallbackCode; message: string };
+  { status: "fallback"; code: FallbackCode; message: string; retryAfterSeconds?: number };
+
+export function intakeFallbackMessage(code: FallbackCode, retryAfterSeconds?: number) {
+  const message = fallbackMessages[code] ?? fallbackMessages.unavailable;
+  if (!Number.isSafeInteger(retryAfterSeconds) || !retryAfterSeconds || retryAfterSeconds < 1 || retryAfterSeconds > 604_800) return message;
+  const minutes = Math.ceil(retryAfterSeconds / 60);
+  if (minutes === 1) return `${message} Retry in about a minute.`;
+  if (minutes < 60) return `${message} Retry in about ${minutes} minutes.`;
+  const hours = Math.ceil(minutes / 60);
+  return `${message} Retry in about ${hours === 1 ? "an hour" : `${hours} hours`}.`;
+}

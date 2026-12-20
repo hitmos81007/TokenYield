@@ -3,7 +3,7 @@
 import { ArrowRight, FileText, Pencil, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { catalog } from "@/domain/pricing/catalog";
-import { basisLabels, draftFromExtraction, fallbackMessages, intakeExtractionSchema, MAX_DESCRIPTION, type ExtractedLine, type IntakeResponse } from "@/domain/intake/schema";
+import { basisLabels, draftFromExtraction, fallbackMessages, intakeExtractionSchema, intakeFallbackMessage, MAX_DESCRIPTION, type ExtractedLine, type IntakeResponse } from "@/domain/intake/schema";
 import { validateDraft, type Draft } from "@/domain/workload/draft";
 import { MAX_WORKLOADS } from "@/domain/workload/workload";
 import { WorkloadFields } from "./workload-fields";
@@ -50,7 +50,7 @@ export function IntakePanel({ existingCount, manual, confirm }: {
       const data = await response.json().catch(() => null) as IntakeResponse | null;
       if (request.signal.aborted) return;
       if (!response.ok) {
-        setError(data?.status === "fallback" ? fallbackMessages[data.code] ?? fallbackMessages.unavailable : fallbackMessages.unavailable);
+        setError(data?.status === "fallback" ? intakeFallbackMessage(data.code, data.retryAfterSeconds) : fallbackMessages.unavailable);
         return;
       }
       const parsed = intakeExtractionSchema.safeParse({ outcome: "workloads", lines: data?.status === "ok" ? data.lines : undefined });
