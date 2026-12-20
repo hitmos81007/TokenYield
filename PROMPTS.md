@@ -29,6 +29,7 @@ google | google-carbon | gemini-4-carbon | Gemini 4 Carbon
 google | google-neon | gemini-4-neon | Gemini 4 Neon
 google | google-hydrogen | gemini-4-hydrogen | Gemini 4 Hydrogen
 google | google-flash-lite | gemini-3.5-flash-lite | Gemini 3.5 Flash-Lite
+google | google-flash-lite-31 | gemini-3.1-flash-lite | Gemini 3.1 Flash-Lite
 mistral | mistral-large | mistral-large | Mistral Large 4
 mistral | mistral-small | mistral-small-2603 | Mistral Small 4
 mistral | mistral-ministral | ministral-3b-2512 | Ministral 3 (3B)
@@ -37,6 +38,8 @@ deepseek | deepseek-flash | deepseek-flash | DeepSeek V4.1 Flash
 together | together-glm | zai-org/GLM-5.3 | GLM-5.3
 together | together-deepseek | deepseek-ai/DeepSeek-V4.1-Flash-1017 | DeepSeek V4.1 Flash 1017
 together | together-minimax | MiniMaxAI/MiniMax-M3.1-Flash | MiniMax M3.1 Flash
+groq | groq-gpt-oss-20b | openai/gpt-oss-20b | GPT-OSS 20B
+groq | groq-gpt-oss-120b | openai/gpt-oss-120b | GPT-OSS 120B
 ```
 
 ## User message

@@ -7,6 +7,7 @@ const gemini = "https://aistudio.google.com/docs";
 const mistral = "https://docs.mistral.ai";
 const deepseek = "https://api-docs.deepseek.com";
 const together = "https://docs.together.ai/docs/serverless/models";
+const groq = "https://console.groq.com/docs";
 const anthropicPricing = `${claude}/about-claude/pricing`;
 const deepseekPricing = `${deepseek}/quick_start/pricing/`;
 
@@ -28,7 +29,7 @@ type ModelInput = Omit<Model, "status" | "maxInput" | "maxOutput" | "longInput" 
   Partial<Pick<Model, "maxInput" | "maxOutput" | "longInput" | "cache" | "batch">>;
 
 function model(input: ModelInput): Model {
-  return { status: "active", maxInput: null, maxOutput: null, longInput: null, cache: null, batch: null, ...input };
+  return { status: "active", maxInput: null, maxOutput: null, longInput: null, cache: null, batch: null, checked: CATALOG_DATE, ...input };
 }
 
 const openCache = (read: string, short: string, long: string) =>
@@ -106,7 +107,7 @@ function hostedModel(id: string, apiId: string, name: string, developer: string,
 }
 
 const snapshot: Catalog = {
-  version: "usd-2026-12-16.2", checked: CATALOG_DATE, currency: "USD", unit: "per-million-tokens",
+  version: "usd-2026-12-20.1", checked: "2026-12-20", currency: "USD", unit: "per-million-tokens",
   models: [
     openModel("openai-astra", "gpt-6.3-astra", "GPT-6.3 Astra", "flagship", {
       standard: standard("8", "40"), cache: openCache("0.40", "10", "20"), batch: batch("4", "20", `${openai}/models/gpt-6.3-astra`),
@@ -164,6 +165,15 @@ const snapshot: Catalog = {
       modeNotes: "Published cache reads are $0.03/M Standard and $0.015/M Batch. Explicit storage is $1/M token-hours. Flash-Lite cache estimates are disabled until cache type and storage usage are captured.",
       terms: "Paid API list rates and separately bounded input and output. Includes billed thinking tokens in output.",
     }),
+    model({
+      id: "google-flash-lite-31", apiId: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash-Lite", position: "small",
+      developer: "Google", provider: "google", context: 1_114_112, maxInput: 1_048_576, maxOutput: 65_536,
+      capabilities: full, pricingSource: `${gemini}/models/gemini-3.1-flash-lite#pricing`,
+      availabilitySource: `${gemini}/models/gemini-3.1-flash-lite`, standard: standard("0.25", "1.50"),
+      batch: batch("0.125", "0.75", `${gemini}/models/gemini-3.1-flash-lite#pricing`), checked: "2026-12-20",
+      modeNotes: "Published text cache reads are $0.025/M Standard and $0.0125/M Batch. Storage is $1/M token-hours Standard and $0.50/M token-hours Batch. Estimates exclude caching until storage usage is modeled.",
+      terms: "Paid text API list rates. Output includes billed thinking tokens. Provider separately bounds input and output.",
+    }),
     mistralModel("mistral-large", "mistral-large", "Mistral Large 4", "flagship", 1_000_000, "mistral-large-4-0", "0.70", "2.10", "0.35", "1.05", "0.07"),
     mistralModel("mistral-small", "mistral-small-2603", "Mistral Small 4", "mid", 256_000, "mistral-small-4-0-26-03", "0.15", "0.60", "0.075", "0.30", "0.015"),
     mistralModel("mistral-ministral", "ministral-3b-2512", "Ministral 3 (3B)", "small", 256_000, "ministral-3-3b-25-12", "0.10", "0.10", "0.05", "0.05", "0.01"),
@@ -172,6 +182,19 @@ const snapshot: Catalog = {
     hostedModel("together-glm", "zai-org/GLM-5.3", "GLM-5.3", "Z.ai", "flagship", 1_048_575, "1.26", "3.96", "0.234"),
     hostedModel("together-deepseek", "deepseek-ai/DeepSeek-V4.1-Flash-1017", "DeepSeek V4.1 Flash 1017", "DeepSeek", "mid", 1_000_000, "0.30", "1.20", "0.006"),
     hostedModel("together-minimax", "MiniMaxAI/MiniMax-M3.1-Flash", "MiniMax M3.1 Flash", "MiniMax", "small", 1_048_576, "0.15", "0.60", "0.015"),
+    ...([
+      { size: "20b", title: "20B", position: "small", input: "0.17", read: "0.09", output: "0.36" },
+      { size: "120b", title: "120B", position: "mid", input: "0.33", read: "0.17", output: "0.71" },
+    ] as const).map(row => {
+      const source = `${groq}/model/openai/gpt-oss-${row.size}`;
+      return model({ id: `groq-gpt-oss-${row.size}`, apiId: `openai/gpt-oss-${row.size}`, name: `GPT-OSS ${row.title}`,
+        developer: "OpenAI", provider: "groq", position: row.position, context: 131_072, maxOutput: 65_536,
+        capabilities: textTools, standard: standard(row.input, row.output), pricingSource: source,
+        availabilitySource: source, checked: "2026-12-20",
+        modeNotes: `Published cached input is $${row.read}/M. Automatic cache and batch rates are excluded until exact model eligibility and overlap rules are verified.`,
+        terms: "Groq-hosted text estimates exclude external tools. The developer’s benchmarks do not establish quality under Groq’s serving configuration.",
+      });
+    }),
   ],
 };
 

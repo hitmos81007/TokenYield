@@ -3,7 +3,7 @@ import { omit } from "zod/mini";
 import { proposalSchema } from "../engine/optimize";
 import { MAX_WORKLOADS, workloadListSchema, workloadSchema } from "../workload/workload";
 
-export const QUALITY_VERSION = "quality-2026-12-15.1";
+export const QUALITY_VERSION = "quality-2026-12-20.1";
 export const slugSchema = z.string().regex(/^[A-Za-z0-9_-]{24}$/);
 const version = z.string().min(1).max(80);
 const money = z.string().max(80).regex(/^-?\d+(\.\d+)?$/);

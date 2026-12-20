@@ -1,6 +1,6 @@
 # Model tiers
 
-Evidence snapshot `task-evidence-2026-12-15.1`. Tiers apply to a task and endpoint.
+Evidence snapshot `task-evidence-2026-12-20.1`. Tiers apply to a task and endpoint.
 
 Frontier is reserved for direct, exact-model evidence on advanced tasks. Capable denotes a defensible general-purpose candidate. Economy denotes a suitable candidate for bounded or routine tasks. Must stay frontier admits only direct frontier evidence. Good enough admits capable or frontier. Cheapest that works also admits economical candidates. Unknown or proxy-only evidence does not qualify.
 The engine checks active status, input and output capacity and capabilities in addition to the tier. A placement limited to routine traffic can receive only the routed slice unless the owner confirms the entire workload is routine. Using a smaller model still requires an evaluation on the intended production workload.
@@ -22,6 +22,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | capable (routine) | The Hydrogen model card documents text generation and structured output. The tier is limited to routine short text tasks. [Source](https://aistudio.google.com/docs/models/gemini-4-hydrogen), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 3.5 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
+| Gemini 3.1 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Mistral Large 4 / Mistral AI | capable | The same model card lists chat, structured output, and document Q&A. Exact workload performance needs evaluation. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | capable | Small 4 combines instruction following and coding, with structured output and document Q&A in the official card. [Source](https://docs.mistral.ai/models/mistral-small-4-0-26-03), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Ministral 3 (3B) / Mistral AI | economy | The exact Ministral 3B card lists chat, structured output and document Q&A. Only narrow tasks are assessed. [Source](https://docs.mistral.ai/models/ministral-3-3b-25-12), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
@@ -30,6 +31,8 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | DeepSeek V4.1 Flash 1017 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | MiniMax M3.1 Flash / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
 
 ## Classification / extraction
 
@@ -46,6 +49,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | capable (routine) | The Hydrogen model card documents text generation and structured output. The tier is limited to routine short text tasks. [Source](https://aistudio.google.com/docs/models/gemini-4-hydrogen), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 3.5 Flash-Lite / Google Gemini | economy | Google recommends Gemini 3.5 Flash-Lite for large-scale JSON extraction and summarisation. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, direct. Verify accuracy and completeness on representative inputs. |
+| Gemini 3.1 Flash-Lite / Google Gemini | economy (routine) | Google describes simple data extraction and documents structured output. This supports a narrow trial for routine classification. [Source](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite), checked 2026-12-20 | Provider documentation, judgment. Measure label precision and recall on representative traffic. General reasoning results do not establish task equivalence. |
 | Mistral Large 4 / Mistral AI | capable | The same model card lists chat, structured output, and document Q&A. Exact workload performance needs evaluation. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | capable | Small 4 combines instruction following and coding, with structured output and document Q&A in the official card. [Source](https://docs.mistral.ai/models/mistral-small-4-0-26-03), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Ministral 3 (3B) / Mistral AI | economy | The exact Ministral 3B card lists chat, structured output and document Q&A. Only narrow tasks are assessed. [Source](https://docs.mistral.ai/models/ministral-3-3b-25-12), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
@@ -54,6 +58,8 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | economy | Together lists structured output on its exact GLM-5.3 endpoint. This supports a narrow extraction trial. [Source](https://docs.together.ai/docs/serverless/models), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | DeepSeek V4.1 Flash 1017 / Together AI | economy | Together lists structured outputs on the 1017 hosted snapshot. First-party 1214 benchmark results are not used for this placement. [Source](https://docs.together.ai/docs/serverless/models), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | MiniMax M3.1 Flash / Together AI | economy | Together lists structured output on the exact MiniMax Flash endpoint. Validate schema adherence and field accuracy. [Source](https://docs.together.ai/docs/serverless/models), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
 
 ## Summarisation
 
@@ -70,6 +76,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | capable (routine) | The Hydrogen model card documents text generation and structured output. The tier is limited to routine short text tasks. [Source](https://aistudio.google.com/docs/models/gemini-4-hydrogen), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 3.5 Flash-Lite / Google Gemini | economy | Google recommends Gemini 3.5 Flash-Lite for large-scale JSON extraction and summarisation. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, direct. Verify accuracy and completeness on representative inputs. |
+| Gemini 3.1 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Mistral Large 4 / Mistral AI | capable | The same model card lists chat, structured output, and document Q&A. Exact workload performance needs evaluation. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | capable | Small 4 combines instruction following and coding, with structured output and document Q&A in the official card. [Source](https://docs.mistral.ai/models/mistral-small-4-0-26-03), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Ministral 3 (3B) / Mistral AI | Unknown | No task placement | Excluded from recommendations for this task. |
@@ -78,6 +85,8 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | DeepSeek V4.1 Flash 1017 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | MiniMax M3.1 Flash / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
 
 ## Code generation
 
@@ -94,6 +103,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | capable (routine) | Google recommends Hydrogen for routine code editing and parallel worker subagents. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 3.5 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
+| Gemini 3.1 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Mistral Large 4 / Mistral AI | capable | Mistral positions Large 4 for agentic coding and lists structured output and function calling. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | capable | Small 4 combines instruction following and coding, with structured output and document Q&A in the official card. [Source](https://docs.mistral.ai/models/mistral-small-4-0-26-03), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Ministral 3 (3B) / Mistral AI | Unknown | No task placement | Excluded from recommendations for this task. |
@@ -102,6 +112,8 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | DeepSeek V4.1 Flash 1017 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | MiniMax M3.1 Flash / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
 
 ## RAG / Q&A
 
@@ -118,6 +130,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Gemini 3.5 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
+| Gemini 3.1 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Mistral Large 4 / Mistral AI | capable | The same model card lists chat, structured output, and document Q&A. Exact workload performance needs evaluation. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | capable | Small 4 combines instruction following and coding, with structured output and document Q&A in the official card. [Source](https://docs.mistral.ai/models/mistral-small-4-0-26-03), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Ministral 3 (3B) / Mistral AI | economy | The exact Ministral 3B card lists chat, structured output and document Q&A. Only narrow tasks are assessed. [Source](https://docs.mistral.ai/models/ministral-3-3b-25-12), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
@@ -126,6 +139,8 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | DeepSeek V4.1 Flash 1017 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | MiniMax M3.1 Flash / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
 
 ## Agentic / multi-step
 
@@ -142,6 +157,7 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | Gemini 4 Neon / Google Gemini | capable | Google positions Neon for faster reasoning with coding and tool use. The capable tier remains a judgment for these workload types. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 4 Hydrogen / Google Gemini | capable (routine) | Google recommends Hydrogen for routine code editing and parallel worker subagents. [Source](https://aistudio.google.com/docs/choosing-a-model), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Gemini 3.5 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
+| Gemini 3.1 Flash-Lite / Google Gemini | Unknown | No task placement | Excluded from recommendations for this task. |
 | Mistral Large 4 / Mistral AI | capable | Mistral positions Large 4 for agentic coding and lists structured output and function calling. [Source](https://docs.mistral.ai/models/mistral-large-4-0), checked 2026-12-15 | Provider documentation, judgment. Run an evaluation with your own prompts and acceptance criteria. |
 | Mistral Small 4 / Mistral AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | Ministral 3 (3B) / Mistral AI | Unknown | No task placement | Excluded from recommendations for this task. |
@@ -150,3 +166,5 @@ Direct describes exact-model evidence for the task. Judgment describes a conserv
 | GLM-5.3 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | DeepSeek V4.1 Flash 1017 / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
 | MiniMax M3.1 Flash / Together AI | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 20B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
+| GPT-OSS 120B / Groq | Unknown | No task placement | Excluded from recommendations for this task. |
