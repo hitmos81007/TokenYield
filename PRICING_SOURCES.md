@@ -1,6 +1,6 @@
 # Pricing sources
 
-Snapshot `usd-2026-12-16.2` · Public USD text rates · 19 active documented endpoints, six inference providers
+Snapshot `usd-2026-12-20.1` · Public USD text rates · 22 active documented endpoints, 7 inference providers
 
 Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.
 Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.
@@ -113,6 +113,14 @@ Cache and batch rates describe modeled modes only. An absent mode does not imply
 - Availability and context: active; 1114112 combined tokens; input limit 1048576, output limit 65536 — https://aistudio.google.com/docs/models/gemini-3.5-flash-lite — checked 2026-12-15
 - Conditions: Published cache reads are $0.03/M Standard and $0.015/M Batch. Explicit storage is $1/M token-hours. Flash-Lite cache estimates are disabled until cache type and storage usage are captured. Paid API list rates and separately bounded input and output. Includes billed thinking tokens in output.
 
+- Gemini 3.1 Flash-Lite (gemini-3.1-flash-lite): input $0.25 / output $1.50 per 1M tokens — https://aistudio.google.com/docs/models/gemini-3.1-flash-lite#pricing — checked 2026-12-20
+- Prompt caching: unavailable in this modeled band.
+- Batch: input $0.125 / output $0.75 per 1M tokens — https://aistudio.google.com/docs/models/gemini-3.1-flash-lite#pricing — checked 2026-12-20
+- Batch prompt caching: unavailable in this modeled band.
+- No separate long-context rate is modeled for this endpoint.
+- Availability and context: active; 1114112 combined tokens; input limit 1048576, output limit 65536 — https://aistudio.google.com/docs/models/gemini-3.1-flash-lite — checked 2026-12-20
+- Conditions: Published text cache reads are $0.025/M Standard and $0.0125/M Batch. Storage is $1/M token-hours Standard and $0.50/M token-hours Batch. Estimates exclude caching until storage usage is modeled. Paid text API list rates. Output includes billed thinking tokens. Provider separately bounds input and output.
+
 ## Mistral AI
 
 - Mistral Large 4 (mistral-large): input $0.70 / output $2.10 per 1M tokens — https://docs.mistral.ai/models/mistral-large-4-0 — checked 2026-12-15
@@ -177,6 +185,22 @@ Cache and batch rates describe modeled modes only. An absent mode does not imply
 - No separate long-context rate is modeled for this endpoint.
 - Availability and context: active; 1048576 combined tokens; input limit combined window, output limit see host documentation — https://docs.together.ai/docs/serverless/models — checked 2026-12-15
 - Conditions: Together does not publish a stable prefix minimum. Cache estimates require evidence of hits on this endpoint. No batch discount for these text models. Standard serverless text rates for this host. Use host-billed output including any reasoning. Fast, Spot and US-only are outside the snapshot.
+
+## Groq
+
+- GPT-OSS 20B (openai/gpt-oss-20b): input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-20b — checked 2026-12-20
+- Prompt caching: unavailable in this modeled band.
+- Batch: no applicable verified discount modeled.
+- No separate long-context rate is modeled for this endpoint.
+- Availability and context: active; 131072 combined tokens; input limit combined window, output limit 65536 — https://console.groq.com/docs/model/openai/gpt-oss-20b — checked 2026-12-20
+- Conditions: Published cached input is $0.09/M. Automatic cache and batch rates are excluded until exact model eligibility and overlap rules are verified. Groq-hosted text estimates exclude external tools. The developer’s benchmarks do not establish quality under Groq’s serving configuration.
+
+- GPT-OSS 120B (openai/gpt-oss-120b): input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-120b — checked 2026-12-20
+- Prompt caching: unavailable in this modeled band.
+- Batch: no applicable verified discount modeled.
+- No separate long-context rate is modeled for this endpoint.
+- Availability and context: active; 131072 combined tokens; input limit combined window, output limit 65536 — https://console.groq.com/docs/model/openai/gpt-oss-120b — checked 2026-12-20
+- Conditions: Published cached input is $0.17/M. Automatic cache and batch rates are excluded until exact model eligibility and overlap rules are verified. Groq-hosted text estimates exclude external tools. The developer’s benchmarks do not establish quality under Groq’s serving configuration.
 
 ## Documented coverage exceptions
 

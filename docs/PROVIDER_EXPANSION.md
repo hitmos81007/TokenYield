@@ -1,6 +1,10 @@
 # Provider expansion research
 
-Checked 2026-12-20. These are candidate tariffs and integration notes. They are outside the deployed USD catalog and the optimizer's recommendation set.
+Checked 2026-12-20. The M7 catalog candidate `usd-2026-12-20.1` adds Gemini 3.1 Flash-Lite and two Groq-hosted GPT-OSS price entries. Confirm the deployed catalog version before using any of these updates in a quote.
+
+Gemini 3.1 Flash-Lite has a narrow routine classification placement grounded in its exact model card. Google's reported GPQA Diamond 86.9% and MMMU Pro 76.8% describe reasoning and multimodal tasks. They do not validate classification accuracy or equivalence to Gemini 3.5. [Model card and tariffs](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite), [Google evaluation context](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-flash-lite/)
+
+Groq GPT-OSS has documented paid text estimates. These entries receive no quality tier or assumed caching and batch savings. An endpoint-specific workload evaluation is required before recommending either model.
 
 ## First candidates
 

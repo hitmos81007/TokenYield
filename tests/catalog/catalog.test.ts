@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../../src/domain/pricing/catalog";
+import { acceptWorkloads } from "../../src/domain/engine/optimize";
 import { catalogSchema, priceBandFor, providerIds, providerNames, type Band } from "../../src/domain/pricing/schema";
 import { evidenceFor, indexEvidence } from "../../src/domain/quality/evidence";
 import { evidenceEntries, qualityEvidence, QUALITY_VERSION } from "../../src/domain/quality/placements";
@@ -51,7 +52,7 @@ function pricingDocument() {
   });
   return [
     "# Pricing sources", "",
-    `Snapshot \`${catalog.version}\` · Public USD text rates · ${catalog.models.length} active documented endpoints, six inference providers`, "",
+    `Snapshot \`${catalog.version}\` · Public USD text rates · ${catalog.models.length} active documented endpoints, ${providerIds.length} inference providers`, "",
     "Prices are taken from the provider’s model and pricing documentation. Paid list estimates exclude taxes, contract credits, tool fees and other unmodeled charges. The CLI test compares these lines to the catalog.",
     "Cache and batch rates describe modeled modes only. An absent mode does not imply free usage. OpenAI and Mistral batch cache compatibility is left disabled. DeepSeek V4, Mistral and Together require observed hits where the cache prefix floor is unpublished.", "",
     ...sections.map(section => section + "\n"),
@@ -87,17 +88,49 @@ function qualityDocument() {
 }
 
 describe("versioned provider catalog and evidence", () => {
-  it("has distinct active endpoints across all six providers with a genuine DeepSeek gap", () => {
+  it("has distinct active endpoints with a genuine DeepSeek gap", () => {
     expect(catalogSchema.safeParse(catalog).success).toBe(true);
     expect(providerIds.map(provider => catalog.models.filter(model => model.provider === provider).length))
-      .toEqual([3, 4, 4, 3, 2, 3]);
+      .toEqual([3, 4, 5, 3, 2, 3, 2]);
     expect(catalog.models.every(model => model.status === "active")).toBe(true);
+  });
+
+  it("quotes Gemini 3.1 Flash-Lite and limits placement to routine classification", () => {
+    const endpoint = catalog.models.find(model => model.id === "google-flash-lite-31")!;
+    expect(endpoint).toMatchObject({ provider: "google", developer: "Google", apiId: "gemini-3.1-flash-lite",
+      maxInput: 1_048_576, maxOutput: 65_536, standard: { input: "0.25", output: "1.50" },
+      batch: { input: "0.125", output: "0.75", cache: null }, cache: null });
+    expect(evidenceFor(qualityEvidence, endpoint, "classification")).toMatchObject({ tier: "economy", routineOnly: true, confidence: "judgment" });
+    expect(evidenceFor(qualityEvidence, endpoint, "code")).toBeUndefined();
+  });
+
+  it("recommends the exact Gemini pair on a task both can serve and preserves the baseline", () => {
+    const report = acceptWorkloads([{
+      id: "comparison-fixture", name: "Synthetic long-document classification", provider: "google",
+      modelId: "google-flash-lite", task: "classification", quality: "economy", requests: 100,
+      input: 1_045_000, output: 10_000, prefix: 0, batch: 0, hit: 0, routed: 0, tokenVolume: 100,
+      retention: "short", existing: "list", required: [], observedHit: false, allRoutine: true, sample: true,
+    }], catalog, qualityEvidence).evaluate();
+    expect(report.lines[0].selected.target.apiId).toBe("gemini-3.1-flash-lite");
+    expect(report.current.toFixed(3)).toBe("33.850");
+    expect(report.optimized.toFixed(3)).toBe("27.625");
+    expect(report.savings.toFixed(3)).toBe("6.225");
   });
 
   it("rejects duplicate IDs and duplicate host/API pairs", () => {
     const model = catalog.models[0];
     expect(catalogSchema.safeParse({ ...catalog, models: [model, model] }).success).toBe(false);
     expect(catalogSchema.safeParse({ ...catalog, models: [model, { ...model, id: "new-id" }] }).success).toBe(false);
+  });
+
+  it.each([
+    ["20b", "0.17", "0.36"],
+    ["120b", "0.33", "0.71"],
+  ])("quotes Groq GPT-OSS %s using its exact host tariff without assigning unverified tiers", (size, input, output) => {
+    const model = catalog.models.find(entry => entry.id === `groq-gpt-oss-${size}`)!;
+    expect(model).toMatchObject({ provider: "groq", developer: "OpenAI", apiId: `openai/gpt-oss-${size}`,
+      standard: { input, output }, context: 131_072, maxOutput: 65_536, cache: null, batch: null });
+    expect(tasks.every(task => evidenceFor(qualityEvidence, model, task) == null)).toBe(true);
   });
 
   it("rejects negative prices, missing sources, impossible context thresholds, and incomplete cache tariffs", () => {

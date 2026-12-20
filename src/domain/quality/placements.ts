@@ -2,7 +2,7 @@ import { CATALOG_DATE, catalog } from "../pricing/catalog";
 import type { Task } from "../workload/workload";
 import { indexEvidence, type Evidence, type Tier } from "./evidence";
 
-export const QUALITY_VERSION = `task-evidence-${CATALOG_DATE}.1`;
+export const QUALITY_VERSION = "task-evidence-2026-12-20.1";
 const open = "https://developers.openai.com/api/docs/guides/model-selection";
 const claude = "https://platform.claude.com/docs/en/models/overview";
 const gemini = "https://aistudio.google.com/docs/choosing-a-model";
@@ -63,6 +63,11 @@ export const evidenceEntries = [
     "Verify accuracy and completeness on representative inputs."),
   ...placements("mistral-large", ["code", "agentic"], "capable", `${mistral}/mistral-large-4-0`,
     "Mistral positions Large 4 for agentic coding and lists structured output and function calling."),
+  ...placements("google-flash-lite-31", ["classification"], "economy",
+    "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite",
+    "Google describes simple data extraction and documents structured output. This supports a narrow trial for routine classification.",
+    "judgment", "Measure label precision and recall on representative traffic. General reasoning results do not establish task equivalence.")
+    .map(evidence => ({ ...evidence, checked: "2026-12-20", routineOnly: true })),
   ...placements("mistral-large", ["chat", "classification", "summarisation", "rag"], "capable", `${mistral}/mistral-large-4-0`,
     "The same model card lists chat, structured output, and document Q&A. Exact workload performance needs evaluation."),
   ...placements("mistral-small", ["chat", "classification", "summarisation", "rag", "code"], "capable", `${mistral}/mistral-small-4-0-26-03`,

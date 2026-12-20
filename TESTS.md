@@ -313,3 +313,9 @@ The linked Supabase migration dry run listed only `202612200001`. The migration 
 Revision `2f8b429` passed [hosted CI](https://github.com/hitmos81007/TokenYield/actions/runs/50626876125), local lint and type checking, all 193 tests across 19 test files, the production build and all seven browser suites. The new transcription suite uses Chrome's synthetic microphone. On protected Preview the status endpoint reported enabled. Missing consent and malformed WAV returned 400, while a cross-origin request returned 403. These checks occurred before any Groq request.
 
 The first screenshot showed Chrome's own transcript, which explained why the linked ledger had no transcription claim. The owner then completed the separate Groq flow using a physical microphone and showed the **Review Groq transcript** screen. Hosted Supabase independently confirmed one successful transcription claim, 334 microUSD settled at the conservative bound and zero held reservations. The transcript remains editable because speech recognition can mishear model names or quantities. The test did not submit the transcript to Gemini.
+
+## M7 catalog candidate
+
+The new Gemini 3.1 Flash-Lite tariff covers text Standard at $0.25 / $1.50 per million input/output tokens and Batch at $0.125 / $0.75. A fixed fixture independently checks $33.850 current spend, $27.625 optimized spend and $6.225 savings on a workload whose exact recommendation is 3.1 Flash-Lite from 3.5 Flash-Lite. Its routine classification tier is an explicit judgment, and caching remains unmodeled. The two Groq GPT-OSS endpoints have exact text tariffs and context tests and no replacement tier.
+
+The focused catalog and comparison suites passed 16 tests. All seven browser suites passed with the catalog build, with simulated media and provider responses where applicable. Production retains its existing approved price-alert catalog until the new version is explicitly approved for scheduled processing.
