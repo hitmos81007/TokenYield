@@ -1,0 +1,10 @@
+/* global AudioWorkletProcessor, registerProcessor */
+class TokenYieldCapture extends AudioWorkletProcessor {
+  process(inputs) {
+    const channel = inputs[0]?.[0];
+    if (channel?.length) this.port.postMessage(channel);
+    return true;
+  }
+}
+
+registerProcessor("tokenyield-capture", TokenYieldCapture);

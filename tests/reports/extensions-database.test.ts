@@ -36,6 +36,26 @@ it("shares the existing spend ledger, consumes two requests, and does not releas
   expect(await value("public.reserve_model_comparison($1,$2,1000,60,5)", [randomUUID(), alpha])).toBe("rate_limit");
 });
 
+it("bounds transcription separately and preserves the shared cap, UTC quota, and unknown holds", async () => {
+  const reserve = (subject: string, maximum = 334, id = randomUUID()) =>
+    value("public.reserve_transcription($1,$2,$3,100,30)", [id, subject, maximum]);
+  const id = randomUUID();
+  expect(await reserve(beta, 335)).toBe("budget_exhausted");
+  expect(await reserve(beta, 334, id)).toBe("reserved");
+  expect(await value("public.settle_llm_intake($1,null)", [id])).toBe(true);
+  expect(await value("select state from public.llm_reservations where id=$1", [id])).toBe("unknown");
+  expect(await reserve(beta)).toBe("reserved");
+  expect(await reserve(beta)).toBe("reserved");
+  expect(await reserve(beta)).toBe("rate_limit");
+  for (let i = 0; i < 22; i++) expect(await reserve(i.toString(16).padStart(64, "0"))).toBe("reserved");
+  expect(await reserve("c".repeat(64))).toBe("rate_limit");
+  expect(await value("select request_count from public.transcription_rate_days where subject='global'")).toBe(25);
+  expect(await value("select reserved_microusd from public.llm_budget_days")).toBe(850_000 + 25 * 334);
+  await db.exec("set role anon");
+  await expect(db.exec("select public.reserve_transcription(gen_random_uuid(),'invalid',334,100,30)")).rejects.toThrow("permission denied");
+  await db.exec("reset role");
+});
+
 it("requires confirmation, deduplicates claimed catalog notifications, and preserves both snapshots", async () => {
   const slug = reportSlug();
   const changed = reportSlug();

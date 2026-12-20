@@ -65,7 +65,7 @@ try {
     assert.equal(await description.inputValue(), "Original typed notes.");
     await page.evaluate(() => { globalThis.denyVoiceTest = true; });
     await start.click();
-    await page.getByRole("alert").getByText(/Microphone permission was denied/).waitFor();
+    await page.getByRole("alert").getByText(/Browser dictation was denied/).waitFor();
     await page.evaluate(() => { globalThis.denyVoiceTest = false; });
     await start.click();
     await page.getByRole("button", { name: "Stop dictation", exact: true }).click();
