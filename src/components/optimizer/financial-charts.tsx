@@ -10,21 +10,27 @@ import { concise, percent, Scale, Waterfall } from "./waterfall";
 type ChartView = ReturnType<typeof financialView>;
 function SpendChart({ report }: { report: OptimizationReport }) {
   const [focus, setFocus] = useState("");
+  const [individual, setIndividual] = useState(false);
   const lines = focus ? report.lines.filter(line => line.line.id === focus) : report.lines;
   const max = D.max(...report.lines.map(line => line.current));
   return <figure className="opt-card report-chart">
-    <figcaption><p className="small-label">Workload economics</p><h2>Current vs. optimized</h2><p>Monthly expenditure · USD · Shared scale</p></figcaption>
+    <figcaption><p className="small-label">Workload economics</p><h2>Current vs. optimized</h2><p>Monthly expenditure · USD</p></figcaption>
     <div className="opt-field chart-filter"><label htmlFor="chart-workload">Compare workload</label>
       <select id="chart-workload" value={focus} onChange={event => setFocus(event.target.value)}>
         <option value="">All workloads</option>{report.lines.map(({ line }) => <option key={line.id} value={line.id}>{line.name}</option>)}
       </select></div>
-    <Scale maximum={max} />
-    <ul className="grouped-bars">{lines.map(({ line, current, optimized, savings }) => <li key={line.id}>
+    <label className="opt-field">Chart scale<select value={individual ? "individual" : "shared"} onChange={event => setIndividual(event.target.value === "individual")}>
+      <option value="shared">Shared scale across workloads</option><option value="individual">Individual workload scale</option>
+    </select></label>
+    {individual ? <p className="opt-muted">Each row uses its own cost ceiling. Compare dollar labels across workloads.</p> : <Scale maximum={max} />}
+    <ul className="grouped-bars">{lines.map(({ line, current, optimized, savings }) => {
+      const ceiling = individual ? D.max(current, optimized) : max;
+      return <li key={line.id}>
       <h3>{line.name}</h3>
-      <div className="bar-row"><span>Current</span><span aria-hidden="true" className="report-track"><i style={{ width: `${percent(current, max)}%` }} /></span><strong>{usd(current)}</strong></div>
-      <div className="bar-row"><span>Optimized</span><span aria-hidden="true" className="report-track improved"><i style={{ width: `${percent(optimized, max)}%` }} /></span><strong>{usd(optimized)}</strong></div>
+      <div className="bar-row"><span>Current</span><span aria-hidden="true" className="report-track"><i style={{ width: `${percent(current, ceiling)}%` }} /></span><strong>{usd(current)}</strong></div>
+      <div className="bar-row"><span>Optimized</span><span aria-hidden="true" className="report-track improved"><i style={{ width: `${percent(optimized, ceiling)}%` }} /></span><strong>{usd(optimized)}</strong></div>
       <small>Absolute savings {usd(savings)}</small>
-    </li>)}</ul>
+    </li>;})}</ul>
   </figure>;
 }
 

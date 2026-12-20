@@ -27,6 +27,16 @@ The [public deployment](https://credex-swart.vercel.app) runs on Vercel and uses
 
 The [M4 audit](docs/M4_AUDIT.md) records input limits, official sources and the OpenAI tariff discrepancy.
 
+## Private results workspace
+
+Open **Overview** for the current bill, optimized bill, estimated savings and top action. **Workloads** opens the rate and calculation details for each line. **Scenario lab** keeps accepted spend fixed while you adjust proposed levers and compare charts. **Model validation** supports manual comparison of independently generated answers when a live pair is unavailable. **Action plan** and **Evidence and methodology** explain what to test and how the report is calculated.
+
+**Describe your workload** also offers optional dictation in compatible browsers. Review or discard the transcript before adding it to your description, then choose whether to extract workloads. TokenYield receives the text you submit. Your browser may use a separate speech service.
+
+![Private mobile results overview with synthetic and controlled-fixture workloads](docs/screenshots/workspace-overview-390.png)
+
+[Desktop overview](docs/screenshots/workspace-overview-1440.png) · [Workloads](docs/screenshots/workspace-workloads-1440.png) · [Scenario lab](docs/screenshots/workspace-scenario-lab-1440.png) · [Model validation](docs/screenshots/workspace-model-validation-1440.png) · [Action plan](docs/screenshots/workspace-action-plan-1440.png) · [Evidence](docs/screenshots/workspace-evidence-and-methodology-1440.png) · [Dictation review fixture](docs/screenshots/workspace-dictation-fixture.png)
+
 ## Production screenshots
 
 The data in these screenshots is synthetic. The displayed estimates come from the deployed engine.

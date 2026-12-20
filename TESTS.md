@@ -272,3 +272,11 @@ The two Preview calls added 6,290 microUSD of settled paid-equivalent usage and 
 All 185 tests passed across 18 files, with lint, type checking, and a production build passing locally. The isolated PostgreSQL test admitted the first 30 requests for one subject and rejected the 31st. It admitted the first 100 requests globally and rejected the 101st under the $1 cap. The existing spend-bound tests still passed. Transport fixtures verified a distinct Gemini quota fallback with an HTTP retry header, a structured retry delay, and no supplied delay. The provider was contacted once in each controlled case, with unknown usage retaining its reservation.
 
 Vercel accepted the two protected Preview settings. Preview revision `20ce3ae` reached the live editable review on one synthetic Sol workload with the shared ledger capped at 1,000,000 microUSD. Live provider quotas were not deliberately exhausted.
+
+## Results workspace · 2026-12-20
+
+Local lint, type checking, production build and all 185 Vitest tests across 18 files passed. All six Chrome browser suites passed at 360, 390, 768 and 1440px against the production build. Coverage includes manual and fixture-based AI intake, CSV import, local draft recovery, threshold messaging, sanitized sharing and metadata backed by an isolated database, simulated email acceptance, widget isolation, and print parity.
+
+`tests/browser/workspace.mjs` uses the student's supplied workload quantities as a controlled structured fixture. The standard-price baseline is $42.26 per month, or $9,490.76 after appending three labelled examples. The test verifies six private print rows, a fixed baseline under a conservative scenario, keyboard tab navigation, no horizontal overflow, detail disclosure and preserved manual validation text. The simulated browser recognition API verifies cancel, permission denial, stop, editable review and submission only after the separate extraction action. Physical microphone transcription and live model answer comparison were outside this verification. No live Gemini inference or email was initiated by these browser tests.
+
+[Workspace audit and accessibility notes](docs/RESULTS_WORKSPACE.md) · [Workspace screenshots](README.md#private-results-workspace)

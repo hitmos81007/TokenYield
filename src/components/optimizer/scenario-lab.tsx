@@ -64,10 +64,14 @@ export function ScenarioLab({ report, expected, preset, proposals, original, met
         onClick={() => selectPreset(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
     </div>
     <p className="opt-muted">{presetNotes[preset]} Presets express assumptions with no probability assigned.</p>
+    <div className="scenario-layout">
     <div className="scenario-snapshot" aria-live="polite">
       <p>Accepted baseline <strong data-testid="frozen-baseline">{usd(report.current)}/mo</strong></p>
       <p>Original savings <strong>{usd(expected.savings)}/mo</strong></p>
+      <p>Scenario spend <strong>{usd(report.optimized)}/mo</strong></p>
+      <p>Scenario savings <strong>{usd(report.savings)}/mo</strong></p>
       <p>Scenario change <strong>{relative.gt(0) ? "+" : ""}{usd(relative)}/mo</strong></p>
+      {meterline && <p>Illustrative Meterline spend <strong>{usd(report.withMeterline)}/mo</strong></p>}
     </div>
     <div className="scenario-fields">
       <div className="opt-field"><label htmlFor="scenario-workload">Workload to adjust</label>
@@ -81,10 +85,16 @@ export function ScenarioLab({ report, expected, preset, proposals, original, met
         </select>
         <small>Original requirement: {qualityLabels[initial.quality]}.</small>
       </div>
-      {controls.map(control => <PercentageControl key={`${index}-${control.key}`} control={control} value={current[control.key]} original={initial[control.key]}
+      {controls.slice(0, 2).map(control => <PercentageControl key={`${index}-${control.key}`} control={control} value={current[control.key]} original={initial[control.key]}
         disabled={control.availability ? !line.availability[control.availability] : false}
         onChange={value => change(index, { ...current, [control.key]: value })} />)}
+      <details className="opt-advanced scenario-advanced"><summary>Advanced scenario settings</summary>
+      {controls.slice(2).map(control => <PercentageControl key={`${index}-${control.key}`} control={control} value={current[control.key]} original={initial[control.key]}
+        disabled={control.availability ? !line.availability[control.availability] : false}
+        onChange={value => change(index, { ...current, [control.key]: value })} />)}
+      </details>
       <label className="scenario-toggle"><input type="checkbox" checked={meterline} onChange={event => setMeterline(event.target.checked)} /> Show hypothetical discount</label>
+    </div>
     </div>
     {changeInQuality !== 0 && <p role="status" className="opt-notice">{changeInQuality < 0
       ? "This scenario relaxes the selected workload’s original quality requirement. Evaluate the trade-off explicitly."

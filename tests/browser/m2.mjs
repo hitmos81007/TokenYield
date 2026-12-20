@@ -29,7 +29,9 @@ async function checkLayout(page, width) {
 }
 
 async function metric(page, name) {
-  return page.getByRole("heading", { name, exact: true }).locator("..").locator("p").innerText();
+  return (await page.locator("#report-panel-overview").getByRole("heading", {
+    name, exact: true, includeHidden: true,
+  }).locator("..").locator("p").textContent()).trim();
 }
 
 try {
@@ -92,7 +94,7 @@ try {
     }
     assert.equal(await page.getByTestId("live-estimate").innerText(), "$9,448.50");
     await page.getByRole("button", { name: "Calculate optimization" }).click();
-    await page.getByRole("heading", { name: "Scenario laboratory" }).waitFor();
+    await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
     await checkLayout(page, width);
     const baseline = await metric(page, "Current monthly");
     const savings = await metric(page, "Monthly savings");
@@ -117,13 +119,17 @@ try {
     await page.getByRole("button", { name: "Reset assumptions", exact: true }).click();
     assert.equal(await metric(page, "Monthly savings"), savings);
     await page.getByLabel("Show hypothetical discount").check();
-    await page.getByText("Illustrative spend", { exact: true }).waitFor();
+    await page.getByText("Illustrative Meterline spend", { exact: false }).waitFor();
+    await page.getByRole("tab", { name: "Overview", exact: true }).click();
     assert.equal(await metric(page, "Monthly savings"), savings);
-    await page.getByRole("heading", { name: "Implementation playbook" }).waitFor();
+    if ([390, 1440].includes(width)) await screenshot(page, `results-${width}`);
+    if (width === 1440) {
+      await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
+      await screenshot(page, "scenario-1440", scenarios);
+    }
+    await page.getByRole("tab", { name: "Action plan", exact: true }).click();
     assert.ok(await page.locator(".playbook-step").count() > 0);
     if (width === 1440) {
-      await screenshot(page, "results-1440");
-      await screenshot(page, "scenario-1440", scenarios);
       await screenshot(page, "playbook-1440", page.getByRole("region", { name: "Implementation playbook" }));
       const jsKiB = await page.evaluate(() => Math.round(globalThis.performance.getEntriesByType("resource")
         .filter(item => item.name.includes("/_next/static/") && item.name.split("?")[0].endsWith(".js"))
@@ -144,12 +150,11 @@ try {
       await page.getByText("20 of 20 workloads", { exact: true }).waitFor();
       const started = Date.now();
       await page.getByRole("button", { name: "Calculate optimization" }).click();
-      await page.getByRole("heading", { name: "Scenario laboratory" }).waitFor();
+      await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
       await page.getByRole("button", { name: "Conservative", exact: true }).click();
       assert.equal(await page.locator(".workload-result").count(), 20);
       reports.push(`Production Chromium rendered and adjusted a 20-workload report in ${Date.now() - started} ms in this run.`);
     }
-    if (width === 390) await screenshot(page, "results-390");
     reports.push(`PASS ${width}px: disabled intake, manual draft, financial views, preset/custom/reset, frozen baseline, Meterline and playbook.`);
     await page.close();
   }

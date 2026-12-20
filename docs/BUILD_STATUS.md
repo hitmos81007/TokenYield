@@ -114,6 +114,10 @@ Application scope and pricing code are frozen. All 168 tests passed alongside li
 
 Price-alert scheduling is configured for owner-approved catalog `usd-2026-12-16.2`. The hosted workflow passed a manual dispatch to the authenticated Production worker against an empty batch. The scheduled trigger has yet to fire since activation. [Hosted checks](../TESTS.md)
 
+## Results workspace · 2026-12-20
+
+The private report now provides six state-preserving views, compact workload disclosures, adjacent scenario controls and outcomes, scoped manual answer comparison, and an optional browser dictation review. All 185 unit tests and six four-width browser suites passed locally with the production build. [Verification](../TESTS.md#results-workspace--2026-12-20)
+
 ## Later gates
 
 | Milestone | State and evidence needed |

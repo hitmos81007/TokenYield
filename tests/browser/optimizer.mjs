@@ -52,7 +52,7 @@ async function pick(page, label, value) {
 async function calculate(page) {
   await page.getByRole("button", { name: "Calculate optimization" }).click();
   await page.waitForURL("**/optimize/results");
-  await page.getByRole("heading", { name: "Workload breakdown" }).waitFor();
+  await page.getByRole("heading", { name: "Current monthly", exact: true }).waitFor();
 }
 
 async function metric(page, name) {
@@ -90,12 +90,15 @@ try {
     if ([390, 1440].includes(width)) await save(page, `builder-${width}`);
     await calculate(page);
     assert.equal(await metric(page, "Current monthly"), "$9,448.50");
+    await page.getByRole("tab", { name: "Workloads", exact: true }).click();
     assert.equal(await page.locator(".workload-result").count(), 3);
     assert.equal(await page.locator(".alternate-models").first().locator("li").count(), 3);
-    assert.match(await page.locator(".workload-result").nth(1).innerText(), /Keep Claude Opus 5.5/);
+    assert.match(await page.locator(".workload-result").nth(1).locator(":scope > summary").innerText(), /Claude Opus 5.5/);
+    await page.getByRole("tab", { name: "Scenario lab", exact: true }).click();
     assert.equal(await page.getByRole("heading", { name: "Current vs. optimized" }).count(), 1);
     assert.equal(await page.getByRole("heading", { name: "Savings waterfall" }).count(), 1);
     await page.getByLabel("Show hypothetical discount").check();
+    await page.getByRole("tab", { name: "Overview", exact: true }).click();
     await page.getByText("Additional savings / month").waitFor();
     await layout(page, width);
     if ([390, 1440].includes(width)) await save(page, `results-${width}`);
