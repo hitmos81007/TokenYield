@@ -297,3 +297,19 @@ The [independent Ubuntu audit](https://github.com/hitmos81007/TokenYield/actions
 | Shared report | 100, 100, 100 | 100 |
 | Widget | 94, 94, 94 | 94 |
 | Embed docs | 98, 98, 98 | 98 |
+
+## Voice and comparison reliability · 2026-12-20
+
+The owner reported allowing Chrome's microphone prompt on Windows. Production served top-level `/optimize` with framing denied and no microphone-denying response header. The original generic message did not retain the Web Speech error code. On the instrumented Preview, the owner reproduced `network` from Chrome's speech service after granting microphone access. That observation identifies the browser dictation failure class. It does not identify the underlying network or speech-service outage.
+
+In local Chrome, the synthetic media device drove the real AudioWorklet and generated PCM WAV. The browser test checked discard before upload, the separate Groq consent action, editable transcript and zero Gemini requests until separate intake submission. The Groq response was a controlled browser fixture. Automated transport tests checked byte and duration boundaries, consent, unknown charges, shared budget and provider quota errors. PGlite applied the new migration, enforced the three-per-client and 25-global limits, and denied anonymous reservation. No physical microphone or live Groq response is established by these checks.
+
+The locally configured Gemini key returned HTTP 200 metadata for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, both with `generateContent`, 1,048,576 input tokens and 65,536 output tokens. The read-only hosted ledger returned a $1 cap, 29,215 microUSD settled, zero outstanding and eight requests, leaving 970,785 microUSD at the time of the check. The pair requires 841,933 microUSD. Only the 3.5 endpoint is in the deployed report catalog. Live comparison remains off and no Gemini inference was triggered.
+
+Local lint, type checking, the production build and 192 tests across 19 files passed. The six existing browser suites passed at 360, 390, 768 and 1440px. The new synthetic microphone workflow passed at 390px. [Draft PR #4](https://github.com/hitmos81007/TokenYield/pull/4) passed hosted CI and Vercel built revision `e9c13b6` as a protected Preview. Unauthenticated requests returned HTTP 302.
+
+The linked Supabase migration dry run listed only `202612200001`. The migration applied successfully. Hosted checks confirmed row-level security, service-role execution, no anonymous execution, and no service-role direct reads for the new rate table. Production application flags remained off.
+
+Revision `2f8b429` passed [hosted CI](https://github.com/hitmos81007/TokenYield/actions/runs/50626876125), local lint and type checking, all 193 tests across 19 test files, the production build and all seven browser suites. The new transcription suite uses Chrome's synthetic microphone. On protected Preview the status endpoint reported enabled. Missing consent and malformed WAV returned 400, while a cross-origin request returned 403. These checks occurred before any Groq request.
+
+The first screenshot showed Chrome's own transcript, which explained why the linked ledger had no transcription claim. The owner then completed the separate Groq flow using a physical microphone and showed the **Review Groq transcript** screen. Hosted Supabase independently confirmed one successful transcription claim, 334 microUSD settled at the conservative bound and zero held reservations. The transcript remains editable because speech recognition can mishear model names or quantities. The test did not submit the transcript to Gemini.

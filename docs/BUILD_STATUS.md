@@ -120,6 +120,12 @@ The private report now provides six state-preserving views, compact workload dis
 
 All 18 independent Production mobile Lighthouse samples met 85 / 90 / 90. Two Windows performance samples fell below 85 and are recorded alongside the independent results. Physical microphone transcription and live model comparison were not exercised.
 
+## Voice and comparison reliability · 2026-12-20
+
+The bounded WAV capture and Groq consent path, atomic transcription quotas, and exact-pair Gemini adapter changes are on [draft PR #4](https://github.com/hitmos81007/TokenYield/pull/4). The owner verified the physical microphone and editable Groq transcript on protected Preview. The shared ledger settled the one 334 microUSD reservation with no hold left. Local Chrome's synthetic microphone separately verified that Gemini intake remains a separate submission. Production remains on the approved results workspace. Live comparison remains disabled because the verified metadata pair has one endpoint outside the deployed catalog. [Verification](../TESTS.md#voice-and-comparison-reliability--2026-12-20)
+
+Initial [provider research](PROVIDER_EXPANSION.md) records official tariffs and constraints for follow-up. The catalog and general API estimator remain outside this Preview. The API cost workspace is deferred to protect the assignment release.
+
 ## Later gates
 
 | Milestone | State and evidence needed |

@@ -1,7 +1,8 @@
 "use client";
 
-import { Mic } from "lucide-react";
+import { ChevronDown, Mic } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { RecordedTranscription } from "./recorded-transcription";
 
 type Recognition = {
   continuous: boolean;
@@ -20,6 +21,15 @@ const recognitionApi = (browser: SpeechWindow) => browser.SpeechRecognition ?? b
 const subscribeSupport = () => () => {};
 const browserSupport = () => Boolean(window.isSecureContext && recognitionApi(window));
 const serverSupport = () => false;
+const recognitionMessages: Record<string, string> = {
+  "not-allowed": "Browser dictation was denied (not-allowed). Check site and Windows microphone permissions or continue typing.",
+  "service-not-allowed": "Chrome did not allow its speech service (service-not-allowed). Check browser settings or continue typing.",
+  "audio-capture": "Browser dictation could not capture the microphone (audio-capture). Check the active device or continue typing.",
+  network: "Chrome’s speech service reported a network error (network). Try again or continue typing.",
+  "no-speech": "No speech was recognized (no-speech). Try again or continue typing.",
+  "language-not-supported": "The browser speech service does not support the selected language. Try typing instead.",
+};
+type RecognitionStatus = "idle" | "starting" | "listening" | "stopping";
 
 function abortRecognition(current: Recognition | null) {
   try { current?.abort(); }
@@ -27,8 +37,25 @@ function abortRecognition(current: Recognition | null) {
 }
 
 export function VoiceInput({ remaining, disabled, accept }: { remaining: number; disabled: boolean; accept(text: string): void }) {
+  const [alternative, setAlternative] = useState(false);
+  const [status, setStatus] = useState<RecognitionStatus>("idle");
+  return <>
+    <BrowserDictation remaining={remaining} disabled={disabled || alternative} accept={accept} status={status} setStatus={setStatus} />
+    <details className="opt-advanced" onToggle={event => {
+      if (event.currentTarget.open && status !== "idle") event.currentTarget.open = false;
+      setAlternative(event.currentTarget.open);
+    }}>
+      <summary>Microphone recording alternative <ChevronDown size={18} aria-hidden="true" /></summary>
+      {alternative && <RecordedTranscription remaining={remaining} disabled={disabled} accept={accept} />}
+    </details>
+  </>;
+}
+
+function BrowserDictation({ remaining, disabled, accept, status, setStatus }: {
+  remaining: number; disabled: boolean; accept(text: string): void;
+  status: RecognitionStatus; setStatus(status: RecognitionStatus): void;
+}) {
   const supported = useSyncExternalStore(subscribeSupport, browserSupport, serverSupport);
-  const [status, setStatus] = useState<"idle" | "starting" | "listening" | "stopping">("idle");
   const [transcript, setTranscript] = useState("");
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -79,10 +106,8 @@ export function VoiceInput({ remaining, disabled, accept }: { remaining: number;
       session.current = null;
       setStatus("idle");
       abortRecognition(current);
-      const permission = ["not-allowed", "service-not-allowed"].includes(event.error);
-      setError(permission ? "Microphone permission was denied. You can type instead." :
-        event.error === "no-speech" ? "No speech was recognized. Try again or type your description." :
-        "Browser dictation is unavailable right now. You can type instead.");
+      setError(Object.hasOwn(recognitionMessages, event.error) ? recognitionMessages[event.error] :
+        "Browser dictation ended before a transcript was available. You can type instead.");
     };
     current.onend = () => {
       if (session.current !== current) return;
@@ -113,13 +138,13 @@ export function VoiceInput({ remaining, disabled, accept }: { remaining: number;
         }}>Stop dictation</button>
         <button type="button" className="action action--secondary" onClick={cancel}>Cancel dictation</button>
       </> : <button type="button" className="action action--secondary" disabled={disabled || remaining <= 0} onClick={start}>
-        <Mic size={17} aria-hidden="true" /> Start dictation</button>}
+        <Mic size={17} aria-hidden="true" /> Start browser dictation</button>}
     </div>
     <p className="opt-muted">Your browser may send audio to its speech service. TokenYield receives only the text you submit. Avoid confidential details.</p>
     {recording && <p role="status">{status === "starting" ? "Waiting for microphone…" : status === "stopping" ? "Finishing transcript…" : "Listening…"}</p>}
     {error && <p role="alert" className="opt-notice">{error}</p>}
     {editing && <div className="voice-review">
-      <label className="opt-field">Review voice transcript
+      <label className="opt-field">Review browser transcript
         <textarea rows={3} value={transcript} onChange={event => setTranscript(event.target.value)} maxLength={remaining} disabled={recording} />
       </label>
       {transcript.length >= remaining && <p className="opt-muted">The description limit has been reached. Shorten the transcript or existing description before adding more.</p>}

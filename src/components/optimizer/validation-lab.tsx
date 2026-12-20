@@ -35,6 +35,11 @@ export function ValidationLab({ workloads }: { workloads: Pair[] }) {
       const result = await response.json();
       if (!response.ok) { setMessage(result.message ?? "The comparison could not complete."); return; }
       setAnswers(result.answers);
+      if (Array.isArray(result.failures) && result.failures.some((item: { code?: string } | null) => item?.code === "provider_quota")) {
+        setMessage("Gemini’s quota prevented one answer. You can compare independently generated answers below.");
+      } else if (result.answers.some((answer: ModelAnswer | null) => !answer?.text)) {
+        setMessage("One endpoint did not return a usable answer. You can compare independently generated answers below.");
+      }
       if (result.answers.every((answer: ModelAnswer | null) => answer?.text)) recordProductEvent("comparison_completed", selected.sample);
     } catch { setMessage("The request could not be completed. A timed-out call may still count against today’s limit."); }
     finally { setPending(false); setConsent(false); }
