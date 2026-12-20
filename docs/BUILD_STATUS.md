@@ -122,7 +122,7 @@ All 18 independent Production mobile Lighthouse samples met 85 / 90 / 90. Two Wi
 
 ## Voice and comparison reliability · 2026-12-20
 
-The bounded WAV capture and Groq consent path, atomic transcription quotas, and exact-pair Gemini adapter changes are on [draft PR #4](https://github.com/hitmos81007/TokenYield/pull/4). The Preview build and hosted CI passed. Local Chrome's synthetic microphone exercised the capture path and confirmed that the Gemini intake remains a separate submission. Production remains on the approved results workspace. Real owner microphone and Groq verification require the protected Preview key and hosted migration. The documented Gemini adapter pair has one endpoint outside the deployed catalog. [Verification](../TESTS.md#voice-and-comparison-reliability--2026-12-20)
+The bounded WAV capture and Groq consent path, atomic transcription quotas, and exact-pair Gemini adapter changes are on [draft PR #4](https://github.com/hitmos81007/TokenYield/pull/4). The owner verified the physical microphone and editable Groq transcript on protected Preview. The shared ledger settled the one 334 microUSD reservation with no hold left. Local Chrome's synthetic microphone separately verified that Gemini intake remains a separate submission. Production remains on the approved results workspace. Live comparison remains disabled because the verified metadata pair has one endpoint outside the deployed catalog. [Verification](../TESTS.md#voice-and-comparison-reliability--2026-12-20)
 
 Initial [provider research](PROVIDER_EXPANSION.md) records official tariffs and constraints for follow-up. The catalog and general API estimator remain outside this Preview. The API cost workspace is deferred to protect the assignment release.
 

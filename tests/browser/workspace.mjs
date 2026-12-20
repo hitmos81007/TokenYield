@@ -58,7 +58,7 @@ try {
     await page.getByRole("button", { name: "Describe your workload", exact: true }).click();
     const description = page.getByLabel("Workload description");
     await description.fill("Original typed notes.");
-    const start = page.getByRole("button", { name: "Start dictation", exact: true });
+    const start = page.getByRole("button", { name: "Start browser dictation", exact: true });
     await start.click();
     await page.getByText("Listening…", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Cancel dictation", exact: true }).click();
@@ -69,7 +69,7 @@ try {
     await page.evaluate(() => { globalThis.denyVoiceTest = false; });
     await start.click();
     await page.getByRole("button", { name: "Stop dictation", exact: true }).click();
-    const transcript = page.getByLabel("Review voice transcript");
+    const transcript = page.getByLabel("Review browser transcript");
     assert.equal(await transcript.inputValue(), "Synthetic student workload notes");
     await transcript.fill("Edited student workload notes.");
     if (width === 1440) await capture(page, "dictation-fixture");

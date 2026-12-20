@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic } from "lucide-react";
+import { ChevronDown, Mic } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RecordedTranscription } from "./recorded-transcription";
 
@@ -45,7 +45,7 @@ export function VoiceInput({ remaining, disabled, accept }: { remaining: number;
       if (event.currentTarget.open && status !== "idle") event.currentTarget.open = false;
       setAlternative(event.currentTarget.open);
     }}>
-      <summary>Microphone recording alternative</summary>
+      <summary>Microphone recording alternative <ChevronDown size={18} aria-hidden="true" /></summary>
       {alternative && <RecordedTranscription remaining={remaining} disabled={disabled} accept={accept} />}
     </details>
   </>;
@@ -138,13 +138,13 @@ function BrowserDictation({ remaining, disabled, accept, status, setStatus }: {
         }}>Stop dictation</button>
         <button type="button" className="action action--secondary" onClick={cancel}>Cancel dictation</button>
       </> : <button type="button" className="action action--secondary" disabled={disabled || remaining <= 0} onClick={start}>
-        <Mic size={17} aria-hidden="true" /> Start dictation</button>}
+        <Mic size={17} aria-hidden="true" /> Start browser dictation</button>}
     </div>
     <p className="opt-muted">Your browser may send audio to its speech service. TokenYield receives only the text you submit. Avoid confidential details.</p>
     {recording && <p role="status">{status === "starting" ? "Waiting for microphone…" : status === "stopping" ? "Finishing transcript…" : "Listening…"}</p>}
     {error && <p role="alert" className="opt-notice">{error}</p>}
     {editing && <div className="voice-review">
-      <label className="opt-field">Review voice transcript
+      <label className="opt-field">Review browser transcript
         <textarea rows={3} value={transcript} onChange={event => setTranscript(event.target.value)} maxLength={remaining} disabled={recording} />
       </label>
       {transcript.length >= remaining && <p className="opt-muted">The description limit has been reached. Shorten the transcript or existing description before adding more.</p>}
