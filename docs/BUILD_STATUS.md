@@ -128,6 +128,8 @@ Initial [provider research](PROVIDER_EXPANSION.md) records official tariffs and 
 
 M7 voice shipped through [PR #4](https://github.com/hitmos81007/TokenYield/pull/4). The owner completed the physical recording-to-report flow in protected Preview. Production Groq and Gemini both returned HTTP 200 and settled in the shared ledger. The controlled review and calculation flow passed on the deployed build. [Release verification](M7_VOICE_VERIFICATION.md)
 
+Technical development is frozen on the verified Production application and approved pricing catalog. The optional live Gemini pair remains disabled pending quota confirmation for both exact models in the configured project. Manual comparison remains available. [Exact-pair verification](../TESTS.md#final-exact-pair-verification-gate)
+
 ## Later gates
 
 | Milestone | State and evidence needed |
