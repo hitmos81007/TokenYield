@@ -1,4 +1,5 @@
-import { compareAnswers, geminiAnswer } from "@/server/comparison/service";
+import { compareAnswers } from "@/server/comparison/service";
+import { geminiComparison } from "@/server/comparison/gemini";
 import { intakeRuntime } from "@/server/intake/config";
 import { supabaseBudget } from "@/server/intake/repository";
 
@@ -14,7 +15,7 @@ function comparisonRuntime() {
   return { origin: intake.origin, secret: intake.hashSecret, ip: intake.clientIp,
     budget: supabaseBudget({ base: env.SUPABASE_URL!, key: env.SUPABASE_SERVICE_ROLE_KEY!, cap: 1_000_000,
       dayLimit: Number(env.LLM_DAILY_REQUEST_LIMIT), ipLimit: Number(env.LLM_HOURLY_IP_LIMIT), comparison: true }),
-    answer: geminiAnswer(env.LLM_API_KEY!) };
+    provider: geminiComparison(env.LLM_API_KEY!) };
 }
 
 export function GET() {

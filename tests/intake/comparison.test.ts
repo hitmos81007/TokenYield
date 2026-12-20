@@ -1,5 +1,7 @@
 import { expect, it, vi } from "vitest";
-import { compareAnswers, comparisonReservation, geminiAnswer } from "../../src/server/comparison/service";
+import { compareAnswers } from "../../src/server/comparison/service";
+import { ComparisonProviderError } from "../../src/server/comparison/provider";
+import { comparisonReservation, geminiAnswer, geminiComparison } from "../../src/server/comparison/gemini";
 import type { ComparisonModel } from "../../src/domain/comparison/contracts";
 
 const origin = "https://example.org";
@@ -10,7 +12,7 @@ const request = (body: object = payload, from = origin) => new Request(origin, {
 function fixture() {
   const answer = vi.fn(async (model: ComparisonModel) => ({ model, latencyMs: 1, text: "Synthetic",
     usage: { input: 5, output: 2, thinking: 1, cost: "0" } }));
-  return { origin, secret: "x".repeat(32), ip: () => "192.0.2.1", answer,
+  return { origin, secret: "x".repeat(32), ip: () => "192.0.2.1", answer, provider: { ...geminiComparison("mock-key"), answer },
     budget: { reserve: vi.fn().mockResolvedValue("reserved"), settle: vi.fn().mockResolvedValue(true) } };
 }
 
@@ -55,4 +57,14 @@ it("includes reported reasoning in the Standard rate and omits hidden thoughts f
     candidatesTokenCount: 3, thoughtsTokenCount: 5 }, candidates: [{ finishReason: "STOP", content: { parts: [{ text: "hidden", thought: true }, { text: "answer" }] } }] }));
   const result = await geminiAnswer("mock-key", transport)("gemini-3.5-flash-lite", "test", AbortSignal.timeout(100));
   expect(result).toMatchObject({ text: "answer", usage: { input: 10, output: 3, thinking: 5, cost: "0.000023" } });
+});
+
+it("reports Gemini quota separately with retry information and retains ambiguous charges", async () => {
+  const config = fixture();
+  config.answer.mockRejectedValue(new ComparisonProviderError("provider_quota", 42));
+  const response = await compareAnswers(request(), config);
+  expect(response.status).toBe(429);
+  expect(response.headers.get("Retry-After")).toBe("42");
+  expect(await response.json()).toMatchObject({ code: "provider_quota" });
+  expect(config.budget.settle).toHaveBeenCalledWith(expect.any(String), null);
 });
