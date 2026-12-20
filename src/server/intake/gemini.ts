@@ -28,6 +28,29 @@ const reply = z.object({
   })).max(1).optional(),
 });
 
+const quotaDetails = z.object({ error: z.object({ details: z.array(z.unknown()).max(16) }) });
+const retryInfo = z.object({ "@type": z.literal("type.googleapis.com/google.rpc.RetryInfo"), retryDelay: z.string().regex(/^\d{1,6}(?:\.\d{1,9})?s$/) });
+
+async function quotaRetryAfter(response: Response) {
+  const header = response.headers.get("Retry-After")?.trim();
+  const validDelay = (seconds: number) => Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 604_800;
+  if (header) {
+    const seconds = /^\d+$/.test(header) ? Number(header) : Math.ceil((Date.parse(header) - Date.now()) / 1000);
+    if (validDelay(seconds)) {
+      void response.body?.cancel().catch(() => undefined);
+      return seconds;
+    }
+  }
+  const parsed = quotaDetails.safeParse(await readBoundedJson(response.body, 8192).catch(() => null));
+  if (!parsed.success) return undefined;
+  for (const detail of parsed.data.error.details) {
+    const retry = retryInfo.safeParse(detail);
+    if (!retry.success) continue;
+    const seconds = Math.ceil(Number(retry.data.retryDelay.slice(0, -1)));
+    if (validDelay(seconds)) return seconds;
+  }
+}
+
 function measuredCost(value: unknown) {
   const result = usage.safeParse(value);
   if (!result.success) return null;
@@ -54,6 +77,11 @@ export function geminiProvider(key: string, transport = fetch): IntakeProvider {
           },
         }),
       });
+      if (response.status === 429) {
+        const retryAfterSeconds = await quotaRetryAfter(response);
+        signal.throwIfAborted();
+        return { payload: null, actual: null, failure: "provider_quota", retryAfterSeconds };
+      }
       if (!response.ok) {
         void response.body?.cancel().catch(() => undefined);
         return { payload: null, actual: null, failure: "unavailable" };

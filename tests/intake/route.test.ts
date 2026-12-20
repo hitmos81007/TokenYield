@@ -3,6 +3,7 @@ import { intakeRuntime } from "../../src/server/intake/config";
 import { geminiProvider, MAXIMUM_RESERVATION_MICROUSD } from "../../src/server/intake/gemini";
 import { handleIntake, platformIp, type IntakeRuntime } from "../../src/server/intake/service";
 import sample from "./sample.json";
+import { intakeFallbackMessage } from "../../src/domain/intake/schema";
 
 const origin = "https://tokenyield.example";
 const payload = { outcome: "workloads", lines: [sample] };
@@ -57,8 +58,38 @@ describe("fail-closed intake orchestration", () => {
     runtime.budget.reserve.mockResolvedValue(code);
     const result = await handleIntake(input(), runtime);
     expect(result.status).toBe(429);
-    expect(await result.json()).toMatchObject({ code });
+    const body = await result.json();
+    expect(body).toMatchObject({ code, retryAfterSeconds: expect.any(Number) });
+    expect(result.headers.get("retry-after")).toBe(String(body.retryAfterSeconds));
+    expect(body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(body.retryAfterSeconds).toBeLessThanOrEqual(code === "rate_limit" ? 3600 : 86400);
     expect(runtime.provider.extract).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["75", undefined, 75],
+    [undefined, "2.25s", 3],
+    [undefined, "invalid", undefined],
+  ])("distinguishes Gemini 429 and exposes only its bounded retry delay (%#)", async (header, retryDelay, expected) => {
+    const runtime = mocked();
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ error: {
+      message: "private quota detail", details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay }],
+    } }, { status: 429, headers: header ? { "Retry-After": header } : {} }));
+    const response = await handleIntake(input(), { ...runtime, provider: geminiProvider("fixture-key", transport) });
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe(expected === undefined ? null : String(expected));
+    const body = await response.json();
+    expect(body).toMatchObject({ status: "fallback", code: "provider_quota" });
+    expect(body.retryAfterSeconds).toBe(expected);
+    expect(JSON.stringify(body)).not.toContain("private quota detail");
+    expect(runtime.budget.settle).toHaveBeenCalledWith(expect.any(String), null);
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
+  it("formats retry guidance without presenting a reset when Gemini supplies none", () => {
+    expect(intakeFallbackMessage("provider_quota")).not.toContain("Retry in");
+    expect(intakeFallbackMessage("rate_limit", 31)).toContain("Retry in about a minute.");
+    expect(intakeFallbackMessage("budget_exhausted", 7200)).toContain("Retry in about 2 hours.");
   });
 
   it("fails closed for a broken repository, missing IP or unbounded provider", async () => {
