@@ -1,0 +1,9 @@
+# M7 voice release verification
+
+On 2026-12-20 the owner used a physical microphone on protected Preview revision `e43ce70`. The owner consented to the Groq upload, edited and added the transcript, submitted the description to Gemini, reviewed the extracted workload and reached the optimization report at $15.80/month. The shared ledger had 969,289 microUSD before testing. It recorded settled reservations at 13:15:33 and 13:15:56 UTC. Groq settled 334 microUSD at its conservative ceiling and Gemini settled 1,985 microUSD. The independent estimate is 2,000 × (2,200 × $2 + 350 × $10) / 1,000,000.
+
+[PR #4](https://github.com/hitmos81007/TokenYield/pull/4) merged as `c207066`. Vercel reported that exact revision ready in Production and [main CI](https://github.com/hitmos81007/TokenYield/actions/runs/50630139318) passed. Production uses the dedicated Groq key and the enabled and verified flags. The Preview-only flag has no Production scope.
+
+Production smoke used a locally synthesized recording fed through Chrome's media-capture fixture. The shared ledger had 966,970 microUSD before Groq and 966,636 before Gemini. Both live responses were HTTP 200, and the editable transcript and structured workload review appeared. Groq and Gemini settled 334 and 1,986 microUSD. The automated live journey stopped after confirming an extraction with unresolved values. A separate controlled extraction test on the deployed build completed the missing fields and verified the $15.80 report, model explorer, existing public report and health route at 390px and 1440px. It made no further provider calls.
+
+Keep provider calls separate from the deterministic calculator. Groq receives audio only after consent. Gemini receives only the submitted description. Neither service computes expenditure or savings.
