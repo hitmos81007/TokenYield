@@ -52,6 +52,15 @@ describe("PostgreSQL intake budget migrations", () => {
     expect(await reserve(randomUUID(), "c".repeat(64), 100, 1000, 2, 1)).toBe("budget_exhausted");
   });
 
+  it("admits 30 hourly requests per subject and 100 daily requests globally under the $1 cap", async () => {
+    const attempt = (key: string) => reserve(randomUUID(), key, 1, 1_000_000, 100, 30);
+    for (let i = 0; i < 30; i++) expect(await attempt(subject)).toBe("reserved");
+    expect(await attempt(subject)).toBe("rate_limit");
+    for (let i = 0; i < 70; i++) expect(await attempt(i.toString(16).padStart(64, "0"))).toBe("reserved");
+    expect(await attempt("b".repeat(64))).toBe("budget_exhausted");
+    expect(await counters()).toEqual([{ held: 100, paid: 0, requests: 100 }]);
+  });
+
   it("settles exactly once, retains unknown reservations and rejects excess actual charges", async () => {
     const id = randomUUID();
     expect(await reserve(id)).toBe("reserved");

@@ -18,7 +18,8 @@ export interface IntakeProvider {
   maximumMicroUsd: number;
   extract(description: string, signal: AbortSignal): Promise<{
     payload: unknown; actual: number | null;
-  } & ({ failure?: "unavailable"; issue?: never } | { failure: "invalid_output"; issue: ProviderOutputIssue })>;
+  } & ({ failure?: "unavailable" } | { failure: "invalid_output"; issue: ProviderOutputIssue } |
+    { failure: "provider_quota"; retryAfterSeconds?: number })>;
 }
 
 export interface IntakeRuntime {
@@ -32,12 +33,13 @@ export interface IntakeRuntime {
 function reply(body: IntakeResponse, status: number, issue?: ProviderOutputIssue | "extraction_schema") {
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (issue) headers.set("X-TokenYield-Intake-Issue", issue);
+  if (body.status === "fallback" && body.retryAfterSeconds !== undefined) headers.set("Retry-After", String(body.retryAfterSeconds));
   return Response.json(body, { status, headers });
 }
 
-function fallback(code: FallbackCode, status: number, issue?: ProviderOutputIssue | "extraction_schema") {
+function fallback(code: FallbackCode, status: number, issue?: ProviderOutputIssue | "extraction_schema", retryAfterSeconds?: number) {
   if (issue) console.warn("intake.invalid_output", issue);
-  return reply({ status: "fallback", code, message: fallbackMessages[code] }, status, issue);
+  return reply({ status: "fallback", code, message: fallbackMessages[code], retryAfterSeconds }, status, issue);
 }
 
 export function platformIp(request: Request, trustedVercelIngress: boolean) {
@@ -79,7 +81,11 @@ export async function handleIntake(request: Request, runtime: IntakeRuntime | nu
   } catch {
     return fallback("unavailable", 503);
   }
-  if (reservation !== "reserved") return fallback(reservation, 429);
+  if (reservation !== "reserved") {
+    const windowMs = reservation === "rate_limit" ? 3_600_000 : 86_400_000;
+    const retryAt = Math.ceil((windowMs - Date.now() % windowMs) / 1000);
+    return fallback(reservation, 429, undefined, retryAt);
+  }
 
   const timeout = startTimeout();
   const providerSignal = AbortSignal.any([timeout, request.signal]);
@@ -96,6 +102,7 @@ export async function handleIntake(request: Request, runtime: IntakeRuntime | nu
   const settled = await runtime.budget.settle(id, usage).catch(() => false);
   if (!settled) return fallback("unavailable", 503);
   if (extracted.failure === "invalid_output") return fallback("invalid_output", 502, extracted.issue);
+  if (extracted.failure === "provider_quota") return fallback("provider_quota", 429, undefined, extracted.retryAfterSeconds);
   if (extracted.failure) return fallback("unavailable", 503);
   if (usage === null) return fallback("unavailable", 503);
   const result = intakeExtractionSchema.safeParse(extracted.payload);
